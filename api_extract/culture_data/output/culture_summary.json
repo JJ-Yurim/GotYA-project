@@ -1,0 +1,86 @@
+{
+  "period": {
+    "startDate": "20260101",
+    "queryStartDate": "20260622",
+    "endDate": "20261231"
+  },
+  "referenceDate": "20260622",
+  "baseUrl": "http://apis.data.go.kr/B553457/cultureinfo",
+  "endpoints": {
+    "livelihood": "livelihood2",
+    "period": "period2",
+    "area": "area2",
+    "realm": "realm2",
+    "detail": "detail2"
+  },
+  "rawCounts": {
+    "livelihood": 0,
+    "period": 826,
+    "area": 826,
+    "realm": 813,
+    "detail": 826
+  },
+  "mergedTotalCountAfterFilter": 826,
+  "expiredExcludedCount": 0,
+  "mapFestivalCount": 1,
+  "savedColumns": [
+    "seq",
+    "name",
+    "cultureMainCategory",
+    "cultureSubCategory",
+    "realmCode",
+    "realmName",
+    "startDate",
+    "endDate",
+    "place",
+    "area",
+    "sigungu",
+    "address",
+    "longitude",
+    "latitude",
+    "gpsX",
+    "gpsY",
+    "thumbnail",
+    "url",
+    "phone",
+    "price"
+  ],
+  "countByMainCategory": {
+    "전시": 205,
+    "공연": 513,
+    "스포츠·기타": 11,
+    "축제·행사": 24,
+    "가족·아동": 6,
+    "교육·체험": 67
+  },
+  "countBySubCategory": {
+    "전시": 205,
+    "연극": 101,
+    "뮤지컬/오페라": 60,
+    "무용/발레": 32,
+    "음악/콘서트": 300,
+    "기타": 11,
+    "행사/축제": 24,
+    "국악": 20,
+    "아동/가족": 6,
+    "교육/체험": 67
+  },
+  "countByRealmCode": {
+    "D000": 205,
+    "A000": 101,
+    "B003": 60,
+    "C000": 32,
+    "B000": 300,
+    "L000": 11,
+    "F000": 24,
+    "B002": 20,
+    "E000": 6,
+    "G000": 67
+  },
+  "countBySourceOperation": {
+    "period": 826,
+    "area": 826,
+    "realm": 813,
+    "detail": 826
+  }
+}
