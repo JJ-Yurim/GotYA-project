@@ -3,6 +3,7 @@ import json
 import requests
 import time
 from collections import defaultdict
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -58,7 +59,7 @@ def get_all_movies_by_genre(start_year=2000, end_year=2026):
         'Authorization': f"Bearer {os.getenv('TMDB_API_KEY')}"
     }
     
-    folder_name = "output"
+    folder_name = Path(__file__).resolve().parent / "raw"
     os.makedirs(folder_name, exist_ok=True)
     
     print(f"{start_year}년부터 {end_year}년까지의 모든 영화를 장르별로 수집합니다...")

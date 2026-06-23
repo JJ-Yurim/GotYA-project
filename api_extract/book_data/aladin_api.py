@@ -3,6 +3,7 @@ import json
 import requests
 import time
 from collections import defaultdict
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -50,7 +51,7 @@ def save_genre_data_safely(books_by_genre, folder_name):
 
 def get_and_save_aladin_data_by_genre(query, start_year=2000):
     url = 'http://www.aladin.co.kr/ttb/api/ItemSearch.aspx'
-    folder_name = "output_kr"
+    folder_name = Path(__file__).resolve().parent / "raw"
     os.makedirs(folder_name, exist_ok=True)
     
     search_targets = ['Book'] 

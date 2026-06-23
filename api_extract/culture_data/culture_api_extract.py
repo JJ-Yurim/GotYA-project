@@ -2,7 +2,6 @@ import json
 import math
 import os
 import re
-import shutil
 import time
 import xml.etree.ElementTree as ET
 from datetime import date, datetime
@@ -63,8 +62,8 @@ FALLBACK_PAGE_SIZE = 100
 
 ROWS_PARAM_NAME = "numOfrows"
 
-# 최종 저장 폴더
-OUTPUT_DIR = BASE_DIR / "output"
+# 외부 API 원본 저장 폴더
+OUTPUT_DIR = BASE_DIR / "raw"
 
 # 기존 output 안의 예전 결과 파일 정리 여부
 CLEAN_PREVIOUS_OUTPUT = True
@@ -195,6 +194,15 @@ CULTURE_CATEGORY_MAP = {
         "sub_category": "기타",
         "service_type_code": "N",
     },
+}
+
+CULTURE_CATEGORY_FILENAME_MAP = {
+    "가족·아동": "family_children",
+    "공연": "performances",
+    "교육·체험": "education_experience",
+    "스포츠·기타": "sports_other",
+    "전시": "exhibitions",
+    "축제·행사": "festivals_events",
 }
 
 CATEGORY_TAG_MAP = {
@@ -1153,6 +1161,10 @@ def clean_previous_output() -> None:
         OUTPUT_DIR / "culture_all_operations_grouped.json",
         OUTPUT_DIR / "culture_ongoing_festivals_for_map.json",
         OUTPUT_DIR / "culture_summary.json",
+        *(
+            OUTPUT_DIR / f"{file_name}.json"
+            for file_name in CULTURE_CATEGORY_FILENAME_MAP.values()
+        ),
     ]
 
     for file_path in old_files:
@@ -1160,28 +1172,18 @@ def clean_previous_output() -> None:
             file_path.unlink()
             print(f"기존 파일 삭제: {file_path}")
 
-    category_dir = OUTPUT_DIR / "culture_by_category"
-
-    if category_dir.exists():
-        shutil.rmtree(category_dir)
-        print(f"기존 카테고리 폴더 삭제: {category_dir}")
-
-
 def save_category_files(
     grouped_items: Dict[str, List[Dict[str, Any]]],
 ) -> None:
-    category_dir = OUTPUT_DIR / "culture_by_category"
-    category_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     for category_name, items in grouped_items.items():
-        safe_name = (
-            category_name
-            .replace("/", "_")
-            .replace("·", "_")
-            .replace(" ", "_")
+        safe_name = CULTURE_CATEGORY_FILENAME_MAP.get(
+            category_name,
+            "uncategorized",
         )
 
-        save_json(items, category_dir / f"{safe_name}.json")
+        save_json(items, OUTPUT_DIR / f"{safe_name}.json")
 
 
 # ======================================================
@@ -1300,6 +1302,6 @@ if __name__ == "__main__":
 
     print("\n저장 파일")
     print(f"- {OUTPUT_DIR / 'culture_summary.json'}")
-    print(f"- {OUTPUT_DIR / 'culture_by_category'}")
+    print(f"- {OUTPUT_DIR} (영문 카테고리별 JSON)")
 
     print("\n완료되었습니다.")
