@@ -1,0 +1,68 @@
+<script setup>
+import { useRouter } from 'vue-router'
+
+import { useAuthStore } from '../stores/auth'
+
+
+const authStore = useAuthStore()
+const router = useRouter()
+
+async function handleLogout() {
+  await authStore.logout()
+  await router.push('/')
+}
+</script>
+
+<template>
+  <header class="app-header">
+    <RouterLink class="brand" to="/">오늘뭐함?</RouterLink>
+
+    <nav>
+      <template v-if="authStore.isAuthenticated">
+        <span>{{ authStore.user.nickname }}님</span>
+        <button type="button" @click="handleLogout">로그아웃</button>
+      </template>
+      <template v-else>
+        <RouterLink to="/login">로그인</RouterLink>
+        <RouterLink to="/signup">회원가입</RouterLink>
+      </template>
+    </nav>
+  </header>
+</template>
+
+<style scoped>
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.brand {
+  color: #111827;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+nav a {
+  color: #374151;
+  text-decoration: none;
+}
+
+button {
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  background: #111827;
+  color: white;
+  cursor: pointer;
+}
+</style>
