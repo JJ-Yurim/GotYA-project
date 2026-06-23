@@ -1,0 +1,48 @@
+{
+  "reference_date": "20260623",
+  "input_count": 826,
+  "saved_count": 819,
+  "removed_count": 7,
+  "removed_reasons": {
+    "expired": 6,
+    "invalid_detail_url": 1
+  },
+  "html_decoded_fields": 437,
+  "missing_markers_to_null": 693,
+  "map_unavailable_count": 85,
+  "files": {
+    "performances.json": {
+      "input_count": 513,
+      "saved_count": 509,
+      "removed_count": 4,
+      "expired": 4
+    },
+    "exhibitions.json": {
+      "input_count": 205,
+      "saved_count": 204,
+      "removed_count": 1,
+      "invalid_detail_url": 1
+    },
+    "education_experience.json": {
+      "input_count": 67,
+      "saved_count": 65,
+      "removed_count": 2,
+      "expired": 2
+    },
+    "festivals_events.json": {
+      "input_count": 24,
+      "saved_count": 24,
+      "removed_count": 0
+    },
+    "family_children.json": {
+      "input_count": 6,
+      "saved_count": 6,
+      "removed_count": 0
+    },
+    "sports_other.json": {
+      "input_count": 11,
+      "saved_count": 11,
+      "removed_count": 0
+    }
+  }
+}
