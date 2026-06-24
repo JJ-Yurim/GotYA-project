@@ -1,0 +1,52 @@
+[
+  {
+    "question_id": 1,
+    "order_no": 1,
+    "question_text": "요즘 사람들이 많이 말하는 영화, 책, 전시라면 일단 궁금해진다"
+  },
+  {
+    "question_id": 2,
+    "order_no": 2,
+    "question_text": "끝나고 나서도 계속 생각나는 영화나 책이 좋다"
+  },
+  {
+    "question_id": 3,
+    "order_no": 3,
+    "question_text": "현실적인 이야기보다 판타지, SF, 독특한 세계관이 더 끌린다"
+  },
+  {
+    "question_id": 4,
+    "order_no": 4,
+    "question_text": "콘텐츠를 볼 때 새로운 지식이나 관점을 얻는 게 중요하다"
+  },
+  {
+    "question_id": 5,
+    "order_no": 5,
+    "question_text": "축제, 콘서트, 팝업처럼 현장 분위기가 있는 문화생활이 좋다"
+  },
+  {
+    "question_id": 6,
+    "order_no": 6,
+    "question_text": "좋은 콘텐츠는 혼자보다 누군가와 같이 봐야 더 재밌다"
+  },
+  {
+    "question_id": 7,
+    "order_no": 7,
+    "question_text": "어렵고 무거운 작품보다 가볍고 재밌게 즐길 수 있는 콘텐츠가 좋다"
+  },
+  {
+    "question_id": 8,
+    "order_no": 8,
+    "question_text": "작품을 고를 때 줄거리보다 분위기, 감정선, 여운을 더 중요하게 본다"
+  },
+  {
+    "question_id": 9,
+    "order_no": 9,
+    "question_text": "새로운 설정이나 캐릭터에 빠지면 관련 콘텐츠까지 찾아보는 편이다"
+  },
+  {
+    "question_id": 10,
+    "order_no": 10,
+    "question_text": "직접 보고, 듣고, 체험하는 문화생활에 끌린다"
+  }
+]

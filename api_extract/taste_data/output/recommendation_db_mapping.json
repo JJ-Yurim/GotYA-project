@@ -1,0 +1,107 @@
+{
+  "TREND": {
+    "movie_genre_ids": [
+      35,
+      10749,
+      10751,
+      16
+    ],
+    "book_category_ids": [
+      55889,
+      517,
+      2551
+    ],
+    "culture_sub_categories": [
+      "행사/축제",
+      "아동/가족",
+      "전시"
+    ]
+  },
+  "MONGLE": {
+    "movie_genre_ids": [
+      18,
+      10749,
+      10402
+    ],
+    "book_category_ids": [
+      1,
+      55889
+    ],
+    "culture_sub_categories": [
+      "연극",
+      "전시",
+      "음악/콘서트"
+    ]
+  },
+  "WORLD": {
+    "movie_genre_ids": [
+      14,
+      878,
+      12,
+      16
+    ],
+    "book_category_ids": [
+      2551
+    ],
+    "culture_sub_categories": [
+      "뮤지컬/오페라",
+      "전시",
+      "교육/체험"
+    ]
+  },
+  "KNOWLEDGE": {
+    "movie_genre_ids": [
+      99,
+      36,
+      9648,
+      18
+    ],
+    "book_category_ids": [
+      656,
+      74,
+      798,
+      987
+    ],
+    "culture_sub_categories": [
+      "전시",
+      "교육/체험",
+      "국악"
+    ]
+  },
+  "FESTIVAL": {
+    "movie_genre_ids": [
+      28,
+      53,
+      10402,
+      12
+    ],
+    "book_category_ids": [
+      1196,
+      55890,
+      336
+    ],
+    "culture_sub_categories": [
+      "행사/축제",
+      "음악/콘서트",
+      "교육/체험"
+    ]
+  },
+  "TOGETHER": {
+    "movie_genre_ids": [
+      10751,
+      16,
+      35,
+      10749
+    ],
+    "book_category_ids": [
+      55889,
+      1230,
+      55890
+    ],
+    "culture_sub_categories": [
+      "아동/가족",
+      "전시",
+      "행사/축제"
+    ]
+  }
+}

@@ -46,3 +46,23 @@ python api_extract/book_data/clean_book_data.py
 `category_book_counts.json`의 같은 이름에서 ID를 가져온다. 기준에 없는 이름은
 도서와 함께 제외한다. `만화/라이트노벨`은 예외적으로 `만화`의 카테고리 ID를
 사용하며 이름은 `만화/라이트노벨`로 유지한다.
+
+## 취향 테스트 설정 정제
+
+취향 테스트 원본 `taste_test_config.json`은 수정하지 않는다. 다음 명령은 원본을
+검증하고 DB 적재용 JSON을 `taste_data/output/`에 생성하며, 추천 서비스가 읽는
+런타임 설정을 `backend/tastes/fixtures/taste_test_config.json`에 생성한다.
+
+```bash
+python api_extract/taste_data/clean_taste_test_config.py
+```
+
+정제 결과에는 취향 유형, 질문, 점수 규칙, 계산 정책 및 콘텐츠 추천용 DB 매핑이
+분리되어 저장된다. 실행 결과와 원본 파일의 SHA-256은
+`taste_data/output/cleaning_summary.json`에서 확인할 수 있다.
+
+정제 후 DB에는 다음 명령으로 누적 동기화한다.
+
+```bash
+python backend/manage.py sync_taste_config
+```

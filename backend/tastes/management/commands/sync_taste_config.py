@@ -1,0 +1,103 @@
+import json
+
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+
+from tastes.models import (
+    Keyword,
+    TasteQuestion,
+    TasteScoreRule,
+    TasteTestConfig,
+    TasteTypeDefinition,
+)
+
+
+OUTPUT_DIR = settings.BASE_DIR.parent / "api_extract" / "taste_data" / "output"
+
+
+def load_json(name):
+    path = OUTPUT_DIR / name
+    if not path.exists():
+        raise CommandError(
+            f"취향 정제 파일이 없습니다: {path}. "
+            "먼저 clean_taste_test_config.py를 실행하세요."
+        )
+    with path.open("r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+class Command(BaseCommand):
+    help = "정제된 취향 유형, 질문, 점수 규칙과 정책을 DB에 누적 동기화합니다."
+
+    @transaction.atomic
+    def handle(self, *args, **options):
+        type_rows = load_json("taste_types.json")
+        question_rows = load_json("taste_questions.json")
+        rule_rows = load_json("taste_score_rules.json")
+        policy = load_json("taste_test_policy.json")
+        recommendation_mapping = load_json("recommendation_db_mapping.json")
+
+        type_by_code = {}
+        for row in type_rows:
+            code = row["code"]
+            taste_type, _ = TasteTypeDefinition.objects.update_or_create(
+                code=code,
+                defaults={
+                    "name": row["name"],
+                    "base_type": row["base_type"],
+                    "subtitle": row["subtitle"],
+                    "summary": row["summary"],
+                    "description": row["description"],
+                    "keywords": row["keywords"],
+                    "recommendation_guide": row["recommendation_guide"],
+                    "recommendation_db_mapping": recommendation_mapping[code],
+                    "result_keywords": row["result_keywords"],
+                    "character_concept": row.get("character_concept"),
+                },
+            )
+            type_by_code[code] = taste_type
+            for keyword_name in row["result_keywords"]:
+                Keyword.objects.get_or_create(
+                    name=keyword_name,
+                    keyword_type=Keyword.KeywordType.COMMON,
+                )
+
+        question_by_external_id = {}
+        for row in question_rows:
+            question, _ = TasteQuestion.objects.update_or_create(
+                question_id=row["question_id"],
+                defaults={
+                    "order_no": row["order_no"],
+                    "question_text": row["question_text"],
+                },
+            )
+            question_by_external_id[question.question_id] = question
+
+        for row in rule_rows:
+            question = question_by_external_id.get(row["question_id"])
+            taste_type = type_by_code.get(row["result_code"])
+            if question is None or taste_type is None:
+                raise CommandError(f"점수 규칙 참조가 유효하지 않습니다: {row}")
+            TasteScoreRule.objects.update_or_create(
+                question=question,
+                answer_value=row["answer_value"],
+                defaults={
+                    "result_type": taste_type,
+                    "score": row["score"],
+                },
+            )
+
+        TasteTestConfig.objects.update_or_create(
+            config_key=policy["config_key"],
+            defaults={
+                "test_meta": policy["test_meta"],
+                "calculation_policy": policy["calculation_policy"],
+            },
+        )
+
+        self.stdout.write(self.style.SUCCESS(
+            "취향 설정 동기화 완료: "
+            f"유형 {len(type_by_code)}, 질문 {len(question_by_external_id)}, "
+            f"점수 규칙 {len(rule_rows)}"
+        ))
