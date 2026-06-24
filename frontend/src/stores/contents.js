@@ -14,6 +14,10 @@ export const useContentsStore = defineStore('contents', () => {
   const items = ref([])
   const currentDetail = ref(null)
   const popularItems = ref({ movies: [], books: [] })
+  const mapItems = ref([])
+  const mapCount = ref(0)
+  const mapLoading = ref(false)
+  const mapError = ref('')
   const count = ref(0)
   const next = ref(null)
   const loading = ref(false)
@@ -73,6 +77,35 @@ export const useContentsStore = defineStore('contents', () => {
     return data.results
   }
 
+  async function fetchCultureMapItems(params = {}) {
+    mapLoading.value = true
+    mapError.value = ''
+
+    try {
+      const { data } = await api.get(ENDPOINTS.cultures, {
+        params: {
+          map_only: true,
+          page: 1,
+          page_size: 50,
+          ...params,
+        },
+      })
+      mapItems.value = data.results
+      mapCount.value = data.count
+      return data
+    } catch (requestError) {
+      mapItems.value = []
+      mapCount.value = 0
+      mapError.value = messageFrom(
+        requestError,
+        '지도에 표시할 문화행사를 불러오지 못했습니다.',
+      )
+      throw requestError
+    } finally {
+      mapLoading.value = false
+    }
+  }
+
   function clearDetail() {
     currentDetail.value = null
   }
@@ -81,6 +114,10 @@ export const useContentsStore = defineStore('contents', () => {
     items,
     currentDetail,
     popularItems,
+    mapItems,
+    mapCount,
+    mapLoading,
+    mapError,
     count,
     next,
     loading,
@@ -89,6 +126,7 @@ export const useContentsStore = defineStore('contents', () => {
     fetchItems,
     fetchDetail,
     fetchPopular,
+    fetchCultureMapItems,
     clearDetail,
   }
 })

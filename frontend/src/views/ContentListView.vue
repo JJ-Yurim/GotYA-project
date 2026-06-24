@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { useContentsStore } from '../stores/contents'
 import { useRecommendationStore } from '../stores/recommendations'
+import { loadKakaoMap } from '../utils/loadKakaoMap'
 import '../assets/contents.css'
 
 
@@ -185,6 +186,11 @@ async function preparePage() {
   closeDetail()
   const tasks = [loadInitial()]
   if (props.contentType !== 'cultures') tasks.push(contentStore.fetchPopular(props.contentType))
+  if (props.contentType === 'cultures') {
+    loadKakaoMap().catch(() => {
+      // 지도 화면에서 오류와 재시도 버튼을 표시한다.
+    })
+  }
   await Promise.allSettled(tasks)
 }
 
@@ -260,6 +266,17 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <p v-else class="taste-empty">취향 추천을 받으려면 먼저 취향 결과를 만들어 주세요.</p>
+      </section>
+
+      <section v-if="contentType === 'cultures'" class="culture-quick-menu">
+        <RouterLink class="culture-map-link" to="/cultures/map">
+          <span aria-hidden="true">🗺️</span>
+          <div>
+            <strong>지역별 문화지도</strong>
+            <p>좌표가 있는 문화행사를 지도에서 찾아보세요.</p>
+          </div>
+          <b aria-hidden="true">→</b>
+        </RouterLink>
       </section>
 
       <section v-if="contentType !== 'cultures'" class="popular-ranking">

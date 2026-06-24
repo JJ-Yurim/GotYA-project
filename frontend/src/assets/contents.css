@@ -93,6 +93,42 @@ body.modal-lock { overflow: hidden; }
 
 .catalog-section { min-width: 0; }
 
+.culture-quick-menu {
+  margin-bottom: 3rem;
+}
+
+.culture-map-link {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid #dce5dc;
+  border-radius: 1rem;
+  padding: 1.15rem 1.3rem;
+  color: var(--content-ink);
+  text-decoration: none;
+  background: linear-gradient(135deg, #edf5ed, #fff8ea);
+}
+
+.culture-map-link > span {
+  font-size: 2rem;
+}
+
+.culture-map-link strong {
+  font-size: 1.05rem;
+}
+
+.culture-map-link p {
+  margin: 0.25rem 0 0;
+  color: var(--content-muted);
+  font-size: 0.82rem;
+}
+
+.culture-map-link b {
+  color: var(--content-green);
+  font-size: 1.3rem;
+}
+
 .popular-ranking {
   margin-bottom: 4.5rem;
   padding: 1.5rem 0;

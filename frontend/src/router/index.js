@@ -7,6 +7,7 @@ import CommunityDetailView from '../views/CommunityDetailView.vue'
 import CommunityFormView from '../views/CommunityFormView.vue'
 import CommunityListView from '../views/CommunityListView.vue'
 import ContentListView from '../views/ContentListView.vue'
+import CultureMapView from '../views/CultureMapView.vue'
 import RecommendationView from '../views/RecommendationView.vue'
 
 import { AUTH_TOKEN_STORAGE_KEY } from '../api'
@@ -40,6 +41,7 @@ const router = createRouter({
     { path: '/movies', name: 'movies', component: ContentListView, props: { contentType: 'movies' } },
     { path: '/books', name: 'books', component: ContentListView, props: { contentType: 'books' } },
     { path: '/cultures', name: 'cultures', component: ContentListView, props: { contentType: 'cultures' } },
+    { path: '/cultures/map', name: 'culture-map', component: CultureMapView },
     {
       path: '/community/write',
       name: 'community-write',
