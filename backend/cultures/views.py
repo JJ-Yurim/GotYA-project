@@ -1,12 +1,17 @@
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from cultures.models import CultureEvent
 from cultures.pagination import CulturePagination
 from cultures.serializers import CultureDetailSerializer, CultureListSerializer
+
+
+MAP_CATEGORIES = ("공연", "전시", "축제·행사")
 
 
 def parse_boolean(value, parameter_name):
@@ -16,6 +21,35 @@ def parse_boolean(value, parameter_name):
     if normalized in {"false", "0"}:
         return False
     raise ValidationError({parameter_name: "true, false, 1, 0 중 하나여야 합니다."})
+
+
+class CultureRegionSummaryAPIView(APIView):
+    permission_classes = (AllowAny,)
+
+    def get(self, request):
+        main_category = request.query_params.get("main_category", "").strip()
+        if main_category and main_category not in MAP_CATEGORIES:
+            raise ValidationError({"main_category": "지도에서 지원하지 않는 분류입니다."})
+
+        regions = (
+            CultureEvent.objects.filter(
+                main_category__in=MAP_CATEGORIES,
+                place__isnull=False,
+                place__area__isnull=False,
+            )
+            .exclude(place__area="")
+        )
+        if main_category:
+            regions = regions.filter(main_category=main_category)
+
+        regions = (
+            regions.values("place__area")
+            .annotate(count=Count("seq"))
+            .order_by("place__area")
+        )
+        return Response(
+            [{"area": region["place__area"], "count": region["count"]} for region in regions]
+        )
 
 
 class CultureListAPIView(ListAPIView):
@@ -33,6 +67,7 @@ class CultureListAPIView(ListAPIView):
         sigungu = params.get("sigungu", "").strip()
         ongoing = params.get("ongoing")
         map_only = params.get("map_only")
+        map_scope = params.get("map_scope")
         sort = params.get("sort", "ending")
 
         if search:
@@ -53,8 +88,14 @@ class CultureListAPIView(ListAPIView):
             today = timezone.localdate()
             queryset = queryset.filter(start_date__lte=today, end_date__gte=today)
         if map_only is not None:
+            map_available = parse_boolean(map_only, "map_only")
+            queryset = queryset.filter(is_map_available=map_available)
+            if map_available:
+                queryset = queryset.filter(main_category__in=MAP_CATEGORIES)
+        if map_scope is not None and parse_boolean(map_scope, "map_scope"):
             queryset = queryset.filter(
-                is_map_available=parse_boolean(map_only, "map_only")
+                main_category__in=MAP_CATEGORIES,
+                place__isnull=False,
             )
 
         ordering = {

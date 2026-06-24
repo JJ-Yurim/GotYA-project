@@ -12,6 +12,12 @@ from tastes.models import ContentItem
 OUTPUT_DIR = settings.BASE_DIR.parent / "api_extract" / "book_data" / "output_kr"
 
 
+def high_resolution_cover(url):
+    if url and "image.aladin.co.kr" in url:
+        return url.replace("/coversum/", "/cover500/")
+    return url
+
+
 def load_json(name):
     path = OUTPUT_DIR / name
     if not path.exists():
@@ -56,7 +62,7 @@ class Command(BaseCommand):
                 "content_type": ContentItem.ContentType.BOOK,
                 "title": row["title"],
                 "summary": row["description"],
-                "thumbnail_url": row["cover"],
+                "thumbnail_url": high_resolution_cover(row["cover"]),
                 "source_url": row.get("link"),
                 "is_adult": bool(row.get("adult", False)),
                 "popularity_score": row.get("sales_point"),
