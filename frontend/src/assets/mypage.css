@@ -253,11 +253,34 @@
   padding: 1.5rem;
 }
 
+.collection-switch {
+  display: inline-flex;
+  overflow: hidden;
+  margin: 1.25rem 0 .35rem;
+  border: 1px solid #d9e2ee;
+  border-radius: .9rem;
+  background: #eef3fb;
+}
+
+.collection-switch button {
+  border: 0;
+  padding: .75rem 1.05rem;
+  color: #536176;
+  background: transparent;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.collection-switch button.active {
+  color: white;
+  background: #14213a;
+}
+
 .bookmark-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: .55rem;
-  margin: 1.2rem 0;
+  margin: .9rem 0 1.2rem;
 }
 
 .bookmark-tabs button {

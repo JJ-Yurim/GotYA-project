@@ -4,9 +4,14 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import ContentItem
+from .models import ContentFeedback, ContentItem
 from .serializers import (
     BookmarkListSerializer,
+    BookmarkStatusSerializer,
+    BookmarkToggleSerializer,
+    ContentFeedbackListSerializer,
+    ContentFeedbackSerializer,
+    ContentFeedbackStatusSerializer,
     RecommendationRequestSerializer,
     TasteTestSubmissionSerializer,
 )
@@ -101,3 +106,113 @@ class BookmarkListView(APIView):
         page = paginator.paginate_queryset(queryset, request, view=self)
         serializer = BookmarkListSerializer(page, many=True)
         return paginator.get_paginated_response(serializer.data)
+
+
+class BookmarkToggleView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = BookmarkToggleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        content_item_id = serializer.validated_data["content_item_id"]
+
+        bookmark = request.user.bookmarks.filter(content_item_id=content_item_id).first()
+        if bookmark is not None:
+            bookmark.delete()
+            return Response({"bookmarked": False}, status=status.HTTP_200_OK)
+
+        bookmark = request.user.bookmarks.create(content_item_id=content_item_id)
+        return Response({"bookmarked": True, "bookmark_id": bookmark.id}, status=status.HTTP_201_CREATED)
+
+
+class BookmarkStatusView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = BookmarkStatusSerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        content_item_id = serializer.validated_data["content_item_id"]
+        bookmarked = request.user.bookmarks.filter(content_item_id=content_item_id).exists()
+        return Response({"bookmarked": bookmarked}, status=status.HTTP_200_OK)
+
+
+class DislikedContentListView(APIView):
+    permission_classes = [IsAuthenticated]
+    pagination_class = BookmarkPagination
+
+    def get(self, request):
+        content_type = request.query_params.get("content_type")
+        queryset = request.user.content_feedbacks.select_related("content_item").filter(
+            feedback_type=ContentFeedback.FeedbackType.DISLIKE,
+        )
+
+        if content_type in ContentItem.ContentType.values:
+            queryset = queryset.filter(content_item__content_type=content_type)
+
+        queryset = queryset.order_by("-created_at", "-id")
+        paginator = self.pagination_class()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        serializer = ContentFeedbackListSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
+
+
+class ContentFeedbackStatusView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        serializer = ContentFeedbackStatusSerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        content_item_id = serializer.validated_data["content_item_id"]
+        like_count = ContentFeedback.objects.filter(
+            content_item_id=content_item_id,
+            feedback_type=ContentFeedback.FeedbackType.LIKE,
+        ).count()
+        user_feedback = None
+        if request.user.is_authenticated:
+            user_feedback = (
+                request.user.content_feedbacks
+                .filter(content_item_id=content_item_id)
+                .values_list("feedback_type", flat=True)
+                .first()
+            )
+        return Response(
+            {"like_count": like_count, "feedback_type": user_feedback},
+            status=status.HTTP_200_OK,
+        )
+
+
+class ContentFeedbackView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ContentFeedbackSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        content_item_id = serializer.validated_data["content_item_id"]
+        feedback_type = serializer.validated_data["feedback_type"]
+
+        feedback = request.user.content_feedbacks.filter(
+            content_item_id=content_item_id,
+        ).first()
+
+        if feedback and feedback.feedback_type == feedback_type:
+            feedback.delete()
+            current_feedback = None
+        elif feedback:
+            feedback.feedback_type = feedback_type
+            feedback.save(update_fields=["feedback_type"])
+            current_feedback = feedback.feedback_type
+        else:
+            feedback = request.user.content_feedbacks.create(
+                content_item_id=content_item_id,
+                feedback_type=feedback_type,
+            )
+            current_feedback = feedback.feedback_type
+
+        like_count = ContentFeedback.objects.filter(
+            content_item_id=content_item_id,
+            feedback_type=ContentFeedback.FeedbackType.LIKE,
+        ).count()
+        return Response(
+            {"like_count": like_count, "feedback_type": current_feedback},
+            status=status.HTTP_200_OK,
+        )
