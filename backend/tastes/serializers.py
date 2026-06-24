@@ -12,9 +12,25 @@ class RecommendationRequestSerializer(serializers.Serializer):
     per_type = serializers.IntegerField(default=3, min_value=1, max_value=10)
 
 
+class TasteAnswerValueField(serializers.Field):
+    def to_internal_value(self, data):
+        if data is True:
+            return "A"
+        if data is False:
+            return "B"
+        if isinstance(data, str):
+            normalized = data.strip().upper()
+            if normalized in {"A", "B"}:
+                return normalized
+        raise serializers.ValidationError("답변은 A 또는 B 중 하나여야 합니다.")
+
+    def to_representation(self, value):
+        return value
+
+
 class TasteAnswerSerializer(serializers.Serializer):
     question_id = serializers.IntegerField(min_value=1)
-    answer = serializers.BooleanField()
+    answer = TasteAnswerValueField()
 
 
 class TasteTestSubmissionSerializer(serializers.Serializer):

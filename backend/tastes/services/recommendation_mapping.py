@@ -4,12 +4,31 @@ from pathlib import Path
 
 
 CONFIG_PATH = Path(__file__).resolve().parent.parent / "fixtures" / "taste_test_config.json"
+SOURCE_CONFIG_PATH = Path(__file__).resolve().parents[3] / "api_extract" / "taste_test_config.json"
+
+
+def _load_json(path):
+    with path.open("r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def _merge_configs(source_config, fixture_config):
+    merged = dict(source_config)
+    fixture_mapping = fixture_config.get("recommendation_db_mapping", {})
+    if fixture_mapping:
+        merged["recommendation_db_mapping"] = fixture_mapping
+    elif "recommendation_db_mapping" in source_config:
+        merged["recommendation_db_mapping"] = source_config["recommendation_db_mapping"]
+    else:
+        merged["recommendation_db_mapping"] = {}
+    return merged
 
 
 @lru_cache(maxsize=1)
 def load_taste_config():
-    with CONFIG_PATH.open("r", encoding="utf-8") as file:
-        config = json.load(file)
+    fixture_config = _load_json(CONFIG_PATH)
+    source_config = _load_json(SOURCE_CONFIG_PATH) if SOURCE_CONFIG_PATH.exists() else fixture_config
+    config = _merge_configs(source_config, fixture_config)
 
     result_types = config.get("result_types", [])
     result_codes = {row.get("code") for row in result_types}

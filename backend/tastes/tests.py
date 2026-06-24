@@ -35,22 +35,23 @@ class TasteTestApiTests(APITestCase):
         )
         cls.token = Token.objects.create(user=cls.user)
 
-    def answer_payload(self, value=True):
+    def answer_payload(self, value="A"):
         return {
             "answers": [
                 {"question_id": question_id, "answer": value}
-                for question_id in range(1, 11)
+                for question_id in range(1, 16)
             ]
         }
 
-    def test_config_returns_ten_questions_and_six_result_types(self):
+    def test_config_returns_fifteen_questions_and_six_result_types(self):
         response = self.client.get("/api/tastes/test/config/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["total_questions"], 10)
-        self.assertEqual(len(response.data["questions"]), 10)
+        self.assertEqual(response.data["total_questions"], 15)
+        self.assertEqual(len(response.data["questions"]), 15)
         self.assertEqual(len(response.data["result_types"]), 6)
-        self.assertEqual(response.data["questions"][0]["question_text"][:2], "요즘")
+        self.assertEqual(len(response.data["axis_definitions"]), 4)
+        self.assertEqual(len(response.data["questions"][0]["options"]), 2)
 
     def test_guest_can_complete_test_without_saving_result(self):
         response = self.client.post(
@@ -64,6 +65,7 @@ class TasteTestApiTests(APITestCase):
         self.assertIsNone(response.data["result_id"])
         self.assertEqual(response.data["result"]["code"], "TREND")
         self.assertAlmostEqual(sum(response.data["percentages"].values()), 100)
+        self.assertEqual(len(response.data["axis_percentages"]), 4)
         self.assertEqual(TasteResult.objects.count(), 0)
 
     def test_authenticated_result_and_test_keywords_are_saved(self):
@@ -91,6 +93,7 @@ class TasteTestApiTests(APITestCase):
             sum(latest_response.data["result"]["percentages"].values()),
             100,
         )
+        self.assertEqual(len(latest_response.data["result"]["axis_percentages"]), 4)
 
     def test_guest_latest_result_is_empty(self):
         response = self.client.get("/api/tastes/test/results/latest/")
@@ -98,7 +101,7 @@ class TasteTestApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIsNone(response.data["result"])
 
-    def test_all_ten_questions_are_required(self):
+    def test_all_fifteen_questions_are_required(self):
         payload = self.answer_payload()
         payload["answers"].pop()
 

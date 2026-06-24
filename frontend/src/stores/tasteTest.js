@@ -70,6 +70,12 @@ export const useTasteTestStore = defineStore('tasteTest', () => {
     sessionStorage.removeItem(RESULT_KEY)
   }
 
+  function clearResultData() {
+    result.value = null
+    latestResult.value = null
+    sessionStorage.removeItem(RESULT_KEY)
+  }
+
   function setAnswer(questionId, value) {
     answers.value = { ...answers.value, [questionId]: value }
     sessionStorage.setItem(ANSWERS_KEY, JSON.stringify(answers.value))
@@ -114,6 +120,7 @@ export const useTasteTestStore = defineStore('tasteTest', () => {
     fetchConfig,
     fetchLatestResult,
     startNewTest,
+    clearResultData,
     setAnswer,
     hasAnswer,
     submitTest,

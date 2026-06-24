@@ -58,13 +58,7 @@ const visibleItems = computed(() => {
   const start = startIndexes[activeType.value]
   return activeSection.value.items.slice(start, start + visibleCount.value)
 })
-const scoreRows = computed(() => {
-  const percentages = displayedTasteResult.value?.percentages || {}
-  return tastes.map((taste) => ({
-    ...taste,
-    percentage: Number(percentages[taste.value] || 0),
-  }))
-})
+const axisRows = computed(() => displayedTasteResult.value?.axis_percentages || [])
 
 function updateVisibleCount() {
   if (window.innerWidth <= 640) visibleCount.value = 1
@@ -113,6 +107,12 @@ async function restartTest() {
   await router.push({ name: 'taste-test-questions' })
 }
 
+function clearAnonymousTasteResult() {
+  if (isLoggedIn.value) return
+  tasteTestStore.clearResultData()
+  recommendationStore.resetRecommendations()
+}
+
 watch(visibleCount, () => {
   startIndexes[activeType.value] = Math.min(
     startIndexes[activeType.value],
@@ -138,6 +138,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  clearAnonymousTasteResult()
   window.removeEventListener('resize', updateVisibleCount)
 })
 </script>
@@ -169,14 +170,18 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="result-composition">
-            <h2>나의 취향 구성도</h2>
-            <div v-for="row in scoreRows" :key="row.value" class="result-score-row">
+            <h2>나의 취향 성향축</h2>
+            <div v-for="row in axisRows" :key="row.key" class="result-score-row">
               <div>
-                <span>{{ row.label }}</span>
-                <strong>{{ row.percentage.toFixed(1) }}%</strong>
+                <span>{{ row.left_label }}</span>
+                <strong>{{ Number(row.left_percentage).toFixed(1) }}%</strong>
               </div>
               <div class="result-score-track" aria-hidden="true">
-                <span :style="{ width: `${row.percentage}%` }"></span>
+                <span :style="{ width: `${row.left_percentage}%` }"></span>
+              </div>
+              <div>
+                <span>{{ row.right_label }}</span>
+                <strong>{{ Number(row.right_percentage).toFixed(1) }}%</strong>
               </div>
             </div>
           </div>
@@ -203,7 +208,7 @@ onBeforeUnmount(() => {
           <span class="taste-eyebrow">나의 문화 취향 발견하기</span>
           <strong>취향 테스트를 해보세요.</strong>
           <p>
-            열 번의 간단한 선택으로 내 취향을 확인할 수 있어요.
+            열다섯 번의 간단한 선택으로 내 취향을 확인할 수 있어요.
             지금은 도서·영화·문화를 랜덤으로 추천해 드립니다.
           </p>
         </div>
@@ -211,25 +216,6 @@ onBeforeUnmount(() => {
           <RouterLink to="/taste-test">취향 테스트 시작하기</RouterLink>
         </div>
       </section>
-
-      <form
-        v-if="isLoggedIn"
-        class="recommendation-controls recommendation-choice-controls"
-        @submit.prevent="generate()"
-      >
-        <label>
-          추천 취향 선택
-          <select v-model="tasteType">
-            <option value="">내 취향 결과 자동 사용</option>
-            <option v-for="taste in tastes" :key="taste.value" :value="taste.value">
-              {{ taste.label }}
-            </option>
-          </select>
-        </label>
-        <button type="submit" :disabled="recommendationStore.loading">
-          {{ recommendationStore.loading ? '추천 준비 중...' : '맞춤 추천 받기' }}
-        </button>
-      </form>
 
       <p v-if="recommendationStore.error" class="recommendation-error">
         {{ recommendationStore.error }}

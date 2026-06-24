@@ -98,20 +98,14 @@ onMounted(async () => {
 
           <div class="answer-options">
             <button
+              v-for="option in currentQuestion.options || []"
+              :key="option.value"
               type="button"
-              :class="{ selected: selectedAnswer === true }"
-              @click="chooseAnswer(true)"
+              :class="{ selected: selectedAnswer === option.value }"
+              @click="chooseAnswer(option.value)"
             >
-              <strong>예</strong>
-              <span>그런 편이에요</span>
-            </button>
-            <button
-              type="button"
-              :class="{ selected: selectedAnswer === false }"
-              @click="chooseAnswer(false)"
-            >
-              <strong>아니오</strong>
-              <span>그렇지 않아요</span>
+              <strong>{{ option.label }}</strong>
+              <span>{{ option.text }}</span>
             </button>
           </div>
         </article>

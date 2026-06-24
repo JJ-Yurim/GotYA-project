@@ -2,13 +2,17 @@
 import { useRouter } from 'vue-router'
 
 import { useAuthStore } from '../stores/auth'
+import { useTasteTestStore } from '../stores/tasteTest'
 
 
 const authStore = useAuthStore()
+const tasteTestStore = useTasteTestStore()
 const router = useRouter()
 
 async function handleLogout() {
   await authStore.logout()
+  tasteTestStore.clearResultData()
+  tasteTestStore.startNewTest()
   await router.push('/')
 }
 </script>

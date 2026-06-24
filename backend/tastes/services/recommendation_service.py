@@ -22,6 +22,8 @@ TASTE_TYPES = (
 
 
 def _score_percentages(score_data):
+    if isinstance(score_data, dict) and isinstance(score_data.get("type_scores"), dict):
+        score_data = score_data["type_scores"]
     scores = {}
     for taste_type in TASTE_TYPES:
         try:

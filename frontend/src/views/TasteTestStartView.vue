@@ -9,17 +9,7 @@ import '../assets/taste-test.css'
 const router = useRouter()
 const tasteTestStore = useTasteTestStore()
 const previousResult = computed(() => tasteTestStore.latestResult)
-const previousScoreRows = computed(() => {
-  if (!previousResult.value) return []
-  const labels = Object.fromEntries(
-    (tasteTestStore.config?.result_types || []).map((row) => [row.code, row.name]),
-  )
-  return Object.entries(previousResult.value.percentages).map(([code, percentage]) => ({
-    code,
-    label: labels[code] || code,
-    percentage: Number(percentage),
-  }))
-})
+const previousAxisRows = computed(() => previousResult.value?.axis_percentages || [])
 
 async function beginTest() {
   try {
@@ -60,14 +50,18 @@ onMounted(() => {
         </div>
 
         <div class="previous-taste-scores">
-          <h2>이전 취향 구성도</h2>
-          <div v-for="row in previousScoreRows" :key="row.code" class="result-score-row">
+          <h2>이전 취향 성향축</h2>
+          <div v-for="row in previousAxisRows" :key="row.key" class="result-score-row">
             <div>
-              <span>{{ row.label }}</span>
-              <strong>{{ row.percentage.toFixed(1) }}%</strong>
+              <span>{{ row.left_label }}</span>
+              <strong>{{ Number(row.left_percentage).toFixed(1) }}%</strong>
             </div>
             <div class="result-score-track" aria-hidden="true">
-              <span :style="{ width: `${row.percentage}%` }"></span>
+              <span :style="{ width: `${row.left_percentage}%` }"></span>
+            </div>
+            <div>
+              <span>{{ row.right_label }}</span>
+              <strong>{{ Number(row.right_percentage).toFixed(1) }}%</strong>
             </div>
           </div>
         </div>
@@ -85,7 +79,7 @@ onMounted(() => {
         <span class="taste-kicker">CULTURE TASTE TEST</span>
         <h1>나는 어떤 문화 취향일까?</h1>
         <p>
-          열 번의 간단한 선택으로 지금 나에게 잘 맞는 도서, 영화,
+          열다섯 번의 간단한 선택으로 지금 나에게 잘 맞는 도서, 영화,
           문화생활의 방향을 발견해 보세요.
         </p>
 
@@ -108,12 +102,12 @@ onMounted(() => {
 
       <div v-if="!previousResult" class="taste-intro-grid" aria-label="테스트 안내">
         <article>
-          <strong>10</strong>
+          <strong>15</strong>
           <span>총 질문 수</span>
           <p>부담 없이 하나씩 답하면 돼요.</p>
         </article>
         <article>
-          <strong>YES / NO</strong>
+          <strong>A / B</strong>
           <span>답변 방식</span>
           <p>가장 먼저 드는 느낌을 선택하세요.</p>
         </article>

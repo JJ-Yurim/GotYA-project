@@ -2,18 +2,18 @@
   "test_meta": {
     "service_name": "오늘 뭐함?",
     "test_name": "문화 취향 테스트",
-    "answer_type": "boolean",
+    "answer_type": "choice",
     "answer_options": [
       {
-        "label": "예",
-        "value": true
+        "label": "A",
+        "value": "A"
       },
       {
-        "label": "아니요",
-        "value": false
+        "label": "B",
+        "value": "B"
       }
     ],
-    "description": "예/아니요 답변을 기반으로 사용자의 문화 취향 유형을 계산하고, 해당 결과에 맞는 도서/영화/문화 콘텐츠 추천 키워드를 생성한다."
+    "description": "상황형 A/B 선택을 기반으로 사용자의 문화 취향 유형과 4개 양극 성향축을 함께 계산한다."
   },
   "result_types": [
     {
@@ -270,198 +270,559 @@
       "character_concept": "친구나 가족과 나란히 앉아 있는 캐릭터"
     }
   ],
-  "questions": [
+  "axis_definitions": [
     {
-      "id": 1,
-      "order_no": 1,
-      "question_text": "요즘 사람들이 많이 말하는 영화, 책, 전시라면 일단 궁금해진다",
-      "yes": true,
-      "no": false
+      "key": "trend_vs_personal",
+      "left_label": "유행 탐색형",
+      "right_label": "취향 고집형",
+      "left_description": "화제성, 인기 순위, 리뷰 수에 반응해 새로운 콘텐츠를 탐색합니다.",
+      "right_description": "남들의 반응보다 자기 취향, 분위기, 관심 주제를 우선합니다."
     },
     {
-      "id": 2,
-      "order_no": 2,
-      "question_text": "끝나고 나서도 계속 생각나는 영화나 책이 좋다",
-      "yes": true,
-      "no": false
+      "key": "emotion_vs_knowledge",
+      "left_label": "감성 몰입형",
+      "right_label": "지식 탐구형",
+      "left_description": "감정선, 여운, 분위기, 공감에 깊게 몰입합니다.",
+      "right_description": "정보, 배움, 관점, 해석처럼 생각할 거리에 끌립니다."
     },
     {
-      "id": 3,
-      "order_no": 3,
-      "question_text": "현실적인 이야기보다 판타지, SF, 독특한 세계관이 더 끌린다",
-      "yes": true,
-      "no": false
+      "key": "world_vs_reality",
+      "left_label": "세계관 몰입형",
+      "right_label": "현실 공감형",
+      "left_description": "판타지, SF, 설정, 캐릭터, 시리즈성에 끌립니다.",
+      "right_description": "일상, 관계, 현실적인 감정과 공감 포인트에 끌립니다."
     },
     {
-      "id": 4,
-      "order_no": 4,
-      "question_text": "콘텐츠를 볼 때 새로운 지식이나 관점을 얻는 게 중요하다",
-      "yes": true,
-      "no": false
-    },
-    {
-      "id": 5,
-      "order_no": 5,
-      "question_text": "축제, 콘서트, 팝업처럼 현장 분위기가 있는 문화생활이 좋다",
-      "yes": true,
-      "no": false
-    },
-    {
-      "id": 6,
-      "order_no": 6,
-      "question_text": "좋은 콘텐츠는 혼자보다 누군가와 같이 봐야 더 재밌다",
-      "yes": true,
-      "no": false
-    },
-    {
-      "id": 7,
-      "order_no": 7,
-      "question_text": "어렵고 무거운 작품보다 가볍고 재밌게 즐길 수 있는 콘텐츠가 좋다",
-      "yes": true,
-      "no": false
-    },
-    {
-      "id": 8,
-      "order_no": 8,
-      "question_text": "작품을 고를 때 줄거리보다 분위기, 감정선, 여운을 더 중요하게 본다",
-      "yes": true,
-      "no": false
-    },
-    {
-      "id": 9,
-      "order_no": 9,
-      "question_text": "새로운 설정이나 캐릭터에 빠지면 관련 콘텐츠까지 찾아보는 편이다",
-      "yes": true,
-      "no": false
-    },
-    {
-      "id": 10,
-      "order_no": 10,
-      "question_text": "직접 보고, 듣고, 체험하는 문화생활에 끌린다",
-      "yes": true,
-      "no": false
+      "key": "field_vs_home",
+      "left_label": "현장 체험형",
+      "right_label": "안정 감상형",
+      "left_description": "축제, 공연, 전시, 팝업처럼 직접 방문하는 경험을 선호합니다.",
+      "right_description": "집, 카페, 도서관 등 익숙한 공간에서 차분히 감상하는 시간을 선호합니다."
     }
   ],
-  "score_rules": [
+  "questions": [
     {
       "question_id": 1,
-      "answer_value": true,
-      "result_code": "TREND",
-      "score": 2
-    },
-    {
-      "question_id": 1,
-      "answer_value": false,
-      "result_code": "KNOWLEDGE",
-      "score": 1
+      "order_no": 1,
+      "question_text": "주말에 볼 영화를 고르려는데, 요즘 SNS에서 자주 보이는 영화가 눈에 들어왔습니다. 평소 즐겨보는 장르는 아니지만 주변에서도 많이 이야기합니다. 이럴 때 당신은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "화제작이면 일단 봐야 대화도 되고 재밌을 것 같다.",
+          "value": "A",
+          "type_scores": {
+            "TREND": 2
+          },
+          "axis_scores": {
+            "trend_vs_personal": {
+              "left": 2
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "인기보다 내 취향에 맞는 분위기인지 먼저 확인한다.",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 1,
+            "KNOWLEDGE": 1
+          },
+          "axis_scores": {
+            "trend_vs_personal": {
+              "right": 2
+            }
+          }
+        }
+      ]
     },
     {
       "question_id": 2,
-      "answer_value": true,
-      "result_code": "MONGLE",
-      "score": 2
-    },
-    {
-      "question_id": 2,
-      "answer_value": false,
-      "result_code": "TREND",
-      "score": 1
+      "order_no": 2,
+      "question_text": "책이나 영화를 보고 난 뒤, 당신에게 더 오래 남는 것은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "인물의 감정, 장면의 분위기, 마음에 남는 여운",
+          "value": "A",
+          "type_scores": {
+            "MONGLE": 2
+          },
+          "axis_scores": {
+            "emotion_vs_knowledge": {
+              "left": 2
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "새롭게 알게 된 정보, 생각할 거리, 관점의 변화",
+          "value": "B",
+          "type_scores": {
+            "KNOWLEDGE": 2
+          },
+          "axis_scores": {
+            "emotion_vs_knowledge": {
+              "right": 2
+            }
+          }
+        }
+      ]
     },
     {
       "question_id": 3,
-      "answer_value": true,
-      "result_code": "WORLD",
-      "score": 2
-    },
-    {
-      "question_id": 3,
-      "answer_value": false,
-      "result_code": "TOGETHER",
-      "score": 1
+      "order_no": 3,
+      "question_text": "새로운 작품을 고를 때 두 작품 중 하나만 골라야 한다면?",
+      "options": [
+        {
+          "label": "A",
+          "text": "낯선 세계관과 독특한 설정이 있는 판타지/SF 작품",
+          "value": "A",
+          "type_scores": {
+            "WORLD": 2
+          },
+          "axis_scores": {
+            "world_vs_reality": {
+              "left": 2
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "내 주변 사람들과 닮은 현실적인 관계 이야기",
+          "value": "B",
+          "type_scores": {
+            "TOGETHER": 1,
+            "MONGLE": 1
+          },
+          "axis_scores": {
+            "world_vs_reality": {
+              "right": 2
+            }
+          }
+        }
+      ]
     },
     {
       "question_id": 4,
-      "answer_value": true,
-      "result_code": "KNOWLEDGE",
-      "score": 2
-    },
-    {
-      "question_id": 4,
-      "answer_value": false,
-      "result_code": "TREND",
-      "score": 1
+      "order_no": 4,
+      "question_text": "기분 전환이 필요한 날, 당신에게 더 끌리는 선택은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "직접 나가서 전시, 축제, 팝업, 공연을 즐긴다.",
+          "value": "A",
+          "type_scores": {
+            "FESTIVAL": 2
+          },
+          "axis_scores": {
+            "field_vs_home": {
+              "left": 2
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "조용한 공간에서 책이나 영화를 보며 쉬고 싶다.",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 1,
+            "KNOWLEDGE": 1
+          },
+          "axis_scores": {
+            "field_vs_home": {
+              "right": 2
+            }
+          }
+        }
+      ]
     },
     {
       "question_id": 5,
-      "answer_value": true,
-      "result_code": "FESTIVAL",
-      "score": 2
-    },
-    {
-      "question_id": 5,
-      "answer_value": false,
-      "result_code": "MONGLE",
-      "score": 1
+      "order_no": 5,
+      "question_text": "정말 마음에 드는 콘텐츠를 발견했습니다. 가장 먼저 드는 생각은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "이건 친구나 가족에게 추천해서 같이 이야기하고 싶다.",
+          "value": "A",
+          "type_scores": {
+            "TOGETHER": 2
+          },
+          "axis_scores": {
+            "world_vs_reality": {
+              "right": 1
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "혼자 충분히 감상하고 내 방식대로 정리하고 싶다.",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 1,
+            "KNOWLEDGE": 1
+          },
+          "axis_scores": {
+            "trend_vs_personal": {
+              "right": 1
+            }
+          }
+        }
+      ]
     },
     {
       "question_id": 6,
-      "answer_value": true,
-      "result_code": "TOGETHER",
-      "score": 2
-    },
-    {
-      "question_id": 6,
-      "answer_value": false,
-      "result_code": "WORLD",
-      "score": 1
+      "order_no": 6,
+      "question_text": "기간 한정 팝업이나 축제가 열린다는 소식을 들었습니다. 당신의 반응은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "기간이 정해져 있다면 놓치기 전에 가보고 싶다.",
+          "value": "A",
+          "type_scores": {
+            "FESTIVAL": 2
+          },
+          "axis_scores": {
+            "field_vs_home": {
+              "left": 2
+            },
+            "trend_vs_personal": {
+              "left": 1
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "사람이 많을 것 같으면 굳이 서두르지 않는다.",
+          "value": "B",
+          "type_scores": {},
+          "axis_scores": {
+            "field_vs_home": {
+              "right": 2
+            },
+            "trend_vs_personal": {
+              "right": 1
+            }
+          }
+        }
+      ]
     },
     {
       "question_id": 7,
-      "answer_value": true,
-      "result_code": "TREND",
-      "score": 2
-    },
-    {
-      "question_id": 7,
-      "answer_value": false,
-      "result_code": "KNOWLEDGE",
-      "score": 1
+      "order_no": 7,
+      "question_text": "처음 보는 작품을 고를 때 당신이 더 중요하게 보는 것은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "평점, 리뷰 수, 인기 순위",
+          "value": "A",
+          "type_scores": {
+            "TREND": 2
+          },
+          "axis_scores": {
+            "trend_vs_personal": {
+              "left": 2
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "줄거리, 분위기, 내가 좋아하는 소재",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 1,
+            "WORLD": 1
+          },
+          "axis_scores": {
+            "trend_vs_personal": {
+              "right": 2
+            }
+          }
+        }
+      ]
     },
     {
       "question_id": 8,
-      "answer_value": true,
-      "result_code": "MONGLE",
-      "score": 2
-    },
-    {
-      "question_id": 8,
-      "answer_value": false,
-      "result_code": "FESTIVAL",
-      "score": 1
+      "order_no": 8,
+      "question_text": "전시를 보러 간다면 어떤 전시에 더 끌리나요?",
+      "options": [
+        {
+          "label": "A",
+          "text": "사진 찍기 좋고 요즘 사람들이 많이 가는 전시",
+          "value": "A",
+          "type_scores": {
+            "TREND": 1,
+            "FESTIVAL": 1
+          },
+          "axis_scores": {
+            "trend_vs_personal": {
+              "left": 1
+            },
+            "field_vs_home": {
+              "left": 1
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "설명을 읽고 나면 생각할 거리가 많아지는 전시",
+          "value": "B",
+          "type_scores": {
+            "KNOWLEDGE": 2
+          },
+          "axis_scores": {
+            "emotion_vs_knowledge": {
+              "right": 2
+            }
+          }
+        }
+      ]
     },
     {
       "question_id": 9,
-      "answer_value": true,
-      "result_code": "WORLD",
-      "score": 2
-    },
-    {
-      "question_id": 9,
-      "answer_value": false,
-      "result_code": "TOGETHER",
-      "score": 1
+      "order_no": 9,
+      "question_text": "작품에 빠졌을 때 당신에게 더 가까운 모습은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "세계관, 캐릭터 설정, 후속작까지 찾아본다.",
+          "value": "A",
+          "type_scores": {
+            "WORLD": 2
+          },
+          "axis_scores": {
+            "world_vs_reality": {
+              "left": 2
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "인물의 감정과 대사를 곱씹으며 오래 여운을 느낀다.",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 2
+          },
+          "axis_scores": {
+            "emotion_vs_knowledge": {
+              "left": 2
+            }
+          }
+        }
+      ]
     },
     {
       "question_id": 10,
-      "answer_value": true,
-      "result_code": "FESTIVAL",
-      "score": 2
+      "order_no": 10,
+      "question_text": "문화생활 약속을 잡는다면 더 좋은 쪽은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "함께 웃고 이야기할 수 있는 가벼운 영화나 행사",
+          "value": "A",
+          "type_scores": {
+            "TOGETHER": 2,
+            "TREND": 1
+          },
+          "axis_scores": {
+            "world_vs_reality": {
+              "right": 1
+            },
+            "trend_vs_personal": {
+              "left": 1
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "각자 집중해서 감상한 뒤 나중에 깊게 이야기할 수 있는 작품",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 1,
+            "KNOWLEDGE": 1
+          },
+          "axis_scores": {
+            "emotion_vs_knowledge": {
+              "left": 1,
+              "right": 1
+            }
+          }
+        }
+      ]
     },
     {
-      "question_id": 10,
-      "answer_value": false,
-      "result_code": "TOGETHER",
-      "score": 1
+      "question_id": 11,
+      "order_no": 11,
+      "question_text": "평소 안 보던 장르지만 설정이 굉장히 독특한 작품을 발견했습니다.",
+      "options": [
+        {
+          "label": "A",
+          "text": "설정이 흥미로우면 낯선 장르라도 도전한다.",
+          "value": "A",
+          "type_scores": {
+            "WORLD": 2
+          },
+          "axis_scores": {
+            "world_vs_reality": {
+              "left": 2
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "익숙하고 편하게 즐길 수 있는 장르를 고른다.",
+          "value": "B",
+          "type_scores": {
+            "TREND": 1,
+            "TOGETHER": 1
+          },
+          "axis_scores": {
+            "field_vs_home": {
+              "right": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "question_id": 12,
+      "order_no": 12,
+      "question_text": "콘텐츠를 보고 난 뒤 가장 만족스러운 순간은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "몰랐던 사실이나 새로운 관점을 알게 되었을 때",
+          "value": "A",
+          "type_scores": {
+            "KNOWLEDGE": 2
+          },
+          "axis_scores": {
+            "emotion_vs_knowledge": {
+              "right": 2
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "마음이 따뜻해지거나 감정적으로 위로받았을 때",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 1,
+            "TOGETHER": 1
+          },
+          "axis_scores": {
+            "emotion_vs_knowledge": {
+              "left": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "question_id": 13,
+      "order_no": 13,
+      "question_text": "피곤한 평일 저녁, 콘텐츠를 하나 본다면?",
+      "options": [
+        {
+          "label": "A",
+          "text": "머리 쓰지 않고 가볍게 웃을 수 있는 콘텐츠",
+          "value": "A",
+          "type_scores": {
+            "TREND": 2
+          },
+          "axis_scores": {
+            "trend_vs_personal": {
+              "left": 1
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "조용히 몰입해서 여운이 남는 콘텐츠",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 2
+          },
+          "axis_scores": {
+            "emotion_vs_knowledge": {
+              "left": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "question_id": 14,
+      "order_no": 14,
+      "question_text": "하루를 비워 문화생활을 한다면 더 끌리는 일정은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "전시, 팝업, 맛집, 산책까지 묶어서 밖에서 보내기",
+          "value": "A",
+          "type_scores": {
+            "FESTIVAL": 2
+          },
+          "axis_scores": {
+            "field_vs_home": {
+              "left": 2
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "서점이나 카페에서 책과 영화를 천천히 즐기기",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 1,
+            "KNOWLEDGE": 1
+          },
+          "axis_scores": {
+            "field_vs_home": {
+              "right": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "question_id": 15,
+      "order_no": 15,
+      "question_text": "두 콘텐츠가 모두 괜찮아 보인다면 마지막 선택 기준은?",
+      "options": [
+        {
+          "label": "A",
+          "text": "지금 가장 즐겁고 부담 없이 볼 수 있는 것",
+          "value": "A",
+          "type_scores": {
+            "TREND": 1,
+            "FESTIVAL": 1
+          },
+          "axis_scores": {
+            "trend_vs_personal": {
+              "left": 1
+            },
+            "field_vs_home": {
+              "left": 1
+            }
+          }
+        },
+        {
+          "label": "B",
+          "text": "오래 기억에 남거나 나에게 의미가 있을 것",
+          "value": "B",
+          "type_scores": {
+            "MONGLE": 1,
+            "KNOWLEDGE": 1
+          },
+          "axis_scores": {
+            "emotion_vs_knowledge": {
+              "left": 1,
+              "right": 1
+            }
+          }
+        }
+      ]
     }
   ],
   "result_keyword_map": {
@@ -568,56 +929,246 @@
       "FESTIVAL": 0,
       "TOGETHER": 0
     },
-    "result_rule": "score_rules에 따라 답변별 점수를 합산하고, 가장 높은 점수의 result_code를 최종 결과로 선택한다.",
+    "result_rule": "questions.options의 type_scores를 합산하고, 가장 높은 점수의 result_code를 최종 결과로 선택한다.",
+    "axis_rule": "questions.options의 axis_scores를 축별 좌우 점수로 합산하고, 좌우 합계를 100으로 환산한다.",
     "tie_breaker": [
       "대표 문항 점수가 높은 유형을 우선한다.",
-      "그래도 동점이면 최근 선택한 오늘의 취향 또는 사용자 키워드와 많이 겹치는 유형을 우선한다.",
       "그래도 동점이면 TREND, MONGLE, WORLD, KNOWLEDGE, FESTIVAL, TOGETHER 순서로 선택한다."
     ],
     "representative_questions": {
       "TREND": [
         1,
-        7
+        7,
+        13,
+        15
       ],
       "MONGLE": [
         2,
-        8
+        9,
+        12,
+        13,
+        15
       ],
       "WORLD": [
         3,
-        9
+        9,
+        11
       ],
       "KNOWLEDGE": [
-        4
+        2,
+        8,
+        12,
+        15
       ],
       "FESTIVAL": [
-        5,
-        10
+        4,
+        6,
+        8,
+        14,
+        15
       ],
       "TOGETHER": [
-        6
+        3,
+        5,
+        10,
+        11,
+        12
       ]
     }
   },
   "db_mapping": {
     "TASTE_RESULTS": {
-      "result_type": "result_types.name 또는 result_types.code 저장",
+      "result_type": "result_types.code 저장",
       "result_summary": "result_types.summary 저장",
-      "score_data": "계산된 유형별 점수를 JSON으로 저장할 수 있음"
+      "score_data": "type_scores와 axis_scores를 함께 JSON으로 저장"
     },
     "USER_KEYWORDS": {
       "source_type": "TEST",
       "keyword_source": "result_keyword_map에서 최종 result_code에 해당하는 키워드 저장"
-    },
-    "recommendation_flow": [
-      "사용자가 테스트를 완료한다.",
-      "score_rules 기준으로 최종 result_code를 계산한다.",
-      "TASTE_RESULTS에 최종 결과를 저장한다.",
-      "result_keyword_map의 키워드를 USER_KEYWORDS에 저장한다.",
-      "USER_KEYWORDS와 CONTENT_KEYWORDS를 매칭한다.",
-      "CONTENT_ITEMS에서 content_type별로 도서, 영화, 문화 추천을 출력한다."
-    ]
+    }
   },
+  "score_rules": [
+    {
+      "question_id": 1,
+      "answer_value": true,
+      "result_code": "TREND",
+      "score": 2
+    },
+    {
+      "question_id": 1,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 1
+    },
+    {
+      "question_id": 2,
+      "answer_value": true,
+      "result_code": "MONGLE",
+      "score": 2
+    },
+    {
+      "question_id": 2,
+      "answer_value": false,
+      "result_code": "KNOWLEDGE",
+      "score": 2
+    },
+    {
+      "question_id": 3,
+      "answer_value": true,
+      "result_code": "WORLD",
+      "score": 2
+    },
+    {
+      "question_id": 3,
+      "answer_value": false,
+      "result_code": "TOGETHER",
+      "score": 1
+    },
+    {
+      "question_id": 4,
+      "answer_value": true,
+      "result_code": "FESTIVAL",
+      "score": 2
+    },
+    {
+      "question_id": 4,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 1
+    },
+    {
+      "question_id": 5,
+      "answer_value": true,
+      "result_code": "TOGETHER",
+      "score": 2
+    },
+    {
+      "question_id": 5,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 1
+    },
+    {
+      "question_id": 6,
+      "answer_value": true,
+      "result_code": "FESTIVAL",
+      "score": 2
+    },
+    {
+      "question_id": 6,
+      "answer_value": false,
+      "result_code": "TREND",
+      "score": 0
+    },
+    {
+      "question_id": 7,
+      "answer_value": true,
+      "result_code": "TREND",
+      "score": 2
+    },
+    {
+      "question_id": 7,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 1
+    },
+    {
+      "question_id": 8,
+      "answer_value": true,
+      "result_code": "TREND",
+      "score": 1
+    },
+    {
+      "question_id": 8,
+      "answer_value": false,
+      "result_code": "KNOWLEDGE",
+      "score": 2
+    },
+    {
+      "question_id": 9,
+      "answer_value": true,
+      "result_code": "WORLD",
+      "score": 2
+    },
+    {
+      "question_id": 9,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 2
+    },
+    {
+      "question_id": 10,
+      "answer_value": true,
+      "result_code": "TOGETHER",
+      "score": 2
+    },
+    {
+      "question_id": 10,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 1
+    },
+    {
+      "question_id": 11,
+      "answer_value": true,
+      "result_code": "WORLD",
+      "score": 2
+    },
+    {
+      "question_id": 11,
+      "answer_value": false,
+      "result_code": "TREND",
+      "score": 1
+    },
+    {
+      "question_id": 12,
+      "answer_value": true,
+      "result_code": "KNOWLEDGE",
+      "score": 2
+    },
+    {
+      "question_id": 12,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 1
+    },
+    {
+      "question_id": 13,
+      "answer_value": true,
+      "result_code": "TREND",
+      "score": 2
+    },
+    {
+      "question_id": 13,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 2
+    },
+    {
+      "question_id": 14,
+      "answer_value": true,
+      "result_code": "FESTIVAL",
+      "score": 2
+    },
+    {
+      "question_id": 14,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 1
+    },
+    {
+      "question_id": 15,
+      "answer_value": true,
+      "result_code": "TREND",
+      "score": 1
+    },
+    {
+      "question_id": 15,
+      "answer_value": false,
+      "result_code": "MONGLE",
+      "score": 1
+    }
+  ],
   "recommendation_db_mapping": {
     "TREND": {
       "movie_genre_ids": [

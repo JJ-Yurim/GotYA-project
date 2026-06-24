@@ -126,8 +126,8 @@ def clean_config(config: dict[str, Any]) -> dict[str, Any]:
     required_top_keys = {
         "test_meta",
         "result_types",
+        "axis_definitions",
         "questions",
-        "score_rules",
         "result_keyword_map",
         "calculation_policy",
         "db_mapping",
@@ -141,6 +141,33 @@ def clean_config(config: dict[str, Any]) -> dict[str, Any]:
     if len(codes) != len(set(codes)):
         raise ValueError("중복된 취향 유형 코드가 있습니다.")
     code_set = set(codes)
+
+    axis_definitions = config["axis_definitions"]
+    axis_keys = [
+        require_nonempty_string(row.get("key"), "axis key")
+        for row in axis_definitions
+    ]
+    if len(axis_keys) != len(set(axis_keys)):
+        raise ValueError("중복된 성향축 key가 있습니다.")
+    axis_key_set = set(axis_keys)
+    cleaned_axes = []
+    for row in axis_definitions:
+        axis_key = row["key"]
+        cleaned_axes.append({
+            "key": axis_key,
+            "left_label": require_nonempty_string(
+                row.get("left_label"), f"{axis_key}.left_label"
+            ),
+            "right_label": require_nonempty_string(
+                row.get("right_label"), f"{axis_key}.right_label"
+            ),
+            "left_description": require_nonempty_string(
+                row.get("left_description"), f"{axis_key}.left_description"
+            ),
+            "right_description": require_nonempty_string(
+                row.get("right_description"), f"{axis_key}.right_description"
+            ),
+        })
 
     taste_types = []
     for row in result_types:
@@ -165,6 +192,7 @@ def clean_config(config: dict[str, Any]) -> dict[str, Any]:
     question_ids = []
     question_orders = []
     questions = []
+    compatibility_rules = []
     for row in config["questions"]:
         question_id = row.get("id")
         order_no = row.get("order_no")
@@ -174,57 +202,98 @@ def clean_config(config: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"질문 순서가 유효하지 않습니다: {row}")
         question_ids.append(question_id)
         question_orders.append(order_no)
+        raw_options = row.get("options")
+        if not isinstance(raw_options, list) or len(raw_options) != 2:
+            raise ValueError(f"질문 {question_id}은 A/B 선택지 2개가 필요합니다.")
+        option_values = []
+        options = []
+        for option in raw_options:
+            value = require_nonempty_string(
+                option.get("value"), f"question {question_id} option.value"
+            )
+            label = require_nonempty_string(
+                option.get("label"), f"question {question_id} option.label"
+            )
+            option_values.append(value)
+            type_scores = option.get("type_scores", {})
+            axis_scores = option.get("axis_scores", {})
+            if not isinstance(type_scores, dict):
+                raise ValueError(f"질문 {question_id} {value} type_scores는 객체여야 합니다.")
+            if not isinstance(axis_scores, dict):
+                raise ValueError(f"질문 {question_id} {value} axis_scores는 객체여야 합니다.")
+            for result_code, score in type_scores.items():
+                if result_code not in code_set:
+                    raise ValueError(f"알 수 없는 취향 유형 점수입니다: {result_code}")
+                if not isinstance(score, (int, float)) or isinstance(score, bool):
+                    raise ValueError(f"취향 유형 점수는 숫자여야 합니다: {option}")
+            for axis_key, sides in axis_scores.items():
+                if axis_key not in axis_key_set:
+                    raise ValueError(f"알 수 없는 성향축 점수입니다: {axis_key}")
+                if not isinstance(sides, dict):
+                    raise ValueError(f"{axis_key} 성향축 점수는 객체여야 합니다.")
+                for side, score in sides.items():
+                    if side not in {"left", "right"}:
+                        raise ValueError(f"성향축 방향은 left/right만 가능합니다: {side}")
+                    if not isinstance(score, (int, float)) or isinstance(score, bool):
+                        raise ValueError(f"성향축 점수는 숫자여야 합니다: {option}")
+
+            options.append({
+                "label": label,
+                "text": require_nonempty_string(
+                    option.get("text"), f"question {question_id} {value}.text"
+                ),
+                "value": value,
+                "type_scores": type_scores,
+                "axis_scores": axis_scores,
+            })
+            primary_result = max(
+                type_scores.items(),
+                key=lambda item: item[1],
+                default=("TREND", 0),
+            )
+            compatibility_rules.append({
+                "question_id": question_id,
+                "answer_value": value == "A",
+                "result_code": primary_result[0],
+                "score": primary_result[1],
+            })
+        if set(option_values) != {"A", "B"}:
+            raise ValueError(f"질문 {question_id} 선택지 value는 A/B여야 합니다.")
         questions.append({
             "question_id": question_id,
             "order_no": order_no,
             "question_text": require_nonempty_string(
                 row.get("question_text"), f"question {question_id}"
             ),
+            "options": options,
         })
     if len(question_ids) != len(set(question_ids)):
         raise ValueError("중복된 질문 ID가 있습니다.")
     if len(question_orders) != len(set(question_orders)):
         raise ValueError("중복된 질문 순서가 있습니다.")
 
-    rules = []
-    rule_keys = []
-    question_id_set = set(question_ids)
-    for row in config["score_rules"]:
-        question_id = row.get("question_id")
-        answer_value = row.get("answer_value")
-        result_code = row.get("result_code")
-        score = row.get("score")
-        if question_id not in question_id_set:
-            raise ValueError(f"점수 규칙의 질문이 없습니다: {row}")
-        if type(answer_value) is not bool:
-            raise ValueError(f"answer_value는 bool이어야 합니다: {row}")
-        if result_code not in code_set:
-            raise ValueError(f"점수 규칙의 취향 유형이 없습니다: {row}")
-        if not isinstance(score, (int, float)) or isinstance(score, bool):
-            raise ValueError(f"점수가 숫자가 아닙니다: {row}")
-        key = (question_id, answer_value)
-        rule_keys.append(key)
-        rules.append({
-            "question_id": question_id,
-            "answer_value": answer_value,
-            "result_code": result_code,
-            "score": score,
-        })
+    rule_keys = [
+        (row["question_id"], row["answer_value"])
+        for row in compatibility_rules
+    ]
     duplicate_rule_keys = [key for key, count in Counter(rule_keys).items() if count > 1]
     if duplicate_rule_keys:
-        raise ValueError(f"질문·답변별 점수 규칙이 중복됩니다: {duplicate_rule_keys}")
+        raise ValueError(f"호환 점수 규칙이 중복됩니다: {duplicate_rule_keys}")
 
     if set(config["result_keyword_map"]) != code_set:
         raise ValueError("result_keyword_map의 취향 코드 구성이 일치하지 않습니다.")
 
     recommendation_db_mapping = build_recommendation_db_mapping(result_types)
     runtime_config = dict(config)
+    runtime_config["axis_definitions"] = cleaned_axes
+    runtime_config["questions"] = questions
+    runtime_config["score_rules"] = compatibility_rules
     runtime_config["recommendation_db_mapping"] = recommendation_db_mapping
 
     return {
         "taste_types": taste_types,
         "questions": questions,
-        "score_rules": rules,
+        "score_rules": compatibility_rules,
         "policy": {
             "config_key": "default",
             "test_meta": config["test_meta"],

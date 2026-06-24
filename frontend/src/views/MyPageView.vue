@@ -23,15 +23,6 @@ const typeTabs = [
   { value: 'culture', label: '문화' },
 ]
 
-const tasteLabels = {
-  TREND: '유행 탑승형',
-  MONGLE: '마음 몽글형',
-  WORLD: '세계관 과몰입형',
-  KNOWLEDGE: '지식 냠냠형',
-  FESTIVAL: '축제 팔랑귀형',
-  TOGETHER: '같이보기 찰떡형',
-}
-
 const contentTypeLabels = {
   book: '도서',
   movie: '영화',
@@ -45,14 +36,7 @@ const latestTaste = computed(() => tasteTestStore.latestResult)
 const tasteName = computed(() => latestTaste.value?.result?.name || '아직 취향 결과가 없어요')
 const tasteSummary = computed(() => latestTaste.value?.result?.summary || '취향 테스트를 완료하면 나의 문화 취향과 구성도를 확인할 수 있어요.')
 const tasteKeywords = computed(() => latestTaste.value?.result?.keywords || [])
-const tasteScores = computed(() => {
-  const percentages = latestTaste.value?.percentages || {}
-  return Object.entries(tasteLabels).map(([code, label]) => ({
-    code,
-    label,
-    value: Number(percentages[code] || 0),
-  }))
-})
+const tasteAxisRows = computed(() => latestTaste.value?.axis_percentages || [])
 
 function formatDate(value) {
   if (!value) return '-'
@@ -207,17 +191,19 @@ onBeforeUnmount(() => {
           <span v-for="keyword in tasteKeywords" :key="keyword">#{{ keyword }}</span>
         </div>
 
-        <div v-if="latestTaste" class="score-list" aria-label="취향 구성도">
+        <div v-if="latestTaste" class="score-list" aria-label="취향 성향축">
           <div
-            v-for="score in tasteScores"
-            :key="score.code"
+            v-for="score in tasteAxisRows"
+            :key="score.key"
             class="score-row"
           >
-            <span>{{ score.label }}</span>
+            <span>{{ score.left_label }}</span>
             <div class="score-track">
-              <i :style="{ width: `${score.value}%` }" />
+              <i :style="{ width: `${score.left_percentage}%` }" />
             </div>
-            <strong>{{ score.value.toFixed(1) }}%</strong>
+            <strong>{{ Number(score.left_percentage).toFixed(1) }}%</strong>
+            <span>{{ score.right_label }}</span>
+            <strong>{{ Number(score.right_percentage).toFixed(1) }}%</strong>
           </div>
         </div>
 

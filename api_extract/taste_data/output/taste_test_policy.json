@@ -3,18 +3,18 @@
   "test_meta": {
     "service_name": "오늘 뭐함?",
     "test_name": "문화 취향 테스트",
-    "answer_type": "boolean",
+    "answer_type": "choice",
     "answer_options": [
       {
-        "label": "예",
-        "value": true
+        "label": "A",
+        "value": "A"
       },
       {
-        "label": "아니요",
-        "value": false
+        "label": "B",
+        "value": "B"
       }
     ],
-    "description": "예/아니요 답변을 기반으로 사용자의 문화 취향 유형을 계산하고, 해당 결과에 맞는 도서/영화/문화 콘텐츠 추천 키워드를 생성한다."
+    "description": "상황형 A/B 선택을 기반으로 사용자의 문화 취향 유형과 4개 양극 성향축을 함께 계산한다."
   },
   "calculation_policy": {
     "score_init": {
@@ -25,34 +25,50 @@
       "FESTIVAL": 0,
       "TOGETHER": 0
     },
-    "result_rule": "score_rules에 따라 답변별 점수를 합산하고, 가장 높은 점수의 result_code를 최종 결과로 선택한다.",
+    "result_rule": "questions.options의 type_scores를 합산하고, 가장 높은 점수의 result_code를 최종 결과로 선택한다.",
+    "axis_rule": "questions.options의 axis_scores를 축별 좌우 점수로 합산하고, 좌우 합계를 100으로 환산한다.",
     "tie_breaker": [
       "대표 문항 점수가 높은 유형을 우선한다.",
-      "그래도 동점이면 최근 선택한 오늘의 취향 또는 사용자 키워드와 많이 겹치는 유형을 우선한다.",
       "그래도 동점이면 TREND, MONGLE, WORLD, KNOWLEDGE, FESTIVAL, TOGETHER 순서로 선택한다."
     ],
     "representative_questions": {
       "TREND": [
         1,
-        7
+        7,
+        13,
+        15
       ],
       "MONGLE": [
         2,
-        8
+        9,
+        12,
+        13,
+        15
       ],
       "WORLD": [
         3,
-        9
+        9,
+        11
       ],
       "KNOWLEDGE": [
-        4
+        2,
+        8,
+        12,
+        15
       ],
       "FESTIVAL": [
-        5,
-        10
+        4,
+        6,
+        8,
+        14,
+        15
       ],
       "TOGETHER": [
-        6
+        3,
+        5,
+        10,
+        11,
+        12
       ]
     }
   }

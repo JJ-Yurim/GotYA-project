@@ -1,4 +1,5 @@
 import json
+import runpy
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -14,6 +15,18 @@ from tastes.models import (
 
 
 OUTPUT_DIR = settings.BASE_DIR.parent / "api_extract" / "taste_data" / "output"
+CLEAN_SCRIPT_PATH = (
+    settings.BASE_DIR.parent
+    / "api_extract"
+    / "taste_data"
+    / "clean_taste_test_config.py"
+)
+
+
+def refresh_cleaned_files():
+    if not CLEAN_SCRIPT_PATH.exists():
+        raise CommandError(f"취향 정제 스크립트가 없습니다: {CLEAN_SCRIPT_PATH}")
+    runpy.run_path(str(CLEAN_SCRIPT_PATH), run_name="__main__")
 
 
 def load_json(name):
@@ -32,6 +45,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        refresh_cleaned_files()
         type_rows = load_json("taste_types.json")
         question_rows = load_json("taste_questions.json")
         rule_rows = load_json("taste_score_rules.json")
