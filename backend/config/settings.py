@@ -10,10 +10,15 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR.parent / '.env')
+load_dotenv(BASE_DIR / 'tastes' / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -147,3 +152,14 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.AllowAny',
     ],
 }
+
+GMS_BASE_URL = os.getenv('GMS_API_URL') or os.getenv('GMS_URL', '')
+GMS_API_URL = (
+    GMS_BASE_URL
+    if not GMS_BASE_URL or GMS_BASE_URL.rstrip('/').endswith('/chat/completions')
+    else f"{GMS_BASE_URL.rstrip('/')}/chat/completions"
+)
+GMS_API_KEY = os.getenv('GMS_API_KEY') or os.getenv('GMS_KEY', '')
+GMS_MODEL = os.getenv('GMS_MODEL', 'gpt-5-nano')
+GMS_TIMEOUT_SECONDS = float(os.getenv('GMS_TIMEOUT_SECONDS', '20'))
+GMS_CANDIDATES_PER_TYPE = int(os.getenv('GMS_CANDIDATES_PER_TYPE', '30'))
