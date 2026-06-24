@@ -56,3 +56,16 @@ class BookQueryAPITests(APITestCase):
         response = self.client.get("/", {"has_ebook": "yes"})
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_aladin_thumbnail_uses_high_resolution_cover(self):
+        self.book.content_item.thumbnail_url = (
+            "https://image.aladin.co.kr/product/1/2/coversum/test.jpg"
+        )
+        self.book.content_item.save(update_fields=["thumbnail_url"])
+
+        response = self.client.get("/202/")
+
+        self.assertEqual(
+            response.data["thumbnail_url"],
+            "https://image.aladin.co.kr/product/1/2/cover500/test.jpg",
+        )

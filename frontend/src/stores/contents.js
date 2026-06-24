@@ -16,6 +16,7 @@ export const useContentsStore = defineStore('contents', () => {
   const popularItems = ref({ movies: [], books: [] })
   const mapItems = ref([])
   const mapCount = ref(0)
+  const regionSummaries = ref([])
   const mapLoading = ref(false)
   const mapError = ref('')
   const count = ref(0)
@@ -84,9 +85,9 @@ export const useContentsStore = defineStore('contents', () => {
     try {
       const { data } = await api.get(ENDPOINTS.cultures, {
         params: {
-          map_only: true,
+          map_scope: true,
           page: 1,
-          page_size: 50,
+          page_size: 500,
           ...params,
         },
       })
@@ -106,6 +107,22 @@ export const useContentsStore = defineStore('contents', () => {
     }
   }
 
+  async function fetchCultureRegionSummaries(params = {}) {
+    mapLoading.value = true
+    mapError.value = ''
+    try {
+      const { data } = await api.get('/cultures/regions/summary/', { params })
+      regionSummaries.value = data
+      return data
+    } catch (requestError) {
+      regionSummaries.value = []
+      mapError.value = messageFrom(requestError, '지역별 문화행사 현황을 불러오지 못했습니다.')
+      throw requestError
+    } finally {
+      mapLoading.value = false
+    }
+  }
+
   function clearDetail() {
     currentDetail.value = null
   }
@@ -116,6 +133,7 @@ export const useContentsStore = defineStore('contents', () => {
     popularItems,
     mapItems,
     mapCount,
+    regionSummaries,
     mapLoading,
     mapError,
     count,
@@ -127,6 +145,7 @@ export const useContentsStore = defineStore('contents', () => {
     fetchDetail,
     fetchPopular,
     fetchCultureMapItems,
+    fetchCultureRegionSummaries,
     clearDetail,
   }
 })

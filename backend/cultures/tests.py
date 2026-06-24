@@ -59,3 +59,36 @@ class CultureQueryAPITests(APITestCase):
         response = self.client.get("/", {"map_only": "yes"})
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_region_summary_returns_map_event_counts(self):
+        response = self.client.get("/regions/summary/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, [{"area": "서울", "count": 1}])
+
+    def test_map_only_excludes_categories_outside_map_scope(self):
+        self.event.main_category = "교육·체험"
+        self.event.save(update_fields=["main_category"])
+
+        response = self.client.get("/", {"map_only": "true"})
+        summary_response = self.client.get("/regions/summary/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 0)
+        self.assertEqual(summary_response.data, [])
+
+    def test_map_scope_can_return_event_without_coordinates(self):
+        self.event.main_category = "축제·행사"
+        self.event.is_map_available = False
+        self.event.place.latitude = None
+        self.event.place.longitude = None
+        self.event.place.save(update_fields=["latitude", "longitude"])
+        self.event.save(update_fields=["main_category", "is_map_available"])
+
+        response = self.client.get("/", {"map_scope": "true", "area": "서울"})
+        summary_response = self.client.get(
+            "/regions/summary/", {"main_category": "축제·행사"}
+        )
+
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(summary_response.data, [{"area": "서울", "count": 1}])

@@ -1,0 +1,9 @@
+{
+  "start_date": "20260101",
+  "end_date": "20261231",
+  "list_count": 459,
+  "detail_count": 0,
+  "fetch_details": false,
+  "list_output": "C:\\Users\\dbfan\\Desktop\\13-pjt\\api_extract\\culture_data\\tour_api\\raw\\tour_festivals_list_raw.json",
+  "detail_output": "C:\\Users\\dbfan\\Desktop\\13-pjt\\api_extract\\culture_data\\tour_api\\raw\\tour_festivals_detail_raw.json"
+}

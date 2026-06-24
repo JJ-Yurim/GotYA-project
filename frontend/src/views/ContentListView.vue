@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/auth'
 import { useContentsStore } from '../stores/contents'
 import { useRecommendationStore } from '../stores/recommendations'
 import { loadKakaoMap } from '../utils/loadKakaoMap'
+import CultureMap from '../components/CultureMap.vue'
 import '../assets/contents.css'
 
 
@@ -73,6 +74,10 @@ const pageConfigs = {
 const config = computed(() => pageConfigs[props.contentType])
 const recommendedItems = computed(() => (
   recommendationStore.result?.recommendations?.[config.value.recommendationKey] || []
+))
+const cultureRegionTotal = computed(() => contentStore.regionSummaries.reduce(
+  (total, region) => total + region.count,
+  0,
 ))
 const rankingItems = computed(() => contentStore.popularItems[props.contentType] || [])
 const sortOptions = computed(() => props.contentType === 'cultures'
@@ -158,6 +163,24 @@ async function selectCategory(value) {
   await loadInitial()
 }
 
+async function selectMapRegion(area, category = '') {
+  try {
+    await contentStore.fetchCultureMapItems({
+      area,
+      ...(category ? { main_category: category } : {}),
+    })
+  } catch {
+    // 지도 영역 안에서 API 오류 상태를 표시한다.
+  }
+}
+
+async function selectMapCategory(category, area) {
+  const params = category ? { main_category: category } : {}
+  const tasks = [contentStore.fetchCultureRegionSummaries(params)]
+  if (area) tasks.push(selectMapRegion(area, category))
+  await Promise.allSettled(tasks)
+}
+
 async function openDetailById(id) {
   modalOpen.value = true
   document.body.classList.add('modal-lock')
@@ -187,6 +210,7 @@ async function preparePage() {
   const tasks = [loadInitial()]
   if (props.contentType !== 'cultures') tasks.push(contentStore.fetchPopular(props.contentType))
   if (props.contentType === 'cultures') {
+    tasks.push(contentStore.fetchCultureRegionSummaries())
     loadKakaoMap().catch(() => {
       // 지도 화면에서 오류와 재시도 버튼을 표시한다.
     })
@@ -268,15 +292,35 @@ onBeforeUnmount(() => {
         <p v-else class="taste-empty">취향 추천을 받으려면 먼저 취향 결과를 만들어 주세요.</p>
       </section>
 
-      <section v-if="contentType === 'cultures'" class="culture-quick-menu">
-        <RouterLink class="culture-map-link" to="/cultures/map">
-          <span aria-hidden="true">🗺️</span>
+      <section v-if="contentType === 'cultures'" class="culture-map-preview">
+        <div class="culture-map-preview-heading">
           <div>
-            <strong>지역별 문화지도</strong>
-            <p>좌표가 있는 문화행사를 지도에서 찾아보세요.</p>
+            <p class="section-kicker">EXPLORE NEARBY</p>
+            <h2>지역별 문화지도</h2>
+            <p>광주의 문화행사를 지도에서 한눈에 둘러보세요.</p>
           </div>
-          <b aria-hidden="true">→</b>
-        </RouterLink>
+          <RouterLink to="/cultures/map">전체 지도 보기 <span aria-hidden="true">→</span></RouterLink>
+        </div>
+
+        <p v-if="contentStore.mapLoading" class="culture-map-preview-status">
+          좌표가 있는 문화행사를 불러오는 중입니다.
+        </p>
+        <p v-else-if="contentStore.mapError" class="culture-map-preview-status culture-map-preview-error">
+          {{ contentStore.mapError }}
+          <button type="button" @click="contentStore.fetchCultureMapItems()">다시 시도</button>
+        </p>
+        <p v-else class="culture-map-preview-status">
+          전국 {{ contentStore.regionSummaries.length }}개 시·도에서 좌표가 확인된 행사
+          {{ cultureRegionTotal.toLocaleString() }}개를 확인할 수 있습니다.
+        </p>
+
+        <CultureMap
+          compact
+          :items="contentStore.mapItems"
+          :region-summaries="contentStore.regionSummaries"
+          @select-region="selectMapRegion"
+          @select-category="selectMapCategory"
+        />
       </section>
 
       <section v-if="contentType !== 'cultures'" class="popular-ranking">
@@ -357,7 +401,7 @@ onBeforeUnmount(() => {
             type="button"
             @click="openDetailById(itemId(item))"
           >
-            <div class="poster-frame">
+            <div class="poster-frame" :class="{ 'book-poster-frame': contentType === 'books' }">
               <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 포스터`" loading="lazy" />
               <div v-else class="poster-fallback">{{ config.icon }}</div>
               <span v-if="contentType === 'books' && item.has_ebook" class="ebook-badge">Ebook</span>

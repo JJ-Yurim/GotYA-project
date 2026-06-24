@@ -3,7 +3,7 @@ let kakaoMapPromise = null
 const KAKAO_MAP_SCRIPT_ID = 'kakao-map-sdk'
 
 export function loadKakaoMap() {
-  if (window.kakao?.maps) {
+  if (window.kakao?.maps?.services) {
     return Promise.resolve(window.kakao)
   }
 
@@ -40,6 +40,10 @@ export function loadKakaoMap() {
       }
       window.kakao.maps.load(() => {
         if (settled) return
+        if (!window.kakao?.maps?.services) {
+          fail('카카오 장소 검색 라이브러리를 초기화하지 못했습니다.')
+          return
+        }
         settled = true
         window.clearTimeout(timeoutId)
         resolve(window.kakao)
@@ -48,7 +52,7 @@ export function loadKakaoMap() {
 
     script.id = KAKAO_MAP_SCRIPT_ID
     script.async = true
-    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(appKey)}&autoload=false`
+    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(appKey)}&autoload=false&libraries=services`
     script.addEventListener('load', loadMaps, { once: true })
     script.addEventListener(
       'error',

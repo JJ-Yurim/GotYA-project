@@ -10,10 +10,30 @@ const contentStore = useContentsStore()
 
 async function loadMapEvents() {
   try {
-    await contentStore.fetchCultureMapItems()
+    await contentStore.fetchCultureRegionSummaries()
   } catch {
     // 스토어의 mapError를 화면에 표시한다.
   }
+}
+
+
+async function loadRegionEvents(area, category = '') {
+  try {
+    await contentStore.fetchCultureMapItems({
+      area,
+      ...(category ? { main_category: category } : {}),
+    })
+  } catch {
+    // 스토어의 mapError를 화면에 표시한다.
+  }
+}
+
+
+async function loadCategoryEvents(category, area) {
+  const params = category ? { main_category: category } : {}
+  const tasks = [contentStore.fetchCultureRegionSummaries(params)]
+  if (area) tasks.push(loadRegionEvents(area, category))
+  await Promise.allSettled(tasks)
 }
 
 onMounted(loadMapEvents)
@@ -23,9 +43,9 @@ onMounted(loadMapEvents)
   <main class="culture-map-page">
     <header class="culture-map-header">
       <div>
-        <p>GWANGJU CULTURE MAP</p>
+        <p>KOREA CULTURE MAP</p>
         <h1>지역별 문화지도</h1>
-        <span>광주의 문화행사를 지도에서 한눈에 둘러보세요.</span>
+        <span>전국의 문화행사를 지역별로 탐색하고 가까운 행사를 찾아보세요.</span>
       </div>
       <RouterLink to="/cultures">문화생활 목록으로</RouterLink>
     </header>
@@ -37,15 +57,15 @@ onMounted(loadMapEvents)
         <button type="button" @click="loadMapEvents">다시 시도</button>
       </p>
       <p v-else>
-        좌표가 확인된 행사 {{ contentStore.mapCount.toLocaleString() }}개 중
-        {{ contentStore.mapItems.length.toLocaleString() }}개를 불러왔습니다.
+        원하는 시·도를 선택하면 문화행사 위치와 목록을 확인할 수 있습니다.
       </p>
     </section>
 
-    <CultureMap />
-
-    <p class="culture-map-next-step">
-      다음 단계에서 불러온 행사 좌표를 마커로 표시하고 상세 팝업과 연결합니다.
-    </p>
+    <CultureMap
+      :items="contentStore.mapItems"
+      :region-summaries="contentStore.regionSummaries"
+      @select-region="loadRegionEvents"
+      @select-category="loadCategoryEvents"
+    />
   </main>
 </template>

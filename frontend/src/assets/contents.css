@@ -93,40 +93,54 @@ body.modal-lock { overflow: hidden; }
 
 .catalog-section { min-width: 0; }
 
-.culture-quick-menu {
-  margin-bottom: 3rem;
+.culture-map-preview {
+  margin-bottom: 4.5rem;
 }
 
-.culture-map-link {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
+.culture-map-preview-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
   gap: 1rem;
-  border: 1px solid #dce5dc;
-  border-radius: 1rem;
-  padding: 1.15rem 1.3rem;
-  color: var(--content-ink);
-  text-decoration: none;
-  background: linear-gradient(135deg, #edf5ed, #fff8ea);
+  margin-bottom: .75rem;
 }
 
-.culture-map-link > span {
-  font-size: 2rem;
+.culture-map-preview-heading h2 {
+  margin: .2rem 0 .35rem;
+  font-size: 1.7rem;
+  letter-spacing: -.04em;
 }
 
-.culture-map-link strong {
-  font-size: 1.05rem;
-}
-
-.culture-map-link p {
-  margin: 0.25rem 0 0;
+.culture-map-preview-heading p:last-child {
+  margin: 0;
   color: var(--content-muted);
-  font-size: 0.82rem;
+  font-size: .88rem;
 }
 
-.culture-map-link b {
+.culture-map-preview-heading a {
+  flex: 0 0 auto;
   color: var(--content-green);
-  font-size: 1.3rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.culture-map-preview-status {
+  min-height: 1.4rem;
+  margin: 0 0 .75rem;
+  color: var(--content-muted);
+  font-size: .82rem;
+}
+
+.culture-map-preview-error {
+  color: #a83e2a;
+}
+
+.culture-map-preview-error button {
+  border: 0;
+  color: inherit;
+  text-decoration: underline;
+  background: transparent;
+  cursor: pointer;
 }
 
 .popular-ranking {
@@ -272,6 +286,8 @@ body.modal-lock { overflow: hidden; }
 }
 .poster-frame img,
 .detail-cover img { width: 100%; height: 100%; object-fit: cover; }
+.book-poster-frame { background: #f7f5ef; }
+.book-poster-frame img { object-fit: contain; }
 .content-card:hover .poster-frame { transform: translateY(-5px); box-shadow: 0 16px 32px rgba(29, 42, 32, .17); }
 .poster-frame { transition: transform .2s ease, box-shadow .2s ease; }
 .poster-fallback { display: grid; width: 100%; height: 100%; place-items: center; font-size: 3rem; background: linear-gradient(145deg, #e8efe6, #f4e7d7); }
@@ -334,6 +350,7 @@ body.modal-lock { overflow: hidden; }
 @media (max-width: 680px) {
   .contents-hero { padding-top: 3rem; }
   .contents-heading { align-items: start; flex-direction: column; }
+  .culture-map-preview-heading { align-items: start; flex-direction: column; }
   .content-toolbar { flex-direction: column; }
   .content-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .recommendation-strip { display: flex; overflow-x: auto; }
