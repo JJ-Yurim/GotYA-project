@@ -1,13 +1,13 @@
-<script setup>
+﻿<script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import api from '../api'
 import { useAuthStore } from '../stores/auth'
 import { useContentsStore } from '../stores/contents'
 import { useRecommendationStore } from '../stores/recommendations'
 import { loadKakaoMap } from '../utils/loadKakaoMap'
 import CultureMap from '../components/CultureMap.vue'
 import '../assets/contents.css'
-
 
 const props = defineProps({
   contentType: {
@@ -28,12 +28,31 @@ const selectedCategory = ref('')
 const page = ref(1)
 const sentinel = ref(null)
 const modalOpen = ref(false)
+const bookmarked = ref(false)
+const bookmarkLoading = ref(false)
+const bookmarkError = ref('')
+const feedbackType = ref(null)
+const likeCount = ref(0)
+const feedbackLoading = ref(false)
+const feedbackError = ref('')
+const selectedPickType = ref('')
+const pickStartIndex = ref(0)
+const tasteMenuOpen = ref(false)
 let observer = null
+
+const tasteTypeOptions = [
+  { value: 'TREND', label: '유행 탑승형' },
+  { value: 'MONGLE', label: '마음 몽글형' },
+  { value: 'WORLD', label: '세계관 과몰입형' },
+  { value: 'KNOWLEDGE', label: '지식 냠냠형' },
+  { value: 'FESTIVAL', label: '축제 팔랑귀형' },
+  { value: 'TOGETHER', label: '같이보기 찰떡형' },
+]
 
 const pageConfigs = {
   movies: {
     label: '영화',
-    description: '지금 마음에 맞는 영화를 발견해 보세요.',
+    description: '지금 내 마음에 맞는 영화를 찾아보세요.',
     icon: '🎬',
     recommendationKey: 'movie',
     categoryParam: 'genre',
@@ -46,27 +65,27 @@ const pageConfigs = {
   },
   books: {
     label: '도서',
-    description: '오래 곁에 둘 이야기를 골라보세요.',
+    description: '읽고 싶은 책을 한눈에 골라보세요.',
     icon: '📚',
     recommendationKey: 'book',
     categoryParam: 'category',
     categories: [
       [55890, '건강/취미'], [170, '경제경영'], [987, '과학'], [2551, '만화/라이트노벨'],
-      [798, '사회과학'], [1, '소설/시/희곡'], [13789, '어린이'], [55889, '에세이'],
-      [1196, '여행'], [74, '역사'], [517, '예술/대중문화'], [1322, '외국어'],
-      [1230, '요리/살림'], [7600, '유아'], [656, '인문학'], [336, '자기계발'],
-      [1238, '종교/역학'], [1137, '청소년'], [351, '컴퓨터/모바일'],
+      [798, '사회과학'], [1, '소설/시/희곡'], [13789, '에세이'], [55889, '여행에세이'],
+      [1196, '인문'], [74, '자기계발'], [517, '청소년/중고등학교'], [1322, '외국어'],
+      [1230, '유아/어린이'], [7600, '요리'], [656, '예술/대중문화'], [336, '오디오북'],
+      [1238, '종교/역학'], [1137, '초등학교'], [351, '컴퓨터/모바일'],
     ],
   },
   cultures: {
-    label: '문화생활',
-    description: '오늘 나가서 즐길 행사를 찾아보세요.',
-    icon: '🎟️',
+    label: '문화행사',
+    description: '오늘 즐길 수 있는 문화행사를 찾아보세요.',
+    icon: '🎭',
     recommendationKey: 'culture',
     categoryParam: 'main_category',
     categories: [
       ['공연', '공연'], ['전시', '전시'], ['교육·체험', '교육·체험'],
-      ['축제·행사', '축제·행사'], ['가족·아동', '가족·아동'], ['스포츠·기타', '스포츠·기타'],
+      ['축제·행사', '축제·행사'], ['가족·아동', '가족·아동'], ['스포츠·레저기타', '스포츠·레저기타'],
     ],
   },
 }
@@ -75,6 +94,25 @@ const config = computed(() => pageConfigs[props.contentType])
 const recommendedItems = computed(() => (
   recommendationStore.result?.recommendations?.[config.value.recommendationKey] || []
 ))
+const pickVisibleCount = 5
+const activeTasteLabel = computed(() => (
+  recommendationStore.result?.profile?.taste_label
+  || tasteTypeOptions.find((option) => option.value === selectedPickType.value)?.label
+  || '내 취향'
+))
+const visiblePickItems = computed(() => (
+  recommendedItems.value.slice(pickStartIndex.value, pickStartIndex.value + pickVisibleCount)
+))
+const maxPickStartIndex = computed(() => Math.max(recommendedItems.value.length - pickVisibleCount, 0))
+const pickPositionText = computed(() => {
+  if (!recommendedItems.value.length) return '0 / 0'
+  return `${pickStartIndex.value + 1} / ${maxPickStartIndex.value + 1}`
+})
+const heroDescription = computed(() => (
+  authStore.isAuthenticated
+    ? '취향 용어를 선택해 오늘의 PICK을 바꿔보세요.'
+    : config.value.description
+))
 const cultureRegionTotal = computed(() => contentStore.regionSummaries.reduce(
   (total, region) => total + region.count,
   0,
@@ -82,9 +120,9 @@ const cultureRegionTotal = computed(() => contentStore.regionSummaries.reduce(
 const rankingItems = computed(() => contentStore.popularItems[props.contentType] || [])
 const sortOptions = computed(() => props.contentType === 'cultures'
   ? [
-      { value: 'ending', label: '마감 임박순' },
-      { value: 'upcoming', label: '시작일순' },
-      { value: 'latest', label: '최근 시작순' },
+      { value: 'ending', label: '마감 임박' },
+      { value: 'upcoming', label: '시작순' },
+      { value: 'latest', label: '최근 등록순' },
     ]
   : [
       { value: 'popular', label: '인기순' },
@@ -102,6 +140,11 @@ function recommendationId(item) {
   if (props.contentType === 'movies') return item.metadata?.tmdb_id
   if (props.contentType === 'books') return item.metadata?.aladin_item_id
   return item.metadata?.seq
+}
+
+function detailContentItemId() {
+  if (!contentStore.currentDetail) return null
+  return contentStore.currentDetail.content_id || null
 }
 
 function tags(item) {
@@ -137,7 +180,7 @@ async function loadInitial() {
   try {
     await contentStore.fetchItems(props.contentType, queryParams(), false)
   } catch {
-    // 오류 문구는 스토어에서 관리한다.
+    // 목록 불러오기 실패는 스토어에서 처리합니다.
   }
 }
 
@@ -148,7 +191,7 @@ async function loadMore() {
     await contentStore.fetchItems(props.contentType, queryParams(nextPage), true)
     page.value = nextPage
   } catch {
-    // 오류 문구는 스토어에서 관리한다.
+    // 목록 불러오기 실패는 스토어에서 처리합니다.
   }
 }
 
@@ -170,7 +213,7 @@ async function selectMapRegion(area, category = '') {
       ...(category ? { main_category: category } : {}),
     })
   } catch {
-    // 지도 영역 안에서 API 오류 상태를 표시한다.
+    // 지도 영역 조회 실패는 화면 상태에 표시됩니다.
   }
 }
 
@@ -182,19 +225,105 @@ async function selectMapCategory(category, area) {
 }
 
 async function openDetailById(id) {
+  bookmarked.value = false
+  bookmarkLoading.value = false
+  bookmarkError.value = ''
+  feedbackType.value = null
+  likeCount.value = 0
+  feedbackLoading.value = false
+  feedbackError.value = ''
   modalOpen.value = true
   document.body.classList.add('modal-lock')
   try {
     await contentStore.fetchDetail(props.contentType, id)
+    const contentItemId = detailContentItemId()
+    if (contentItemId) {
+      const { data } = await api.get('/tastes/feedback/status/', {
+        params: { content_item_id: contentItemId },
+      })
+      likeCount.value = Number(data.like_count || 0)
+      feedbackType.value = data.feedback_type || null
+    }
+    if (authStore.isAuthenticated) {
+      if (contentItemId) {
+        const { data } = await api.get('/tastes/bookmarks/status/', {
+          params: { content_item_id: contentItemId },
+        })
+        bookmarked.value = Boolean(data.bookmarked)
+      }
+    }
   } catch {
-    // 팝업 내부에서 오류를 표시한다.
+    // 상세 정보 조회 실패는 스토어에서 처리합니다.
   }
 }
 
 function closeDetail() {
   modalOpen.value = false
   contentStore.clearDetail()
+  bookmarked.value = false
+  bookmarkLoading.value = false
+  bookmarkError.value = ''
+  feedbackType.value = null
+  likeCount.value = 0
+  feedbackLoading.value = false
+  feedbackError.value = ''
   document.body.classList.remove('modal-lock')
+}
+
+async function setBookmarkStatus(nextBookmarked) {
+  if (!authStore.isAuthenticated || bookmarked.value === nextBookmarked) return
+
+  const contentItemId = detailContentItemId()
+  if (!contentItemId) return
+
+  bookmarkLoading.value = true
+  bookmarkError.value = ''
+  try {
+    const { data } = await api.post('/tastes/bookmarks/toggle/', {
+      content_item_id: contentItemId,
+    })
+    bookmarked.value = Boolean(data.bookmarked)
+  } catch (error) {
+    bookmarkError.value = (
+      error.response?.data?.content_item_id?.[0]
+      || error.response?.data?.detail
+      || '좋아요 상태를 저장하지 못했습니다.'
+    )
+  } finally {
+    bookmarkLoading.value = false
+  }
+}
+
+async function submitFeedback(nextFeedbackType) {
+  if (!authStore.isAuthenticated || feedbackLoading.value) return
+
+  const contentItemId = detailContentItemId()
+  if (!contentItemId) return
+
+  const wasDisliked = feedbackType.value === 'dislike'
+  feedbackLoading.value = true
+  feedbackError.value = ''
+  try {
+    const { data } = await api.post('/tastes/feedback/', {
+      content_item_id: contentItemId,
+      feedback_type: nextFeedbackType,
+    })
+    likeCount.value = Number(data.like_count || 0)
+    feedbackType.value = data.feedback_type || null
+    await setBookmarkStatus(feedbackType.value === 'like')
+    if (nextFeedbackType === 'dislike' || wasDisliked) {
+      recommendationStore.resetRecommendations()
+    }
+  } catch (error) {
+    feedbackError.value = (
+      error.response?.data?.content_item_id?.[0]
+      || error.response?.data?.feedback_type?.[0]
+      || error.response?.data?.detail
+      || '반응을 저장하지 못했습니다.'
+    )
+  } finally {
+    feedbackLoading.value = false
+  }
 }
 
 function onKeydown(event) {
@@ -205,6 +334,8 @@ async function preparePage() {
   search.value = ''
   appliedSearch.value = ''
   selectedCategory.value = ''
+  pickStartIndex.value = 0
+  tasteMenuOpen.value = false
   sort.value = props.contentType === 'cultures' ? 'ending' : 'popular'
   closeDetail()
   const tasks = [loadInitial()]
@@ -212,19 +343,43 @@ async function preparePage() {
   if (props.contentType === 'cultures') {
     tasks.push(contentStore.fetchCultureRegionSummaries())
     loadKakaoMap().catch(() => {
-      // 지도 화면에서 오류와 재시도 버튼을 표시한다.
+      // 지도 로딩 실패는 문화행사 화면에서 안내됩니다.
     })
   }
   await Promise.allSettled(tasks)
 }
 
 async function loadTasteRecommendations() {
-  if (!authStore.isAuthenticated || recommendationStore.result || recommendationStore.loading) return
+  if (!authStore.isAuthenticated || recommendationStore.loading) return
   try {
-    await recommendationStore.generateRecommendations({ perType: 6 })
+    await recommendationStore.generateRecommendations({
+      tasteType: selectedPickType.value,
+      perType: 10,
+    })
+    pickStartIndex.value = 0
   } catch {
-    // 취향 결과가 없거나 생성에 실패한 경우 안내 문구를 표시한다.
+    // 추천 생성 실패는 추천 영역에서 안내됩니다.
   }
+}
+
+async function selectPickType(tasteType) {
+  tasteMenuOpen.value = false
+  if (selectedPickType.value === tasteType && recommendationStore.result) return
+  selectedPickType.value = tasteType
+  pickStartIndex.value = 0
+  recommendationStore.resetRecommendations()
+  await loadTasteRecommendations()
+}
+
+function toggleTasteMenu() {
+  if (!authStore.isAuthenticated) return
+  tasteMenuOpen.value = !tasteMenuOpen.value
+}
+
+function movePick(direction) {
+  if (!recommendedItems.value.length) return
+  const nextIndex = pickStartIndex.value + direction
+  pickStartIndex.value = Math.min(Math.max(nextIndex, 0), maxPickStartIndex.value)
 }
 
 watch(() => props.contentType, preparePage)
@@ -250,68 +405,108 @@ onBeforeUnmount(() => {
   <main class="contents-page">
     <section class="contents-hero">
       <p class="eyebrow">DISCOVER YOUR NEXT FAVORITE</p>
-      <h1>{{ config.label }}</h1>
-      <p>{{ config.description }}</p>
+      <div v-if="authStore.isAuthenticated" class="taste-hero-picker">
+        <button
+          type="button"
+          class="taste-hero-button"
+          :class="{ open: tasteMenuOpen }"
+          :aria-expanded="tasteMenuOpen"
+          aria-haspopup="listbox"
+          @click="toggleTasteMenu"
+        >
+          <span>{{ activeTasteLabel }}</span>
+          <span aria-hidden="true" class="taste-hero-arrow">⌄</span>
+        </button>
+        <div v-if="tasteMenuOpen" class="taste-hero-menu" role="listbox">
+          <button
+            type="button"
+            role="option"
+            :aria-selected="selectedPickType === ''"
+            :class="{ active: selectedPickType === '' }"
+            @click="selectPickType('')"
+          >
+            내 취향
+          </button>
+          <button
+            v-for="tasteType in tasteTypeOptions"
+            :key="tasteType.value"
+            type="button"
+            role="option"
+            :aria-selected="selectedPickType === tasteType.value"
+            :class="{ active: selectedPickType === tasteType.value }"
+            @click="selectPickType(tasteType.value)"
+          >
+            {{ tasteType.label }}
+          </button>
+        </div>
+      </div>
+      <h1 v-else>{{ config.label }}</h1>
+      <p>{{ heroDescription }}</p>
     </section>
 
     <section class="contents-shell">
       <section class="taste-picks">
-        <div class="section-title-row">
-          <div>
-            <p class="section-kicker">FOR YOUR TASTE</p>
-            <h2>MY 취향 기반 추천</h2>
-          </div>
-          <RouterLink to="/recommendations">추천 더보기</RouterLink>
-        </div>
+        <RouterLink v-if="!authStore.isAuthenticated" class="pick-test-banner" to="/taste-test">
+          추천 PICK이 궁금하면 취향 테스트하러 가기
+        </RouterLink>
 
-        <p v-if="!authStore.isAuthenticated" class="taste-empty">
-          로그인하면 취향 테스트 결과를 바탕으로 추천해 드려요.
-          <RouterLink to="/login">로그인하기</RouterLink>
-        </p>
-        <p v-else-if="recommendationStore.loading" class="taste-empty">내 취향에 맞는 콘텐츠를 고르는 중...</p>
-        <p v-else-if="recommendationStore.error" class="taste-empty">
+        <p v-if="authStore.isAuthenticated && recommendationStore.loading" class="taste-empty">취향에 맞는 콘텐츠를 고르는 중이에요.</p>
+        <p v-else-if="authStore.isAuthenticated && recommendationStore.error" class="taste-empty">
           {{ recommendationStore.error }}
-          <RouterLink to="/recommendations">취향 설정 확인하기</RouterLink>
         </p>
-        <div v-else-if="recommendedItems.length" class="recommendation-strip">
-          <button
-            v-for="item in recommendedItems"
-            :key="item.content_item_id"
-            class="mini-content-card"
-            type="button"
-            @click="openDetailById(recommendationId(item))"
-          >
-            <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 이미지`" />
-            <div v-else class="poster-fallback">{{ config.icon }}</div>
+        <section v-else-if="authStore.isAuthenticated && recommendedItems.length" class="pick-carousel">
+          <div class="pick-carousel-heading">
             <div>
-              <h3>{{ item.title }}</h3>
-              <p>{{ item.reason }}</p>
+              <h3>오늘의 PICK</h3>
             </div>
-          </button>
-        </div>
-        <p v-else class="taste-empty">취향 추천을 받으려면 먼저 취향 결과를 만들어 주세요.</p>
+          </div>
+          <div class="recommendation-strip">
+            <button
+              v-for="item in visiblePickItems"
+              :key="item.content_item_id"
+              class="mini-content-card"
+              type="button"
+              @click="openDetailById(recommendationId(item))"
+            >
+              <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 이미지`" />
+              <div v-else class="poster-fallback">{{ config.icon }}</div>
+              <div>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.reason }}</p>
+              </div>
+            </button>
+          </div>
+          <footer class="pick-carousel-footer">
+            <div class="pick-carousel-controls">
+              <span>{{ pickPositionText }}</span>
+              <button type="button" :disabled="pickStartIndex === 0" aria-label="이전 PICK" @click="movePick(-1)">&lt;</button>
+              <button type="button" :disabled="pickStartIndex >= maxPickStartIndex" aria-label="다음 PICK" @click="movePick(1)">&gt;</button>
+            </div>
+          </footer>
+        </section>
+        <p v-else-if="authStore.isAuthenticated" class="taste-empty">취향 추천을 받으려면 먼저 취향 결과를 만들어 주세요.</p>
       </section>
 
       <section v-if="contentType === 'cultures'" class="culture-map-preview">
         <div class="culture-map-preview-heading">
           <div>
             <p class="section-kicker">EXPLORE NEARBY</p>
-            <h2>지역별 문화지도</h2>
-            <p>광주의 문화행사를 지도에서 한눈에 둘러보세요.</p>
+            <h2>지도 위 문화지리</h2>
+            <p>관심 문화행사를 지도에서 넓게 둘러보세요.</p>
           </div>
           <RouterLink to="/cultures/map">전체 지도 보기 <span aria-hidden="true">→</span></RouterLink>
         </div>
 
         <p v-if="contentStore.mapLoading" class="culture-map-preview-status">
-          좌표가 있는 문화행사를 불러오는 중입니다.
+          지도를 불러오는 중입니다.
         </p>
         <p v-else-if="contentStore.mapError" class="culture-map-preview-status culture-map-preview-error">
           {{ contentStore.mapError }}
           <button type="button" @click="contentStore.fetchCultureMapItems()">다시 시도</button>
         </p>
         <p v-else class="culture-map-preview-status">
-          전국 {{ contentStore.regionSummaries.length }}개 시·도에서 좌표가 확인된 행사
-          {{ cultureRegionTotal.toLocaleString() }}개를 확인할 수 있습니다.
+          전국 {{ contentStore.regionSummaries.length }}개 시도에서
+          {{ cultureRegionTotal.toLocaleString() }}개의 문화를 확인할 수 있어요.
         </p>
 
         <CultureMap
@@ -329,7 +524,7 @@ onBeforeUnmount(() => {
             <p class="section-kicker">POPULAR NOW</p>
             <h2>지금 인기 순위</h2>
             <p class="ranking-description">
-              {{ contentType === 'movies' ? 'TMDB 인기도' : '알라딘 판매지수' }}를 기준으로 정렬했어요.
+              {{ contentType === 'movies' ? 'TMDB 인기순' : '알라딘 판매지수' }}를 기준으로 정렬했어요.
             </p>
           </div>
         </div>
@@ -415,7 +610,7 @@ onBeforeUnmount(() => {
         </section>
 
         <div ref="sentinel" class="scroll-sentinel" aria-hidden="true"></div>
-        <p v-if="contentStore.loading" class="loading-row">콘텐츠를 불러오는 중...</p>
+        <p v-if="contentStore.loading" class="loading-row">콘텐츠를 불러오는 중이에요.</p>
         <p v-else-if="contentStore.items.length && !contentStore.next" class="end-row">모든 콘텐츠를 확인했습니다.</p>
       </section>
     </section>
@@ -424,7 +619,7 @@ onBeforeUnmount(() => {
       <div v-if="modalOpen" class="detail-overlay" @click.self="closeDetail">
         <section class="detail-modal" role="dialog" aria-modal="true" aria-label="콘텐츠 상세 정보">
           <button class="modal-close" type="button" aria-label="닫기" @click="closeDetail">×</button>
-          <p v-if="contentStore.detailLoading" class="content-state">상세 정보를 불러오는 중...</p>
+          <p v-if="contentStore.detailLoading" class="content-state">상세 정보를 불러오는 중이에요.</p>
           <p v-else-if="contentStore.error" class="content-state error-state">{{ contentStore.error }}</p>
           <template v-else-if="contentStore.currentDetail">
             <div class="detail-cover">
@@ -433,7 +628,21 @@ onBeforeUnmount(() => {
             </div>
             <div class="detail-content">
               <p class="detail-kind">{{ config.label }}</p>
-              <h2>{{ contentStore.currentDetail.title }}</h2>
+              <div class="detail-title-row">
+                <h2>{{ contentStore.currentDetail.title }}</h2>
+                <button
+                  type="button"
+                  class="heart-button"
+                  :class="{ active: feedbackType === 'like' }"
+                  :disabled="!authStore.isAuthenticated || feedbackLoading || bookmarkLoading"
+                  :aria-label="feedbackType === 'like' ? '좋아요 해제' : '좋아요'"
+                  :title="feedbackType === 'like' ? '좋아요 해제' : '좋아요'"
+                  @click="submitFeedback('like')"
+                >
+                  <span aria-hidden="true">{{ feedbackType === 'like' ? '♥' : '♡' }}</span>
+                  <strong>{{ likeCount.toLocaleString() }}</strong>
+                </button>
+              </div>
               <div class="tag-row detail-tags"><span v-for="tag in tags(contentStore.currentDetail)" :key="tag">{{ tag }}</span></div>
               <dl v-if="contentType === 'movies'" class="detail-facts">
                 <div><dt>개봉일</dt><dd>{{ formatDate(contentStore.currentDetail.release_date) }}</dd></div>
@@ -453,7 +662,26 @@ onBeforeUnmount(() => {
                 <div><dt>가격</dt><dd>{{ contentStore.currentDetail.price || '-' }}</dd></div>
               </dl>
               <p v-if="contentStore.currentDetail.summary" class="detail-summary">{{ contentStore.currentDetail.summary }}</p>
-              <a v-if="contentStore.currentDetail.source_url" class="source-link" :href="contentStore.currentDetail.source_url" target="_blank" rel="noopener noreferrer">원문 페이지 보기 ↗</a>
+              <div class="detail-actions">
+                <p v-if="!authStore.isAuthenticated" class="detail-action-note">
+                  로그인한 뒤 좋아요와 다시 보지 않기를 사용할 수 있어요.
+                </p>
+                <p v-else-if="bookmarkError || feedbackError" class="detail-action-error">
+                  {{ bookmarkError || feedbackError }}
+                </p>
+              </div>
+              <div class="detail-bottom-actions">
+                <a v-if="contentStore.currentDetail.source_url" class="source-link" :href="contentStore.currentDetail.source_url" target="_blank" rel="noopener noreferrer">원문 페이지 보기 ↗</a>
+                <button
+                  type="button"
+                  class="hide-content-button"
+                  :class="{ active: feedbackType === 'dislike' }"
+                  :disabled="!authStore.isAuthenticated || feedbackLoading || bookmarkLoading"
+                  @click="submitFeedback('dislike')"
+                >
+                  이 콘텐츠 다시 보지 않기
+                </button>
+              </div>
             </div>
           </template>
         </section>

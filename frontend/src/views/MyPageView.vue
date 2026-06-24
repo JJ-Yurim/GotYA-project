@@ -16,6 +16,11 @@ const profileImageUploading = ref(false)
 const profileImageError = ref('')
 let observer = null
 
+const collectionTabs = [
+  { value: 'bookmarks', label: '나의 찜 목록' },
+  { value: 'dislikes', label: '싫어요 목록' },
+]
+
 const typeTabs = [
   { value: '', label: '전체' },
   { value: 'book', label: '도서' },
@@ -29,12 +34,37 @@ const contentTypeLabels = {
   culture: '문화',
 }
 
+const selectedCollectionLabel = computed(() => (
+  collectionTabs.find((tab) => tab.value === myPageStore.selectedCollection)?.label || '나의 찜 목록'
+))
+const collectionEyebrow = computed(() => (
+  myPageStore.selectedCollection === 'dislikes' ? 'HIDDEN CONTENTS' : 'BOOKMARKS'
+))
+const collectionDescription = computed(() => (
+  myPageStore.selectedCollection === 'dislikes'
+    ? 'AI 추천에서 제외한 콘텐츠를 한 번에 확인해요.'
+    : '관심 있는 도서, 영화, 문화 콘텐츠를 한 번에 확인해요.'
+))
+const emptyTitle = computed(() => (
+  myPageStore.selectedCollection === 'dislikes'
+    ? '아직 다시 보지 않기로 설정한 콘텐츠가 없어요.'
+    : '아직 찜한 콘텐츠가 없어요.'
+))
+const emptyDescription = computed(() => (
+  myPageStore.selectedCollection === 'dislikes'
+    ? '콘텐츠 팝업에서 다시 보지 않기를 누르면 이곳에 모입니다.'
+    : '라운지에서 마음에 드는 콘텐츠를 발견하면 하트로 모아볼 수 있어요.'
+))
+const itemDateSuffix = computed(() => (
+  myPageStore.selectedCollection === 'dislikes' ? '설정' : '찜'
+))
+
 const profileInitial = computed(() => (
-  authStore.user?.nickname?.trim()?.[0] || authStore.user?.login_id?.trim()?.[0] || '나'
+  authStore.user?.nickname?.trim()?.[0] || authStore.user?.login_id?.trim()?.[0] || '?'
 ))
 const latestTaste = computed(() => tasteTestStore.latestResult)
 const tasteName = computed(() => latestTaste.value?.result?.name || '아직 취향 결과가 없어요')
-const tasteSummary = computed(() => latestTaste.value?.result?.summary || '취향 테스트를 완료하면 나의 문화 취향과 구성도를 확인할 수 있어요.')
+const tasteSummary = computed(() => latestTaste.value?.result?.summary || '취향 테스트를 완료하면 나의 문화 취향과 성향축을 확인할 수 있어요.')
 const tasteKeywords = computed(() => latestTaste.value?.result?.keywords || [])
 const tasteAxisRows = computed(() => latestTaste.value?.axis_percentages || [])
 
@@ -50,7 +80,7 @@ function formatDate(value) {
 function contentIcon(type) {
   if (type === 'movie') return '🎬'
   if (type === 'book') return '📚'
-  return '🎟️'
+  return '🎭'
 }
 
 function shortSummary(value) {
@@ -84,9 +114,26 @@ async function handleProfileImageChange(event) {
   }
 }
 
+async function changeCollection(collection) {
+  if (myPageStore.selectedCollection === collection && myPageStore.bookmarks.length) return
+  await myPageStore.fetchCollection({
+    collection,
+    contentType: myPageStore.selectedType,
+    targetPage: 1,
+    append: false,
+  })
+  await nextTick()
+  observeSentinel()
+}
+
 async function changeType(type) {
   if (myPageStore.selectedType === type && myPageStore.bookmarks.length) return
-  await myPageStore.fetchBookmarks({ contentType: type, targetPage: 1, append: false })
+  await myPageStore.fetchCollection({
+    collection: myPageStore.selectedCollection,
+    contentType: type,
+    targetPage: 1,
+    append: false,
+  })
   await nextTick()
   observeSentinel()
 }
@@ -109,7 +156,7 @@ onMounted(async () => {
 
   await Promise.allSettled([
     tasteTestStore.fetchLatestResult(),
-    myPageStore.fetchBookmarks({ targetPage: 1, append: false }),
+    myPageStore.fetchCollection({ collection: 'bookmarks', targetPage: 1, append: false }),
   ])
   await nextTick()
   observeSentinel()
@@ -161,15 +208,11 @@ onBeforeUnmount(() => {
               회원정보 수정
             </RouterLink>
           </div>
-          <p>{{ authStore.user?.login_id }} 계정으로 오늘뭐함?을 이용 중입니다.</p>
+          <p>{{ authStore.user?.login_id }} 계정으로 오늘뭐함을 이용 중입니다.</p>
           <dl>
             <div>
               <dt>가입일</dt>
               <dd>{{ formatDate(authStore.user?.created_at) }}</dd>
-            </div>
-            <div>
-              <dt>찜한 콘텐츠</dt>
-              <dd>{{ myPageStore.count }}개</dd>
             </div>
           </dl>
         </div>
@@ -216,13 +259,25 @@ onBeforeUnmount(() => {
     <section class="bookmark-section">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">BOOKMARKS</p>
-          <h2>나의 찜 목록</h2>
+          <p class="eyebrow">{{ collectionEyebrow }}</p>
+          <h2>{{ selectedCollectionLabel }}</h2>
         </div>
-        <p>관심 있는 도서, 영화, 문화 콘텐츠를 한 번에 확인해요.</p>
+        <p>{{ collectionDescription }}</p>
       </div>
 
-      <div class="bookmark-tabs" aria-label="찜 목록 필터">
+      <div class="collection-switch" aria-label="마이페이지 콘텐츠 목록 선택">
+        <button
+          v-for="tab in collectionTabs"
+          :key="tab.value"
+          type="button"
+          :class="{ active: myPageStore.selectedCollection === tab.value }"
+          @click="changeCollection(tab.value)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
+      <div class="bookmark-tabs" aria-label="콘텐츠 유형 필터">
         <button
           v-for="tab in typeTabs"
           :key="tab.value || 'all'"
@@ -238,29 +293,28 @@ onBeforeUnmount(() => {
 
       <div v-if="myPageStore.bookmarks.length" class="bookmark-grid">
         <article
-          v-for="bookmark in myPageStore.bookmarks"
-          :key="bookmark.id"
+          v-for="item in myPageStore.bookmarks"
+          :key="`${myPageStore.selectedCollection}-${item.id}`"
           class="bookmark-card"
         >
           <div class="bookmark-cover">
             <img
-              v-if="bookmark.thumbnail_url"
-              :src="bookmark.thumbnail_url"
-              :alt="bookmark.title"
+              v-if="item.thumbnail_url"
+              :src="item.thumbnail_url"
+              :alt="item.title"
             >
-            <span v-else>{{ contentIcon(bookmark.content_type) }}</span>
+            <span v-else>{{ contentIcon(item.content_type) }}</span>
           </div>
           <div class="bookmark-body">
             <span class="content-badge">
-              {{ contentTypeLabels[bookmark.content_type] || bookmark.content_type }}
+              {{ contentTypeLabels[item.content_type] || item.content_type }}
             </span>
-            <h3>{{ bookmark.title }}</h3>
-            <p>{{ shortSummary(bookmark.summary) }}</p>
+            <h3>{{ item.title }}</h3>
+            <p>{{ shortSummary(item.summary) }}</p>
             <div class="bookmark-footer">
-              <span>{{ formatDate(bookmark.created_at) }} 찜</span>
               <a
-                v-if="bookmark.source_url"
-                :href="bookmark.source_url"
+                v-if="item.source_url"
+                :href="item.source_url"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -272,8 +326,8 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-else-if="!myPageStore.loading" class="empty-bookmarks">
-        <strong>아직 찜한 콘텐츠가 없어요.</strong>
-        <p>라운지에서 마음에 드는 콘텐츠를 발견하면 이곳에 모아볼 수 있습니다.</p>
+        <strong>{{ emptyTitle }}</strong>
+        <p>{{ emptyDescription }}</p>
         <div>
           <RouterLink to="/books">도서 둘러보기</RouterLink>
           <RouterLink to="/movies">영화 둘러보기</RouterLink>
@@ -282,9 +336,9 @@ onBeforeUnmount(() => {
       </div>
 
       <div ref="sentinel" class="bookmark-sentinel">
-        <span v-if="myPageStore.loading">찜 목록을 불러오는 중...</span>
+        <span v-if="myPageStore.loading">목록을 불러오는 중이에요.</span>
         <span v-else-if="myPageStore.hasMore">아래로 스크롤하면 더 불러와요.</span>
-        <span v-else-if="myPageStore.bookmarks.length">모든 찜 목록을 확인했어요.</span>
+        <span v-else-if="myPageStore.bookmarks.length">모든 목록을 확인했어요.</span>
       </div>
     </section>
   </main>

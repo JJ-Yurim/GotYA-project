@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Bookmark, TasteResult
+from .models import Bookmark, ContentFeedback, ContentItem, TasteResult
 
 
 class RecommendationRequestSerializer(serializers.Serializer):
@@ -69,5 +69,63 @@ class BookmarkListSerializer(serializers.ModelSerializer):
             "thumbnail_url",
             "source_url",
             "popularity_score",
+            "created_at",
+        )
+
+
+class BookmarkToggleSerializer(serializers.Serializer):
+    content_item_id = serializers.IntegerField(min_value=1)
+
+    def validate_content_item_id(self, value):
+        if not ContentItem.objects.filter(id=value).exists():
+            raise serializers.ValidationError("존재하지 않는 콘텐츠입니다.")
+        return value
+
+
+class BookmarkStatusSerializer(serializers.Serializer):
+    content_item_id = serializers.IntegerField(min_value=1)
+
+
+class ContentFeedbackSerializer(serializers.Serializer):
+    content_item_id = serializers.IntegerField(min_value=1)
+    feedback_type = serializers.ChoiceField(choices=ContentFeedback.FeedbackType.values)
+
+    def validate_content_item_id(self, value):
+        if not ContentItem.objects.filter(id=value).exists():
+            raise serializers.ValidationError("존재하지 않는 콘텐츠입니다.")
+        return value
+
+
+class ContentFeedbackStatusSerializer(serializers.Serializer):
+    content_item_id = serializers.IntegerField(min_value=1)
+
+
+class ContentFeedbackListSerializer(serializers.ModelSerializer):
+    content_item_id = serializers.IntegerField(source="content_item.id", read_only=True)
+    content_type = serializers.CharField(source="content_item.content_type", read_only=True)
+    title = serializers.CharField(source="content_item.title", read_only=True)
+    summary = serializers.CharField(source="content_item.summary", read_only=True)
+    thumbnail_url = serializers.URLField(
+        source="content_item.thumbnail_url",
+        read_only=True,
+    )
+    source_url = serializers.URLField(source="content_item.source_url", read_only=True)
+    popularity_score = serializers.FloatField(
+        source="content_item.popularity_score",
+        read_only=True,
+    )
+
+    class Meta:
+        model = ContentFeedback
+        fields = (
+            "id",
+            "content_item_id",
+            "content_type",
+            "title",
+            "summary",
+            "thumbnail_url",
+            "source_url",
+            "popularity_score",
+            "feedback_type",
             "created_at",
         )

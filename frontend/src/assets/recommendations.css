@@ -297,7 +297,7 @@
 }
 
 .recommendation-grid.show-all {
-  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .recommendation-card {

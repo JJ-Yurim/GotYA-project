@@ -108,12 +108,19 @@ def _serialize_recommendation(candidate, reason):
         "content_type": content.content_type,
         "title": content.title,
         "summary": content.summary,
-        "thumbnail_url": content.thumbnail_url,
+        "thumbnail_url": _thumbnail_url(content),
         "source_url": content.source_url,
         "popularity_score": content.popularity_score,
         "reason": reason,
         "metadata": candidate["metadata"],
     }
+
+
+def _thumbnail_url(content):
+    url = content.thumbnail_url
+    if content.content_type == "book" and url and "image.aladin.co.kr" in url:
+        return url.replace("/coversum/", "/cover500/")
+    return url
 
 
 def _serialize_result(profile, selected, source, warning=None, cached=False):
