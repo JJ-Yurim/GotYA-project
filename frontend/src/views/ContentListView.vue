@@ -440,16 +440,14 @@ onBeforeUnmount(() => {
           </button>
         </div>
       </div>
-      <h1 v-else>{{ config.label }}</h1>
-      <p>{{ heroDescription }}</p>
+      <RouterLink v-else class="hero-test-button" to="/taste-test">
+        추천 PICK이 궁금하면 취향 테스트하러 가기
+      </RouterLink>
+      <p v-if="authStore.isAuthenticated">{{ heroDescription }}</p>
     </section>
 
     <section class="contents-shell">
-      <section class="taste-picks">
-        <RouterLink v-if="!authStore.isAuthenticated" class="pick-test-banner" to="/taste-test">
-          추천 PICK이 궁금하면 취향 테스트하러 가기
-        </RouterLink>
-
+      <section v-if="authStore.isAuthenticated" class="taste-picks">
         <p v-if="authStore.isAuthenticated && recommendationStore.loading" class="taste-empty">취향에 맞는 콘텐츠를 고르는 중이에요.</p>
         <p v-else-if="authStore.isAuthenticated && recommendationStore.error" class="taste-empty">
           {{ recommendationStore.error }}

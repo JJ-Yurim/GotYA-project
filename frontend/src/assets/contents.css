@@ -104,6 +104,27 @@ body.modal-lock { overflow: hidden; }
   background: var(--content-green);
 }
 
+.hero-test-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.2rem;
+  border: 1px solid #f0d6c9;
+  border-radius: 1rem;
+  padding: 1rem 2rem;
+  color: var(--content-accent);
+  background: #fff4ec;
+  font-size: clamp(1.05rem, 2.4vw, 1.45rem);
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 14px 35px rgba(240, 100, 58, .09);
+}
+
+.hero-test-button:hover {
+  background: #ffe9dc;
+}
+
 .contents-shell {
   width: min(1180px, calc(100% - 2rem));
   margin: 0 auto;
