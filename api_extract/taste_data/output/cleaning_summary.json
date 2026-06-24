@@ -5,5 +5,5 @@
   "recommendation_mapping_count": 6,
   "source_path": "api_extract\\taste_test_config.json",
   "backend_fixture_path": "backend\\tastes\\fixtures\\taste_test_config.json",
-  "source_sha256": "a49c920a12f91aff26cb77b407532249707310389ef98c3863111e957984b315"
+  "source_sha256": "5d279c55a1cd18cd8a00ac25d93471aae86173edb97ff385be69aec1b5031bc3"
 }
