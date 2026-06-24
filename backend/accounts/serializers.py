@@ -87,3 +87,16 @@ class LoginSerializer(serializers.Serializer):
 
         attrs["user"] = user
         return attrs
+
+
+class ProfileImageUploadSerializer(serializers.Serializer):
+    profile_image = serializers.FileField()
+
+    def validate_profile_image(self, value):
+        content_type = getattr(value, "content_type", "")
+        if not content_type.startswith("image/"):
+            raise serializers.ValidationError("이미지 파일만 업로드할 수 있습니다.")
+        max_size = 5 * 1024 * 1024
+        if value.size > max_size:
+            raise serializers.ValidationError("프로필 이미지는 5MB 이하로 업로드해 주세요.")
+        return value

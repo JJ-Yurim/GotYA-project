@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import TasteResult
+from .models import Bookmark, TasteResult
 
 
 class RecommendationRequestSerializer(serializers.Serializer):
@@ -25,3 +25,33 @@ class TasteTestSubmissionSerializer(serializers.Serializer):
         if len(question_ids) != len(set(question_ids)):
             raise serializers.ValidationError("같은 질문에 중복으로 답변할 수 없습니다.")
         return answers
+
+
+class BookmarkListSerializer(serializers.ModelSerializer):
+    content_item_id = serializers.IntegerField(source="content_item.id", read_only=True)
+    content_type = serializers.CharField(source="content_item.content_type", read_only=True)
+    title = serializers.CharField(source="content_item.title", read_only=True)
+    summary = serializers.CharField(source="content_item.summary", read_only=True)
+    thumbnail_url = serializers.URLField(
+        source="content_item.thumbnail_url",
+        read_only=True,
+    )
+    source_url = serializers.URLField(source="content_item.source_url", read_only=True)
+    popularity_score = serializers.FloatField(
+        source="content_item.popularity_score",
+        read_only=True,
+    )
+
+    class Meta:
+        model = Bookmark
+        fields = (
+            "id",
+            "content_item_id",
+            "content_type",
+            "title",
+            "summary",
+            "thumbnail_url",
+            "source_url",
+            "popularity_score",
+            "created_at",
+        )

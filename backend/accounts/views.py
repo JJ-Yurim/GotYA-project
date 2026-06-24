@@ -1,13 +1,24 @@
 from django.contrib.auth.models import update_last_login
+from django.conf import settings
+from django.core.files.storage import default_storage
 from django.db import transaction
+from pathlib import Path
+from uuid import uuid4
+
 from rest_framework import status
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .serializers import LoginSerializer, SignupSerializer, UserSerializer
+from .serializers import (
+    LoginSerializer,
+    ProfileImageUploadSerializer,
+    SignupSerializer,
+    UserSerializer,
+)
 
 
 def authentication_response(user, token):
@@ -58,3 +69,26 @@ class MeView(APIView):
 
     def get(self, request):
         return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
+
+
+class ProfileImageUploadView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def patch(self, request):
+        serializer = ProfileImageUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        image = serializer.validated_data["profile_image"]
+        extension = Path(image.name).suffix.lower() or ".jpg"
+        file_path = f"profiles/{request.user.id}_{uuid4().hex}{extension}"
+        saved_path = default_storage.save(file_path, image)
+        image_url = request.build_absolute_uri(f"{settings.MEDIA_URL}{saved_path}")
+
+        request.user.profile_image = image_url
+        request.user.save(update_fields=["profile_image", "updated_at"])
+
+        return Response(
+            UserSerializer(request.user).data,
+            status=status.HTTP_200_OK,
+        )

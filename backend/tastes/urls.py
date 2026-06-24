@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    BookmarkListView,
     GenerateRecommendationView,
     RecommendationPreviewView,
     TasteTestConfigView,
@@ -12,6 +13,7 @@ from .views import (
 app_name = "tastes"
 
 urlpatterns = [
+    path("bookmarks/", BookmarkListView.as_view(), name="bookmark-list"),
     path("test/config/", TasteTestConfigView.as_view(), name="taste-test-config"),
     path(
         "test/results/latest/",

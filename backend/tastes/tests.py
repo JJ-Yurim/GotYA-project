@@ -13,6 +13,7 @@ from books.models import BookCategory, BookCategoryMap, BookDetail
 from cultures.models import CultureEvent, Place
 from movies.models import GenreName, MovieDetail, MovieGenre
 from tastes.models import (
+    Bookmark,
     ContentFeedback,
     ContentItem,
     TasteResult,
@@ -108,6 +109,64 @@ class TasteTestApiTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class BookmarkApiTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            login_id="bookmark-user",
+            password="StrongPass123!",
+            nickname="찜사용자",
+        )
+        self.other_user = User.objects.create_user(
+            login_id="other-bookmark-user",
+            password="StrongPass123!",
+            nickname="다른찜사용자",
+        )
+        self.token = Token.objects.create(user=self.user)
+        self.book = self.create_content("book", "찜한 도서", 30)
+        self.movie = self.create_content("movie", "찜한 영화", 20)
+        self.other_book = self.create_content("book", "다른 사람 도서", 10)
+        Bookmark.objects.create(user=self.user, content_item=self.book)
+        Bookmark.objects.create(user=self.user, content_item=self.movie)
+        Bookmark.objects.create(user=self.other_user, content_item=self.other_book)
+
+    def create_content(self, content_type, title, popularity):
+        return ContentItem.objects.create(
+            content_type=content_type,
+            title=title,
+            summary=f"{title} 요약",
+            thumbnail_url="https://example.com/thumb.jpg",
+            source_url="https://example.com/detail",
+            popularity_score=popularity,
+        )
+
+    def test_bookmark_list_requires_login(self):
+        response = self.client.get("/api/tastes/bookmarks/")
+
+        self.assertIn(
+            response.status_code,
+            (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN),
+        )
+
+    def test_bookmark_list_returns_only_current_user_bookmarks(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+
+        response = self.client.get("/api/tastes/bookmarks/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 2)
+        titles = {row["title"] for row in response.data["results"]}
+        self.assertEqual(titles, {"찜한 도서", "찜한 영화"})
+
+    def test_bookmark_list_can_filter_by_content_type(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+
+        response = self.client.get("/api/tastes/bookmarks/?content_type=book")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["results"][0]["content_type"], "book")
 
 
 @override_settings(GMS_API_URL="", GMS_API_KEY="", GMS_CANDIDATES_PER_TYPE=5)

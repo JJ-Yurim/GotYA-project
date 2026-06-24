@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -120,3 +121,25 @@ class AuthenticationAPITests(APITestCase):
 
         me_response = self.client.get(reverse("accounts:me"))
         self.assertEqual(me_response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_authenticated_user_can_upload_profile_image(self):
+        user = self.create_user()
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        image = SimpleUploadedFile(
+            "profile.gif",
+            b"GIF87a\x01\x00\x01\x00\x80\x01\x00\x00\x00\x00ccc,\x00\x00"
+            b"\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;",
+            content_type="image/gif",
+        )
+
+        response = self.client.patch(
+            reverse("accounts:profile-image-upload"),
+            {"profile_image": image},
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("/media/profiles/", response.data["profile_image"])
+        user.refresh_from_db()
+        self.assertEqual(user.profile_image, response.data["profile_image"])
