@@ -82,6 +82,7 @@ def _culture_candidate(event):
 def select_candidates(profile, limit_per_type=30):
     mapping = TASTE_CONTENT_MAPPING[profile["taste_type"]]
     excluded = profile["disliked_content_ids"]
+    use_random_order = profile.get("selection_source") == "random"
 
     movie_base = (
         MovieDetail.objects.select_related("content_item")
@@ -89,11 +90,14 @@ def select_candidates(profile, limit_per_type=30):
         .filter(content_item__is_adult=False)
         .order_by("-popularity", "-vote_average", "-release_date")
     )
-    movie_primary = list(
-        movie_base.filter(
-            genres__tmdb_genre_id__in=mapping["movie_genre_ids"]
-        ).distinct()[: limit_per_type * 2]
-    )
+    if use_random_order:
+        movie_primary = list(movie_base.order_by("?")[: limit_per_type * 2])
+    else:
+        movie_primary = list(
+            movie_base.filter(
+                genres__tmdb_genre_id__in=mapping["movie_genre_ids"]
+            ).distinct()[: limit_per_type * 2]
+        )
     movies = _take_unique(
         movie_primary,
         list(movie_base[:limit_per_type]),
@@ -107,11 +111,14 @@ def select_candidates(profile, limit_per_type=30):
         .filter(content_item__is_adult=False)
         .order_by("-sales_point", "-customer_review_rank", "-pub_date")
     )
-    book_primary = list(
-        book_base.filter(
-            categories__aladin_category_id__in=mapping["book_category_ids"]
-        ).distinct()[: limit_per_type * 2]
-    )
+    if use_random_order:
+        book_primary = list(book_base.order_by("?")[: limit_per_type * 2])
+    else:
+        book_primary = list(
+            book_base.filter(
+                categories__aladin_category_id__in=mapping["book_category_ids"]
+            ).distinct()[: limit_per_type * 2]
+        )
     books = _take_unique(
         book_primary,
         list(book_base[:limit_per_type]),
@@ -124,11 +131,14 @@ def select_candidates(profile, limit_per_type=30):
         .filter(content_item__is_adult=False, end_date__gte=date.today())
         .order_by("start_date", "end_date", "content_item__title")
     )
-    culture_primary = list(
-        culture_base.filter(
-            sub_category__in=mapping["culture_sub_categories"]
-        )[: limit_per_type * 2]
-    )
+    if use_random_order:
+        culture_primary = list(culture_base.order_by("?")[: limit_per_type * 2])
+    else:
+        culture_primary = list(
+            culture_base.filter(
+                sub_category__in=mapping["culture_sub_categories"]
+            )[: limit_per_type * 2]
+        )
     cultures = _take_unique(
         culture_primary,
         list(culture_base[:limit_per_type]),
