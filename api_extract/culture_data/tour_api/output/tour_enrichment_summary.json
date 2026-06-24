@@ -1,0 +1,14 @@
+{
+  "inputCount": 459,
+  "excludedDuplicateCount": 4,
+  "targetCount": 455,
+  "successCount": 455,
+  "failureCount": 0,
+  "homepageCount": 380,
+  "homepageMissingCount": 75,
+  "thumbnailCount": 447,
+  "thumbnailMissingCount": 8,
+  "placeCount": 453,
+  "placeMissingCount": 2,
+  "failures": []
+}

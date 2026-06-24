@@ -1,0 +1,33 @@
+{
+  "sourceCount": 455,
+  "addedCount": 373,
+  "addedByFile": {
+    "exhibitions.json": 23,
+    "festivals_events.json": 319,
+    "performances.json": 29,
+    "sports_other.json": 2
+  },
+  "rejectedCount": 82,
+  "rejectedReasons": {
+    "missing_required:thumbnail": 7,
+    "missing_required:thumbnail,url": 1,
+    "missing_required:url": 74
+  },
+  "skippedExistingCount": 0,
+  "requiredFields": [
+    "seq",
+    "name",
+    "cultureMainCategory",
+    "cultureSubCategory",
+    "startDate",
+    "endDate",
+    "thumbnail",
+    "url"
+  ],
+  "outputCounts": {
+    "exhibitions.json": 227,
+    "festivals_events.json": 343,
+    "performances.json": 538,
+    "sports_other.json": 13
+  }
+}
