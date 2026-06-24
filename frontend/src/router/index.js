@@ -3,6 +3,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
 import SignupView from '../views/SignupView.vue'
+import CommunityDetailView from '../views/CommunityDetailView.vue'
+import CommunityFormView from '../views/CommunityFormView.vue'
+import CommunityListView from '../views/CommunityListView.vue'
 
 import { AUTH_TOKEN_STORAGE_KEY } from '../api'
 
@@ -25,6 +28,28 @@ const router = createRouter({
       name: 'signup',
       component: SignupView,
       meta: { guestOnly: true },
+    },
+    {
+      path: '/community',
+      name: 'community',
+      component: CommunityListView,
+    },
+    {
+      path: '/community/write',
+      name: 'community-write',
+      component: CommunityFormView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/community/:id',
+      name: 'community-detail',
+      component: CommunityDetailView,
+    },
+    {
+      path: '/community/:id/edit',
+      name: 'community-edit',
+      component: CommunityFormView,
+      meta: { requiresAuth: true },
     },
   ],
 })
