@@ -22,4 +22,7 @@ urlpatterns = [
     path('api/accounts/', include('accounts.urls')),
     path('api/community/', include('community.urls')),
     path('api/tastes/', include('tastes.urls')),
+    path('api/movies/', include('movies.urls')),
+    path('api/books/', include('books.urls')),
+    path('api/cultures/', include('cultures.urls')),
 ]

@@ -18,6 +18,9 @@ async function handleLogout() {
     <RouterLink class="brand" to="/">오늘뭐함?</RouterLink>
 
     <nav>
+      <RouterLink to="/movies">영화</RouterLink>
+      <RouterLink to="/books">도서</RouterLink>
+      <RouterLink to="/cultures">문화생활</RouterLink>
       <RouterLink to="/recommendations">AI 추천</RouterLink>
       <RouterLink to="/community">커뮤니티</RouterLink>
       <template v-if="authStore.isAuthenticated">
