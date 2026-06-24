@@ -44,7 +44,7 @@
   {
     "question_id": 4,
     "answer_value": false,
-    "result_code": "MONGLE",
+    "result_code": "KNOWLEDGE",
     "score": 1
   },
   {
@@ -56,7 +56,7 @@
   {
     "question_id": 5,
     "answer_value": false,
-    "result_code": "MONGLE",
+    "result_code": "KNOWLEDGE",
     "score": 1
   },
   {
@@ -69,19 +69,19 @@
     "question_id": 6,
     "answer_value": false,
     "result_code": "TREND",
-    "score": 0
+    "score": 1
   },
   {
     "question_id": 7,
     "answer_value": true,
-    "result_code": "TREND",
+    "result_code": "WORLD",
     "score": 2
   },
   {
     "question_id": 7,
     "answer_value": false,
-    "result_code": "MONGLE",
-    "score": 1
+    "result_code": "TREND",
+    "score": 2
   },
   {
     "question_id": 8,
@@ -98,85 +98,61 @@
   {
     "question_id": 9,
     "answer_value": true,
-    "result_code": "WORLD",
+    "result_code": "TOGETHER",
     "score": 2
   },
   {
     "question_id": 9,
     "answer_value": false,
-    "result_code": "MONGLE",
-    "score": 2
-  },
-  {
-    "question_id": 10,
-    "answer_value": true,
-    "result_code": "TOGETHER",
-    "score": 2
-  },
-  {
-    "question_id": 10,
-    "answer_value": false,
-    "result_code": "MONGLE",
+    "result_code": "KNOWLEDGE",
     "score": 1
   },
   {
-    "question_id": 11,
-    "answer_value": true,
-    "result_code": "WORLD",
-    "score": 2
-  },
-  {
-    "question_id": 11,
-    "answer_value": false,
-    "result_code": "TREND",
-    "score": 1
-  },
-  {
-    "question_id": 12,
+    "question_id": 10,
     "answer_value": true,
     "result_code": "KNOWLEDGE",
     "score": 2
   },
   {
-    "question_id": 12,
-    "answer_value": false,
-    "result_code": "MONGLE",
-    "score": 1
-  },
-  {
-    "question_id": 13,
-    "answer_value": true,
-    "result_code": "TREND",
-    "score": 2
-  },
-  {
-    "question_id": 13,
+    "question_id": 10,
     "answer_value": false,
     "result_code": "MONGLE",
     "score": 2
   },
   {
-    "question_id": 14,
+    "question_id": 11,
     "answer_value": true,
     "result_code": "FESTIVAL",
     "score": 2
   },
   {
-    "question_id": 14,
+    "question_id": 11,
     "answer_value": false,
-    "result_code": "MONGLE",
+    "result_code": "TOGETHER",
     "score": 1
   },
   {
-    "question_id": 15,
+    "question_id": 12,
+    "answer_value": true,
+    "result_code": "WORLD",
+    "score": 2
+  },
+  {
+    "question_id": 12,
+    "answer_value": false,
+    "result_code": "TOGETHER",
+    "score": 2
+  },
+  {
+    "question_id": 13,
     "answer_value": true,
     "result_code": "TREND",
     "score": 1
   },
   {
-    "question_id": 15,
+    "question_id": 13,
     "answer_value": false,
-    "result_code": "MONGLE",
+    "result_code": "WORLD",
     "score": 1
   }
 ]

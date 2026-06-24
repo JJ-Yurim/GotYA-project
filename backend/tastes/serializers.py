@@ -10,6 +10,12 @@ class RecommendationRequestSerializer(serializers.Serializer):
         allow_null=True,
     )
     per_type = serializers.IntegerField(default=3, min_value=1, max_value=10)
+    exclude_content_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        required=False,
+        allow_empty=True,
+        max_length=100,
+    )
 
 
 class TasteAnswerValueField(serializers.Field):
@@ -46,6 +52,7 @@ class TasteTestSubmissionSerializer(serializers.Serializer):
 class BookmarkListSerializer(serializers.ModelSerializer):
     content_item_id = serializers.IntegerField(source="content_item.id", read_only=True)
     content_type = serializers.CharField(source="content_item.content_type", read_only=True)
+    detail_id = serializers.SerializerMethodField()
     title = serializers.CharField(source="content_item.title", read_only=True)
     summary = serializers.CharField(source="content_item.summary", read_only=True)
     thumbnail_url = serializers.URLField(
@@ -64,6 +71,7 @@ class BookmarkListSerializer(serializers.ModelSerializer):
             "id",
             "content_item_id",
             "content_type",
+            "detail_id",
             "title",
             "summary",
             "thumbnail_url",
@@ -71,6 +79,20 @@ class BookmarkListSerializer(serializers.ModelSerializer):
             "popularity_score",
             "created_at",
         )
+
+    def get_detail_id(self, obj):
+        content_item = obj.content_item
+        content_type = content_item.content_type
+        if content_type == ContentItem.ContentType.MOVIE:
+            detail = getattr(content_item, "movie_detail", None)
+            return detail.tmdb_id if detail else None
+        if content_type == ContentItem.ContentType.BOOK:
+            detail = getattr(content_item, "book_detail", None)
+            return detail.item_id if detail else None
+        if content_type == ContentItem.ContentType.CULTURE:
+            detail = getattr(content_item, "culture_event", None)
+            return detail.seq if detail else None
+        return None
 
 
 class BookmarkToggleSerializer(serializers.Serializer):
@@ -103,6 +125,7 @@ class ContentFeedbackStatusSerializer(serializers.Serializer):
 class ContentFeedbackListSerializer(serializers.ModelSerializer):
     content_item_id = serializers.IntegerField(source="content_item.id", read_only=True)
     content_type = serializers.CharField(source="content_item.content_type", read_only=True)
+    detail_id = serializers.SerializerMethodField()
     title = serializers.CharField(source="content_item.title", read_only=True)
     summary = serializers.CharField(source="content_item.summary", read_only=True)
     thumbnail_url = serializers.URLField(
@@ -121,6 +144,7 @@ class ContentFeedbackListSerializer(serializers.ModelSerializer):
             "id",
             "content_item_id",
             "content_type",
+            "detail_id",
             "title",
             "summary",
             "thumbnail_url",
@@ -129,3 +153,17 @@ class ContentFeedbackListSerializer(serializers.ModelSerializer):
             "feedback_type",
             "created_at",
         )
+
+    def get_detail_id(self, obj):
+        content_item = obj.content_item
+        content_type = content_item.content_type
+        if content_type == ContentItem.ContentType.MOVIE:
+            detail = getattr(content_item, "movie_detail", None)
+            return detail.tmdb_id if detail else None
+        if content_type == ContentItem.ContentType.BOOK:
+            detail = getattr(content_item, "book_detail", None)
+            return detail.item_id if detail else None
+        if content_type == ContentItem.ContentType.CULTURE:
+            detail = getattr(content_item, "culture_event", None)
+            return detail.seq if detail else None
+        return None

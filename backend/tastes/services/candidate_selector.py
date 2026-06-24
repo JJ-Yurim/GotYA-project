@@ -79,9 +79,12 @@ def _culture_candidate(event):
     }
 
 
-def select_candidates(profile, limit_per_type=30):
+def select_candidates(profile, limit_per_type=30, exclude_content_ids=None):
     mapping = TASTE_CONTENT_MAPPING[profile["taste_type"]]
-    excluded = profile["disliked_content_ids"]
+    excluded = set(profile["disliked_content_ids"])
+    if exclude_content_ids:
+        excluded.update(exclude_content_ids)
+    fetch_limit = limit_per_type + len(excluded) + limit_per_type * 2
     use_random_order = profile.get("selection_source") == "random"
 
     movie_base = (
@@ -91,16 +94,16 @@ def select_candidates(profile, limit_per_type=30):
         .order_by("-popularity", "-vote_average", "-release_date")
     )
     if use_random_order:
-        movie_primary = list(movie_base.order_by("?")[: limit_per_type * 2])
+        movie_primary = list(movie_base.order_by("?")[:fetch_limit])
     else:
         movie_primary = list(
             movie_base.filter(
                 genres__tmdb_genre_id__in=mapping["movie_genre_ids"]
-            ).distinct()[: limit_per_type * 2]
+            ).distinct()[:fetch_limit]
         )
     movies = _take_unique(
         movie_primary,
-        list(movie_base[:limit_per_type]),
+        list(movie_base[:fetch_limit]),
         limit_per_type,
         excluded,
     )
@@ -112,16 +115,16 @@ def select_candidates(profile, limit_per_type=30):
         .order_by("-sales_point", "-customer_review_rank", "-pub_date")
     )
     if use_random_order:
-        book_primary = list(book_base.order_by("?")[: limit_per_type * 2])
+        book_primary = list(book_base.order_by("?")[:fetch_limit])
     else:
         book_primary = list(
             book_base.filter(
                 categories__aladin_category_id__in=mapping["book_category_ids"]
-            ).distinct()[: limit_per_type * 2]
+            ).distinct()[:fetch_limit]
         )
     books = _take_unique(
         book_primary,
-        list(book_base[:limit_per_type]),
+        list(book_base[:fetch_limit]),
         limit_per_type,
         excluded,
     )
@@ -132,16 +135,16 @@ def select_candidates(profile, limit_per_type=30):
         .order_by("start_date", "end_date", "content_item__title")
     )
     if use_random_order:
-        culture_primary = list(culture_base.order_by("?")[: limit_per_type * 2])
+        culture_primary = list(culture_base.order_by("?")[:fetch_limit])
     else:
         culture_primary = list(
             culture_base.filter(
                 sub_category__in=mapping["culture_sub_categories"]
-            )[: limit_per_type * 2]
+            )[:fetch_limit]
         )
     cultures = _take_unique(
         culture_primary,
-        list(culture_base[:limit_per_type]),
+        list(culture_base[:fetch_limit]),
         limit_per_type,
         excluded,
     )

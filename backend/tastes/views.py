@@ -72,6 +72,7 @@ class RecommendationPreviewView(APIView):
             user=request.user if request.user.is_authenticated else None,
             taste_type=serializer.validated_data.get("taste_type"),
             per_type=serializer.validated_data["per_type"],
+            exclude_content_ids=serializer.validated_data.get("exclude_content_ids", []),
         )
         return Response(result, status=status.HTTP_200_OK)
 
@@ -86,6 +87,7 @@ class GenerateRecommendationView(APIView):
             user=request.user if request.user.is_authenticated else None,
             taste_type=serializer.validated_data.get("taste_type"),
             per_type=serializer.validated_data["per_type"],
+            exclude_content_ids=serializer.validated_data.get("exclude_content_ids", []),
         )
         return Response(result, status=status.HTTP_200_OK)
 

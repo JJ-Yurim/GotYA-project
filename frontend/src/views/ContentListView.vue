@@ -35,9 +35,12 @@ const feedbackType = ref(null)
 const likeCount = ref(0)
 const feedbackLoading = ref(false)
 const feedbackError = ref('')
+const likedContentIds = ref(new Set())
+const cardFeedbackLoadingIds = ref(new Set())
 const selectedPickType = ref('')
 const pickStartIndex = ref(0)
-const tasteMenuOpen = ref(false)
+const userTasteType = ref('')
+const userTasteLabel = ref('')
 let observer = null
 
 const tasteTypeOptions = [
@@ -96,22 +99,36 @@ const recommendedItems = computed(() => (
 ))
 const pickVisibleCount = 5
 const activeTasteLabel = computed(() => (
-  recommendationStore.result?.profile?.taste_label
-  || tasteTypeOptions.find((option) => option.value === selectedPickType.value)?.label
+  tasteTypeOptions.find((option) => option.value === selectedPickType.value)?.label
+  || recommendationStore.result?.profile?.taste_label
   || '내 취향'
+))
+const myTasteLabel = computed(() => (
+  userTasteLabel.value
+  || recommendationStore.result?.profile?.taste_label
+  || '내 취향'
+))
+const heroTasteLabel = computed(() => (
+  selectedPickType.value
+    ? tasteTypeOptions.find((option) => option.value === selectedPickType.value)?.label || myTasteLabel.value
+    : myTasteLabel.value
+))
+const otherTasteOptions = computed(() => (
+  userTasteType.value
+    ? tasteTypeOptions.filter((option) => option.value !== userTasteType.value)
+    : []
 ))
 const visiblePickItems = computed(() => (
   recommendedItems.value.slice(pickStartIndex.value, pickStartIndex.value + pickVisibleCount)
 ))
+const currentPickIds = computed(() => recommendedItems.value.map((item) => item.content_item_id))
 const maxPickStartIndex = computed(() => Math.max(recommendedItems.value.length - pickVisibleCount, 0))
 const pickPositionText = computed(() => {
   if (!recommendedItems.value.length) return '0 / 0'
   return `${pickStartIndex.value + 1} / ${maxPickStartIndex.value + 1}`
 })
-const heroDescription = computed(() => (
-  authStore.isAuthenticated
-    ? '취향 용어를 선택해 오늘의 PICK을 바꿔보세요.'
-    : config.value.description
+const pickTitle = computed(() => (
+  selectedPickType.value ? `${activeTasteLabel.value} PICK` : '내 취향 PICK'
 ))
 const cultureRegionTotal = computed(() => contentStore.regionSummaries.reduce(
   (total, region) => total + region.count,
@@ -136,6 +153,10 @@ function itemId(item) {
   return item.seq
 }
 
+function itemContentId(item) {
+  return item.content_id || item.content_item_id || null
+}
+
 function recommendationId(item) {
   if (props.contentType === 'movies') return item.metadata?.tmdb_id
   if (props.contentType === 'books') return item.metadata?.aladin_item_id
@@ -145,6 +166,31 @@ function recommendationId(item) {
 function detailContentItemId() {
   if (!contentStore.currentDetail) return null
   return contentStore.currentDetail.content_id || null
+}
+
+function markContentLiked(contentItemId, isLiked) {
+  if (!contentItemId) return
+  const next = new Set(likedContentIds.value)
+  if (isLiked) next.add(contentItemId)
+  else next.delete(contentItemId)
+  likedContentIds.value = next
+}
+
+function isCardLiked(item) {
+  const contentItemId = itemContentId(item)
+  return contentItemId ? likedContentIds.value.has(contentItemId) : false
+}
+
+function isCardFeedbackLoading(item) {
+  const contentItemId = itemContentId(item)
+  return contentItemId ? cardFeedbackLoadingIds.value.has(contentItemId) : false
+}
+
+function setCardFeedbackLoading(contentItemId, isLoading) {
+  const next = new Set(cardFeedbackLoadingIds.value)
+  if (isLoading) next.add(contentItemId)
+  else next.delete(contentItemId)
+  cardFeedbackLoadingIds.value = next
 }
 
 function tags(item) {
@@ -243,6 +289,7 @@ async function openDetailById(id) {
       })
       likeCount.value = Number(data.like_count || 0)
       feedbackType.value = data.feedback_type || null
+      markContentLiked(contentItemId, feedbackType.value === 'like')
     }
     if (authStore.isAuthenticated) {
       if (contentItemId) {
@@ -294,6 +341,44 @@ async function setBookmarkStatus(nextBookmarked) {
   }
 }
 
+async function syncBookmarkForContent(contentItemId, shouldBookmark) {
+  if (!authStore.isAuthenticated || !contentItemId) return
+  const { data } = await api.get('/tastes/bookmarks/status/', {
+    params: { content_item_id: contentItemId },
+  })
+  if (Boolean(data.bookmarked) !== shouldBookmark) {
+    await api.post('/tastes/bookmarks/toggle/', {
+      content_item_id: contentItemId,
+    })
+  }
+}
+
+async function toggleCardLike(item) {
+  const contentItemId = itemContentId(item)
+  if (!authStore.isAuthenticated || !contentItemId || isCardFeedbackLoading(item)) return
+
+  setCardFeedbackLoading(contentItemId, true)
+  try {
+    const { data } = await api.post('/tastes/feedback/', {
+      content_item_id: contentItemId,
+      feedback_type: 'like',
+    })
+    const isLiked = data.feedback_type === 'like'
+    markContentLiked(contentItemId, isLiked)
+    await syncBookmarkForContent(contentItemId, isLiked)
+
+    if (detailContentItemId() === contentItemId) {
+      feedbackType.value = data.feedback_type || null
+      likeCount.value = Number(data.like_count || 0)
+      bookmarked.value = isLiked
+    }
+  } catch {
+    // 카드 좋아요 실패는 팝업의 상세 오류 안내를 방해하지 않습니다.
+  } finally {
+    setCardFeedbackLoading(contentItemId, false)
+  }
+}
+
 async function submitFeedback(nextFeedbackType) {
   if (!authStore.isAuthenticated || feedbackLoading.value) return
 
@@ -310,6 +395,7 @@ async function submitFeedback(nextFeedbackType) {
     })
     likeCount.value = Number(data.like_count || 0)
     feedbackType.value = data.feedback_type || null
+    markContentLiked(contentItemId, feedbackType.value === 'like')
     await setBookmarkStatus(feedbackType.value === 'like')
     if (nextFeedbackType === 'dislike' || wasDisliked) {
       recommendationStore.resetRecommendations()
@@ -335,7 +421,6 @@ async function preparePage() {
   appliedSearch.value = ''
   selectedCategory.value = ''
   pickStartIndex.value = 0
-  tasteMenuOpen.value = false
   sort.value = props.contentType === 'cultures' ? 'ending' : 'popular'
   closeDetail()
   const tasks = [loadInitial()]
@@ -352,9 +437,28 @@ async function preparePage() {
 async function loadTasteRecommendations() {
   if (!authStore.isAuthenticated || recommendationStore.loading) return
   try {
-    await recommendationStore.generateRecommendations({
+    const data = await recommendationStore.generateRecommendations({
       tasteType: selectedPickType.value,
       perType: 10,
+    })
+    if (!selectedPickType.value) {
+      userTasteType.value = data.profile?.result_taste_type || ''
+      userTasteLabel.value = data.profile?.result_taste_label || data.profile?.taste_label || ''
+    }
+    pickStartIndex.value = 0
+  } catch {
+    // 추천 생성 실패는 추천 영역에서 안내됩니다.
+  }
+}
+
+async function refreshTasteRecommendations() {
+  if (!authStore.isAuthenticated || recommendationStore.loading) return
+  const resolvedTasteType = selectedPickType.value || recommendationStore.result?.profile?.taste_type
+  try {
+    await recommendationStore.generateRecommendations({
+      tasteType: resolvedTasteType,
+      perType: 10,
+      excludeContentIds: currentPickIds.value,
     })
     pickStartIndex.value = 0
   } catch {
@@ -363,17 +467,12 @@ async function loadTasteRecommendations() {
 }
 
 async function selectPickType(tasteType) {
-  tasteMenuOpen.value = false
-  if (selectedPickType.value === tasteType && recommendationStore.result) return
-  selectedPickType.value = tasteType
+  const nextTasteType = selectedPickType.value === tasteType ? '' : tasteType
+  if (selectedPickType.value === nextTasteType && recommendationStore.result) return
+  selectedPickType.value = nextTasteType
   pickStartIndex.value = 0
   recommendationStore.resetRecommendations()
   await loadTasteRecommendations()
-}
-
-function toggleTasteMenu() {
-  if (!authStore.isAuthenticated) return
-  tasteMenuOpen.value = !tasteMenuOpen.value
 }
 
 function movePick(direction) {
@@ -403,50 +502,30 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="contents-page">
-    <section class="contents-hero">
+    <section v-if="!authStore.isAuthenticated" class="contents-hero">
       <p class="eyebrow">DISCOVER YOUR NEXT FAVORITE</p>
-      <div v-if="authStore.isAuthenticated" class="taste-hero-picker">
-        <button
-          type="button"
-          class="taste-hero-button"
-          :class="{ open: tasteMenuOpen }"
-          :aria-expanded="tasteMenuOpen"
-          aria-haspopup="listbox"
-          @click="toggleTasteMenu"
-        >
-          <span>{{ activeTasteLabel }}</span>
-          <span aria-hidden="true" class="taste-hero-arrow">⌄</span>
-        </button>
-        <div v-if="tasteMenuOpen" class="taste-hero-menu" role="listbox">
-          <button
-            type="button"
-            role="option"
-            :aria-selected="selectedPickType === ''"
-            :class="{ active: selectedPickType === '' }"
-            @click="selectPickType('')"
-          >
-            내 취향
-          </button>
-          <button
-            v-for="tasteType in tasteTypeOptions"
-            :key="tasteType.value"
-            type="button"
-            role="option"
-            :aria-selected="selectedPickType === tasteType.value"
-            :class="{ active: selectedPickType === tasteType.value }"
-            @click="selectPickType(tasteType.value)"
-          >
-            {{ tasteType.label }}
-          </button>
-        </div>
-      </div>
-      <RouterLink v-else class="hero-test-button" to="/taste-test">
+      <RouterLink class="hero-test-button" to="/taste-test">
         추천 PICK이 궁금하면 취향 테스트하러 가기
       </RouterLink>
-      <p v-if="authStore.isAuthenticated">{{ heroDescription }}</p>
+    </section>
+    <section v-else class="contents-hero taste-pick-hero">
+      <p class="eyebrow">DISCOVER YOUR NEXT FAVORITE</p>
+      <h1>너의 취향은 <strong>{{ heroTasteLabel }}</strong> 이야.</h1>
+      <div class="today-taste-bar" aria-label="오늘의 취향 선택">
+        <span>오늘의 취향</span>
+        <button
+          v-for="tasteType in otherTasteOptions"
+          :key="tasteType.value"
+          type="button"
+          :class="{ active: selectedPickType === tasteType.value }"
+          @click="selectPickType(tasteType.value)"
+        >
+          {{ tasteType.label }}
+        </button>
+      </div>
     </section>
 
-    <section class="contents-shell">
+    <section class="contents-shell" :class="{ 'contents-shell-with-picks': authStore.isAuthenticated }">
       <section v-if="authStore.isAuthenticated" class="taste-picks">
         <p v-if="authStore.isAuthenticated && recommendationStore.loading" class="taste-empty">취향에 맞는 콘텐츠를 고르는 중이에요.</p>
         <p v-else-if="authStore.isAuthenticated && recommendationStore.error" class="taste-empty">
@@ -454,25 +533,53 @@ onBeforeUnmount(() => {
         </p>
         <section v-else-if="authStore.isAuthenticated && recommendedItems.length" class="pick-carousel">
           <div class="pick-carousel-heading">
-            <div>
-              <h3>오늘의 PICK</h3>
+            <div class="pick-heading-main">
+              <h3>{{ pickTitle }}</h3>
+            </div>
+            <div class="pick-heading-actions">
+              <button
+                type="button"
+                class="pick-refresh-button"
+                :disabled="recommendationStore.loading"
+                aria-label="다시 받기"
+                title="다시 받기"
+                @click="refreshTasteRecommendations"
+              >
+                ↻
+              </button>
             </div>
           </div>
           <div class="recommendation-strip">
-            <button
+            <article
               v-for="item in visiblePickItems"
               :key="item.content_item_id"
               class="mini-content-card"
-              type="button"
+              role="button"
+              tabindex="0"
               @click="openDetailById(recommendationId(item))"
+              @keydown.enter.prevent="openDetailById(recommendationId(item))"
+              @keydown.space.prevent="openDetailById(recommendationId(item))"
             >
-              <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 이미지`" />
-              <div v-else class="poster-fallback">{{ config.icon }}</div>
+              <div class="mini-poster-frame">
+                <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 이미지`" />
+                <div v-else class="poster-fallback">{{ config.icon }}</div>
+                <button
+                  type="button"
+                  class="card-like-button"
+                  :class="{ active: isCardLiked(item) }"
+                  :disabled="!authStore.isAuthenticated || isCardFeedbackLoading(item)"
+                  :aria-label="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
+                  :title="authStore.isAuthenticated ? (isCardLiked(item) ? '좋아요 해제' : '좋아요') : '로그인 후 좋아요를 누를 수 있어요'"
+                  @click.stop="toggleCardLike(item)"
+                >
+                  <span aria-hidden="true">{{ isCardLiked(item) ? '♥' : '♡' }}</span>
+                </button>
+              </div>
               <div>
                 <h3>{{ item.title }}</h3>
                 <p>{{ item.reason }}</p>
               </div>
-            </button>
+            </article>
           </div>
           <footer class="pick-carousel-footer">
             <div class="pick-carousel-controls">
@@ -587,24 +694,38 @@ onBeforeUnmount(() => {
         </p>
 
         <section v-else class="content-grid" :aria-busy="contentStore.loading">
-          <button
+          <article
             v-for="item in contentStore.items"
             :key="`${contentType}-${itemId(item)}`"
             class="content-card"
-            type="button"
+            role="button"
+            tabindex="0"
             @click="openDetailById(itemId(item))"
+            @keydown.enter.prevent="openDetailById(itemId(item))"
+            @keydown.space.prevent="openDetailById(itemId(item))"
           >
             <div class="poster-frame" :class="{ 'book-poster-frame': contentType === 'books' }">
               <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 포스터`" loading="lazy" />
               <div v-else class="poster-fallback">{{ config.icon }}</div>
               <span v-if="contentType === 'books' && item.has_ebook" class="ebook-badge">Ebook</span>
+              <button
+                type="button"
+                class="card-like-button"
+                :class="{ active: isCardLiked(item) }"
+                :disabled="!authStore.isAuthenticated || isCardFeedbackLoading(item)"
+                :aria-label="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
+                :title="authStore.isAuthenticated ? (isCardLiked(item) ? '좋아요 해제' : '좋아요') : '로그인 후 좋아요를 누를 수 있어요'"
+                @click.stop="toggleCardLike(item)"
+              >
+                <span aria-hidden="true">{{ isCardLiked(item) ? '♥' : '♡' }}</span>
+              </button>
             </div>
             <div class="card-body">
               <div class="tag-row"><span v-for="tag in tags(item).slice(0, 2)" :key="tag">{{ tag }}</span></div>
               <h3>{{ item.title }}</h3>
               <p class="card-meta"><span v-for="meta in itemMeta(item).filter(Boolean)" :key="meta">{{ meta }}</span></p>
             </div>
-          </button>
+          </article>
         </section>
 
         <div ref="sentinel" class="scroll-sentinel" aria-hidden="true"></div>

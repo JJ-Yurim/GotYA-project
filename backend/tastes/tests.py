@@ -39,16 +39,16 @@ class TasteTestApiTests(APITestCase):
         return {
             "answers": [
                 {"question_id": question_id, "answer": value}
-                for question_id in range(1, 16)
+                for question_id in range(1, 14)
             ]
         }
 
-    def test_config_returns_fifteen_questions_and_six_result_types(self):
+    def test_config_returns_thirteen_questions_and_six_result_types(self):
         response = self.client.get("/api/tastes/test/config/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["total_questions"], 15)
-        self.assertEqual(len(response.data["questions"]), 15)
+        self.assertEqual(response.data["total_questions"], 13)
+        self.assertEqual(len(response.data["questions"]), 13)
         self.assertEqual(len(response.data["result_types"]), 6)
         self.assertEqual(len(response.data["axis_definitions"]), 4)
         self.assertEqual(len(response.data["questions"][0]["options"]), 2)
@@ -63,7 +63,7 @@ class TasteTestApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertFalse(response.data["saved"])
         self.assertIsNone(response.data["result_id"])
-        self.assertEqual(response.data["result"]["code"], "TREND")
+        self.assertEqual(response.data["result"]["code"], "FESTIVAL")
         self.assertAlmostEqual(sum(response.data["percentages"].values()), 100)
         self.assertEqual(len(response.data["axis_percentages"]), 4)
         self.assertEqual(TasteResult.objects.count(), 0)
@@ -88,7 +88,7 @@ class TasteTestApiTests(APITestCase):
 
         latest_response = self.client.get("/api/tastes/test/results/latest/")
         self.assertEqual(latest_response.status_code, status.HTTP_200_OK)
-        self.assertEqual(latest_response.data["result"]["result"]["code"], "TREND")
+        self.assertEqual(latest_response.data["result"]["result"]["code"], "FESTIVAL")
         self.assertAlmostEqual(
             sum(latest_response.data["result"]["percentages"].values()),
             100,
@@ -101,7 +101,7 @@ class TasteTestApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIsNone(response.data["result"])
 
-    def test_all_fifteen_questions_are_required(self):
+    def test_all_thirteen_questions_are_required(self):
         payload = self.answer_payload()
         payload["answers"].pop()
 
