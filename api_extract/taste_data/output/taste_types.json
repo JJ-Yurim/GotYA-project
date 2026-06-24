@@ -1,0 +1,348 @@
+[
+  {
+    "code": "TREND",
+    "name": "유행 탑승형",
+    "base_type": "대중형",
+    "subtitle": "요즘 핫하다면 일단 한 번은 봐야 직성이 풀려요.",
+    "summary": "인기 콘텐츠와 가볍게 즐길 수 있는 작품에 끌리는 타입입니다.",
+    "description": [
+      "사람들이 많이 보는 콘텐츠에 관심이 많아요.",
+      "어렵고 무거운 작품보다 가볍고 재밌는 콘텐츠를 선호해요.",
+      "친구들과 이야기 나누기 좋은 인기작에 끌리는 편이에요."
+    ],
+    "keywords": [
+      "인기작",
+      "가볍게",
+      "재미",
+      "대중문화",
+      "로맨스",
+      "만화",
+      "행사/축제",
+      "전시"
+    ],
+    "recommendation_guide": {
+      "movie_genres": [
+        "comedy",
+        "romance",
+        "family",
+        "animation"
+      ],
+      "book_keywords": [
+        "에세이",
+        "대중문화",
+        "로맨스",
+        "만화"
+      ],
+      "culture_categories": [
+        "행사/축제",
+        "아동/가족",
+        "전시"
+      ]
+    },
+    "result_keywords": [
+      "인기작",
+      "가볍게",
+      "재미",
+      "대중문화",
+      "로맨스",
+      "만화",
+      "comedy",
+      "romance",
+      "family",
+      "animation",
+      "행사/축제",
+      "전시"
+    ],
+    "character_concept": "핫한 작품 리스트와 팝콘을 들고 있는 캐릭터"
+  },
+  {
+    "code": "MONGLE",
+    "name": "마음 몽글형",
+    "base_type": "감성형",
+    "subtitle": "보고 나면 마음 한쪽에 오래 남는 작품이 좋아요.",
+    "summary": "감정선, 분위기, 여운이 있는 콘텐츠에 잘 몰입하는 타입입니다.",
+    "description": [
+      "감정선이 진한 이야기나 분위기 있는 콘텐츠에 잘 몰입해요.",
+      "빠르고 자극적인 전개보다 천천히 스며드는 작품을 좋아해요.",
+      "혼자 조용히 영화, 책, 전시를 즐기는 시간이 잘 맞아요."
+    ],
+    "keywords": [
+      "감성",
+      "여운",
+      "몰입",
+      "소설",
+      "시",
+      "에세이",
+      "드라마",
+      "전시",
+      "연극"
+    ],
+    "recommendation_guide": {
+      "movie_genres": [
+        "drama",
+        "romance",
+        "music"
+      ],
+      "book_keywords": [
+        "소설",
+        "시",
+        "에세이"
+      ],
+      "culture_categories": [
+        "연극",
+        "전시",
+        "음악/콘서트"
+      ]
+    },
+    "result_keywords": [
+      "감성",
+      "여운",
+      "몰입",
+      "소설",
+      "시",
+      "에세이",
+      "drama",
+      "romance",
+      "music",
+      "연극",
+      "전시",
+      "음악/콘서트"
+    ],
+    "character_concept": "책이나 영화 티켓을 안고 있는 감성 캐릭터"
+  },
+  {
+    "code": "WORLD",
+    "name": "세계관 과몰입형",
+    "base_type": "상상형",
+    "subtitle": "현실 로그아웃, 새로운 세계관에 접속합니다.",
+    "summary": "판타지, SF, 모험처럼 독특한 설정과 세계관에 빠지는 타입입니다.",
+    "description": [
+      "현실적인 이야기보다 판타지, SF, 모험 장르에 끌려요.",
+      "독특한 설정, 캐릭터, 세계관이 있는 콘텐츠를 좋아해요.",
+      "한 번 빠지면 관련 작품이나 설정까지 찾아보는 편이에요."
+    ],
+    "keywords": [
+      "판타지",
+      "SF",
+      "세계관",
+      "모험",
+      "애니메이션",
+      "라이트노벨",
+      "만화",
+      "뮤지컬/오페라"
+    ],
+    "recommendation_guide": {
+      "movie_genres": [
+        "fantasy",
+        "science_fiction",
+        "adventure",
+        "animation"
+      ],
+      "book_keywords": [
+        "판타지",
+        "라이트노벨",
+        "만화",
+        "무협"
+      ],
+      "culture_categories": [
+        "뮤지컬/오페라",
+        "전시",
+        "교육/체험"
+      ]
+    },
+    "result_keywords": [
+      "판타지",
+      "SF",
+      "세계관",
+      "모험",
+      "fantasy",
+      "science_fiction",
+      "adventure",
+      "animation",
+      "라이트노벨",
+      "만화",
+      "무협",
+      "뮤지컬/오페라",
+      "전시"
+    ],
+    "character_concept": "마법책, 포털, 우주 배경을 가진 캐릭터"
+  },
+  {
+    "code": "KNOWLEDGE",
+    "name": "지식 냠냠형",
+    "base_type": "지식형",
+    "subtitle": "재미도 먹고, 지식도 야무지게 챙겨요.",
+    "summary": "콘텐츠를 통해 새로운 지식과 관점을 얻는 것을 좋아하는 타입입니다.",
+    "description": [
+      "콘텐츠를 통해 새로운 지식이나 관점을 얻는 걸 좋아해요.",
+      "역사, 사회, 과학, 인문처럼 생각할 거리가 있는 주제에 끌려요.",
+      "전시나 체험 프로그램처럼 배울 수 있는 문화생활과 잘 맞아요."
+    ],
+    "keywords": [
+      "지식",
+      "교양",
+      "인문",
+      "역사",
+      "사회",
+      "과학",
+      "다큐멘터리",
+      "전시",
+      "교육/체험"
+    ],
+    "recommendation_guide": {
+      "movie_genres": [
+        "documentary",
+        "history",
+        "mystery",
+        "drama"
+      ],
+      "book_keywords": [
+        "인문",
+        "역사",
+        "사회",
+        "과학"
+      ],
+      "culture_categories": [
+        "전시",
+        "교육/체험",
+        "국악"
+      ]
+    },
+    "result_keywords": [
+      "지식",
+      "교양",
+      "인문",
+      "역사",
+      "사회",
+      "과학",
+      "documentary",
+      "history",
+      "mystery",
+      "drama",
+      "전시",
+      "교육/체험",
+      "국악"
+    ],
+    "character_concept": "돋보기, 노트, 전시 팸플릿을 들고 있는 캐릭터"
+  },
+  {
+    "code": "FESTIVAL",
+    "name": "축제 팔랑귀형",
+    "base_type": "활동형",
+    "subtitle": "재밌다는 말만 들으면 어느새 현장에 도착해 있어요.",
+    "summary": "현장감 있는 축제, 콘서트, 행사, 체험을 좋아하는 타입입니다.",
+    "description": [
+      "조용히 감상하는 것보다 직접 가서 분위기를 느끼는 걸 좋아해요.",
+      "축제, 콘서트, 행사, 체험형 활동에 관심이 많아요.",
+      "문화생활에서 생생한 현장감을 중요하게 생각해요."
+    ],
+    "keywords": [
+      "축제",
+      "현장감",
+      "콘서트",
+      "체험",
+      "활동",
+      "여행",
+      "취미",
+      "액션",
+      "음악/콘서트"
+    ],
+    "recommendation_guide": {
+      "movie_genres": [
+        "action",
+        "thriller",
+        "music",
+        "adventure"
+      ],
+      "book_keywords": [
+        "여행",
+        "취미",
+        "자기계발"
+      ],
+      "culture_categories": [
+        "행사/축제",
+        "음악/콘서트",
+        "교육/체험"
+      ]
+    },
+    "result_keywords": [
+      "축제",
+      "현장감",
+      "콘서트",
+      "체험",
+      "활동",
+      "여행",
+      "취미",
+      "자기계발",
+      "action",
+      "thriller",
+      "music",
+      "adventure",
+      "행사/축제",
+      "음악/콘서트",
+      "교육/체험"
+    ],
+    "character_concept": "응원봉이나 티켓을 들고 뛰어가는 캐릭터"
+  },
+  {
+    "code": "TOGETHER",
+    "name": "같이보기 찰떡형",
+    "base_type": "공감형",
+    "subtitle": "좋은 건 같이 봐야 더 오래 기억나요.",
+    "summary": "가족, 친구, 연인과 함께 즐길 수 있는 따뜻한 콘텐츠를 선호하는 타입입니다.",
+    "description": [
+      "가족, 친구, 연인과 함께 즐길 수 있는 콘텐츠를 좋아해요.",
+      "혼자만의 취향보다 함께 웃고 공감할 수 있는 분위기를 선호해요.",
+      "문화생활을 하나의 추억으로 남기는 걸 좋아해요."
+    ],
+    "keywords": [
+      "함께보기",
+      "공감",
+      "따뜻함",
+      "가족",
+      "친구와",
+      "애니메이션",
+      "코미디",
+      "에세이",
+      "아동/가족"
+    ],
+    "recommendation_guide": {
+      "movie_genres": [
+        "family",
+        "animation",
+        "comedy",
+        "romance"
+      ],
+      "book_keywords": [
+        "에세이",
+        "요리",
+        "살림",
+        "건강"
+      ],
+      "culture_categories": [
+        "아동/가족",
+        "전시",
+        "행사/축제"
+      ]
+    },
+    "result_keywords": [
+      "함께보기",
+      "공감",
+      "따뜻함",
+      "가족",
+      "친구와",
+      "에세이",
+      "요리",
+      "살림",
+      "건강",
+      "family",
+      "animation",
+      "comedy",
+      "romance",
+      "아동/가족",
+      "전시",
+      "행사/축제"
+    ],
+    "character_concept": "친구나 가족과 나란히 앉아 있는 캐릭터"
+  }
+]

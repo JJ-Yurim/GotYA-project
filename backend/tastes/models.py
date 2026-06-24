@@ -2,6 +2,75 @@ from django.conf import settings
 from django.db import models
 
 
+class TasteTypeDefinition(models.Model):
+    code = models.CharField(max_length=20, primary_key=True)
+    name = models.CharField(max_length=100, unique=True)
+    base_type = models.CharField(max_length=100)
+    subtitle = models.TextField()
+    summary = models.TextField()
+    description = models.JSONField(default=list)
+    keywords = models.JSONField(default=list)
+    recommendation_guide = models.JSONField(default=dict)
+    recommendation_db_mapping = models.JSONField(default=dict)
+    result_keywords = models.JSONField(default=list)
+    character_concept = models.TextField(null=True, blank=True)
+
+    class Meta:
+        db_table = "taste_type_definitions"
+        ordering = ["code"]
+
+    def __str__(self):
+        return self.name
+
+
+class TasteQuestion(models.Model):
+    question_id = models.PositiveSmallIntegerField(unique=True)
+    order_no = models.PositiveSmallIntegerField(unique=True)
+    question_text = models.TextField()
+
+    class Meta:
+        db_table = "taste_questions"
+        ordering = ["order_no"]
+
+    def __str__(self):
+        return f"{self.order_no}. {self.question_text}"
+
+
+class TasteScoreRule(models.Model):
+    question = models.ForeignKey(
+        TasteQuestion,
+        on_delete=models.CASCADE,
+        related_name="score_rules",
+    )
+    answer_value = models.BooleanField()
+    result_type = models.ForeignKey(
+        TasteTypeDefinition,
+        on_delete=models.CASCADE,
+        related_name="score_rules",
+    )
+    score = models.FloatField()
+
+    class Meta:
+        db_table = "taste_score_rules"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["question", "answer_value"],
+                name="unique_taste_question_answer_rule",
+            )
+        ]
+        ordering = ["question__order_no", "answer_value"]
+
+
+class TasteTestConfig(models.Model):
+    config_key = models.CharField(max_length=50, unique=True, default="default")
+    test_meta = models.JSONField(default=dict)
+    calculation_policy = models.JSONField(default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "taste_test_configs"
+
+
 class Keyword(models.Model):
     class KeywordType(models.TextChoices):
         MOVIE = "movie", "영화"
