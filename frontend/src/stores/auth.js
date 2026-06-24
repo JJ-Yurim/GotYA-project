@@ -58,6 +58,23 @@ export const useAuthStore = defineStore('auth', () => {
     return data
   }
 
+  async function uploadProfileImage(file) {
+    const formData = new FormData()
+    formData.append('profile_image', file)
+
+    const { data } = await api.patch('/accounts/me/profile-image/', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    user.value = data
+    return data
+  }
+
+  async function updateProfile(payload) {
+    const { data } = await api.patch('/accounts/me/', payload)
+    user.value = data
+    return data
+  }
+
   async function initializeAuth() {
     if (!token.value || loading.value) return
 
@@ -82,6 +99,8 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     logout,
     fetchCurrentUser,
+    uploadProfileImage,
+    updateProfile,
     initializeAuth,
     clearAuthentication,
   }

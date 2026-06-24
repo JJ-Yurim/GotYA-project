@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
+import MyPageView from '../views/MyPageView.vue'
+import ProfileEditView from '../views/ProfileEditView.vue'
 import SignupView from '../views/SignupView.vue'
 import CommunityDetailView from '../views/CommunityDetailView.vue'
 import CommunityFormView from '../views/CommunityFormView.vue'
@@ -63,6 +65,18 @@ const router = createRouter({
       path: '/recommendations',
       name: 'recommendations',
       component: RecommendationView,
+    },
+    {
+      path: '/mypage',
+      name: 'mypage',
+      component: MyPageView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/mypage/edit',
+      name: 'profile-edit',
+      component: ProfileEditView,
+      meta: { requiresAuth: true },
     },
     {
       path: '/taste-test',
