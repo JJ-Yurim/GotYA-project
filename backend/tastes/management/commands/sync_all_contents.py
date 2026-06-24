@@ -4,18 +4,16 @@ from django.db import transaction
 
 
 class Command(BaseCommand):
-    help = "정제된 취향, 영화, 도서, 문화 데이터를 순서대로 모두 DB에 동기화합니다."
+    help = "정제된 영화, 도서, 문화 데이터를 순서대로 모두 DB에 동기화합니다."
 
     def add_arguments(self, parser):
         parser.add_argument("--skip-movies", action="store_true")
         parser.add_argument("--skip-books", action="store_true")
         parser.add_argument("--skip-cultures", action="store_true")
-        parser.add_argument("--skip-tastes", action="store_true")
 
     @transaction.atomic
     def handle(self, *args, **options):
         tasks = (
-            ("취향 설정", "sync_taste_config", options["skip_tastes"]),
             ("영화", "sync_movies", options["skip_movies"]),
             ("도서", "sync_books", options["skip_books"]),
             ("문화", "sync_cultures", options["skip_cultures"]),
