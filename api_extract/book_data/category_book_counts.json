@@ -1,0 +1,102 @@
+[
+    {
+        "categoryId": 55890,
+        "categoryName": "건강/취미",
+        "totalBooks": 565
+    },
+    {
+        "categoryId": 170,
+        "categoryName": "경제경영",
+        "totalBooks": 1083
+    },
+    {
+        "categoryId": 987,
+        "categoryName": "과학",
+        "totalBooks": 328
+    },
+    {
+        "categoryId": 2551,
+        "categoryName": "만화",
+        "totalBooks": 1269
+    },
+    {
+        "categoryId": 798,
+        "categoryName": "사회과학",
+        "totalBooks": 816
+    },
+    {
+        "categoryId": 1,
+        "categoryName": "소설/시/희곡",
+        "totalBooks": 2458
+    },
+    {
+        "categoryId": 13789,
+        "categoryName": "어린이",
+        "totalBooks": 929
+    },
+    {
+        "categoryId": 55889,
+        "categoryName": "에세이",
+        "totalBooks": 1461
+    },
+    {
+        "categoryId": 1196,
+        "categoryName": "여행",
+        "totalBooks": 181
+    },
+    {
+        "categoryId": 74,
+        "categoryName": "역사",
+        "totalBooks": 453
+    },
+    {
+        "categoryId": 517,
+        "categoryName": "예술/대중문화",
+        "totalBooks": 765
+    },
+    {
+        "categoryId": 1322,
+        "categoryName": "외국어",
+        "totalBooks": 271
+    },
+    {
+        "categoryId": 1230,
+        "categoryName": "요리/살림",
+        "totalBooks": 166
+    },
+    {
+        "categoryId": 7600,
+        "categoryName": "유아",
+        "totalBooks": 0
+    },
+    {
+        "categoryId": 656,
+        "categoryName": "인문학",
+        "totalBooks": 1218
+    },
+    {
+        "categoryId": 336,
+        "categoryName": "자기계발",
+        "totalBooks": 628
+    },
+    {
+        "categoryId": 112011,
+        "categoryName": "장르소설",
+        "totalBooks": 503
+    },
+    {
+        "categoryId": 1238,
+        "categoryName": "종교/역학",
+        "totalBooks": 0
+    },
+    {
+        "categoryId": 1137,
+        "categoryName": "청소년",
+        "totalBooks": 418
+    },
+    {
+        "categoryId": 351,
+        "categoryName": "컴퓨터/모바일",
+        "totalBooks": 671
+    }
+]
