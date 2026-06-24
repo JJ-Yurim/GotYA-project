@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 from .serializers import (
     LoginSerializer,
     ProfileImageUploadSerializer,
+    ProfileUpdateSerializer,
     SignupSerializer,
     UserSerializer,
 )
@@ -68,6 +69,16 @@ class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        serializer = ProfileUpdateSerializer(
+            request.user,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
         return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
 
 

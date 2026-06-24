@@ -100,6 +100,91 @@ class AuthenticationAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["login_id"], user.login_id)
 
+    def test_authenticated_user_can_update_profile(self):
+        user = self.create_user()
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        response = self.client.patch(
+            reverse("accounts:me"),
+            {
+                "login_id": "updated-member",
+                "nickname": "수정된회원",
+                "email": "member@example.com",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["login_id"], "updated-member")
+        self.assertEqual(response.data["nickname"], "수정된회원")
+        self.assertEqual(response.data["email"], "member@example.com")
+        user.refresh_from_db()
+        self.assertEqual(user.login_id, "updated-member")
+
+    def test_authenticated_user_can_update_password(self):
+        user = self.create_user()
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        new_password = "NewStrongPass123!"
+
+        response = self.client.patch(
+            reverse("accounts:me"),
+            {
+                "login_id": user.login_id,
+                "nickname": user.nickname,
+                "email": "member@example.com",
+                "password": new_password,
+                "password_confirm": new_password,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(new_password))
+
+    def test_profile_update_rejects_password_mismatch(self):
+        user = self.create_user()
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        response = self.client.patch(
+            reverse("accounts:me"),
+            {
+                "login_id": user.login_id,
+                "nickname": user.nickname,
+                "password": "NewStrongPass123!",
+                "password_confirm": "DifferentPass123!",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("password_confirm", response.data)
+
+    def test_profile_update_rejects_duplicate_login_id(self):
+        user = self.create_user()
+        User.objects.create_user(
+            login_id="already-used",
+            nickname="이미있는회원",
+            password=self.password,
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        response = self.client.patch(
+            reverse("accounts:me"),
+            {
+                "login_id": "already-used",
+                "nickname": user.nickname,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("login_id", response.data)
+
     def test_superuser_only_requires_login_id_and_password(self):
         user = User.objects.create_superuser(login_id="admin", password=self.password)
 

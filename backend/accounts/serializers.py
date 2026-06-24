@@ -14,6 +14,7 @@ class UserSerializer(serializers.ModelSerializer):
             "id",
             "login_id",
             "nickname",
+            "email",
             "profile_image",
             "created_at",
             "updated_at",
@@ -87,6 +88,82 @@ class LoginSerializer(serializers.Serializer):
 
         attrs["user"] = user
         return attrs
+
+
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+    login_id = serializers.CharField(max_length=50)
+    nickname = serializers.CharField(max_length=50)
+    email = serializers.EmailField(required=False, allow_blank=True, allow_null=True)
+    password = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        write_only=True,
+        trim_whitespace=False,
+    )
+    password_confirm = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        write_only=True,
+        trim_whitespace=False,
+    )
+
+    class Meta:
+        model = User
+        fields = ("login_id", "nickname", "email", "password", "password_confirm")
+
+    def validate_login_id(self, value):
+        login_id = value.strip().lower()
+        if not login_id:
+            raise serializers.ValidationError("아이디를 입력해 주세요.")
+        queryset = User.objects.filter(login_id=login_id)
+        if self.instance is not None:
+            queryset = queryset.exclude(pk=self.instance.pk)
+        if queryset.exists():
+            raise serializers.ValidationError("이미 사용 중인 아이디입니다.")
+        return login_id
+
+    def validate_nickname(self, value):
+        nickname = value.strip()
+        if not nickname:
+            raise serializers.ValidationError("닉네임을 입력해 주세요.")
+        queryset = User.objects.filter(nickname=nickname)
+        if self.instance is not None:
+            queryset = queryset.exclude(pk=self.instance.pk)
+        if queryset.exists():
+            raise serializers.ValidationError("이미 사용 중인 닉네임입니다.")
+        return nickname
+
+    def validate(self, attrs):
+        if attrs.get("email") == "":
+            attrs["email"] = None
+
+        password = attrs.get("password", "")
+        password_confirm = attrs.get("password_confirm", "")
+        if password or password_confirm:
+            if password != password_confirm:
+                raise serializers.ValidationError(
+                    {"password_confirm": "비밀번호가 일치하지 않습니다."}
+                )
+            try:
+                validate_password(password, user=self.instance)
+            except DjangoValidationError as error:
+                raise serializers.ValidationError(
+                    {"password": list(error.messages)}
+                ) from error
+        return attrs
+
+    def update(self, instance, validated_data):
+        password = validated_data.pop("password", "")
+        validated_data.pop("password_confirm", None)
+
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+
+        if password:
+            instance.set_password(password)
+
+        instance.save()
+        return instance
 
 
 class ProfileImageUploadSerializer(serializers.Serializer):
