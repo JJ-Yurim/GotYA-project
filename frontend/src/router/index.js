@@ -6,6 +6,7 @@ import SignupView from '../views/SignupView.vue'
 import CommunityDetailView from '../views/CommunityDetailView.vue'
 import CommunityFormView from '../views/CommunityFormView.vue'
 import CommunityListView from '../views/CommunityListView.vue'
+import RecommendationView from '../views/RecommendationView.vue'
 
 import { AUTH_TOKEN_STORAGE_KEY } from '../api'
 
@@ -49,6 +50,12 @@ const router = createRouter({
       path: '/community/:id/edit',
       name: 'community-edit',
       component: CommunityFormView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/recommendations',
+      name: 'recommendations',
+      component: RecommendationView,
       meta: { requiresAuth: true },
     },
   ],

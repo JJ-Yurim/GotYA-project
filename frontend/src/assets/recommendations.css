@@ -1,0 +1,148 @@
+.recommendation-page {
+  min-height: calc(100vh - 72px);
+  padding: 2.5rem 1rem 4rem;
+  background: #f8fafc;
+  color: #172033;
+}
+
+.recommendation-container {
+  width: min(100%, 1100px);
+  margin: 0 auto;
+}
+
+.recommendation-header h1,
+.recommendation-section h2 {
+  margin-top: 0;
+}
+
+.recommendation-controls {
+  display: flex;
+  align-items: end;
+  gap: 0.8rem;
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid #dbe3ee;
+  border-radius: 0.9rem;
+  background: white;
+}
+
+.recommendation-controls label {
+  display: grid;
+  flex: 1;
+  gap: 0.45rem;
+  font-weight: 700;
+}
+
+.recommendation-controls select {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  background: white;
+  font: inherit;
+}
+
+.recommendation-controls button {
+  border: 0;
+  border-radius: 0.6rem;
+  padding: 0.8rem 1.2rem;
+  background: #111827;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.recommendation-controls button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.recommendation-notice,
+.recommendation-error,
+.recommendation-empty {
+  padding: 1rem;
+  border-radius: 0.65rem;
+}
+
+.recommendation-notice {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.recommendation-error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.recommendation-empty {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.recommendation-profile {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid #111827;
+  background: white;
+}
+
+.recommendation-sections {
+  display: grid;
+  gap: 2rem;
+}
+
+.recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.recommendation-card {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  background: white;
+  box-shadow: 0 8px 22px rgb(15 23 42 / 6%);
+}
+
+.recommendation-card img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  background: #e2e8f0;
+}
+
+.recommendation-card-body {
+  padding: 1rem;
+}
+
+.recommendation-card h3 {
+  margin: 0 0 0.65rem;
+}
+
+.recommendation-reason {
+  color: #4338ca;
+  line-height: 1.55;
+}
+
+.recommendation-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #64748b;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.recommendation-link {
+  display: inline-flex;
+  margin-top: 0.5rem;
+  color: #111827;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .recommendation-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
