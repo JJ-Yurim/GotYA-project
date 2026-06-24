@@ -7,6 +7,8 @@ import CommunityDetailView from '../views/CommunityDetailView.vue'
 import CommunityFormView from '../views/CommunityFormView.vue'
 import CommunityListView from '../views/CommunityListView.vue'
 import RecommendationView from '../views/RecommendationView.vue'
+import TasteTestQuestionView from '../views/TasteTestQuestionView.vue'
+import TasteTestStartView from '../views/TasteTestStartView.vue'
 
 import { AUTH_TOKEN_STORAGE_KEY } from '../api'
 
@@ -56,7 +58,21 @@ const router = createRouter({
       path: '/recommendations',
       name: 'recommendations',
       component: RecommendationView,
-      meta: { requiresAuth: true },
+    },
+    {
+      path: '/taste-test',
+      name: 'taste-test-start',
+      component: TasteTestStartView,
+    },
+    {
+      path: '/taste-test/questions',
+      name: 'taste-test-questions',
+      component: TasteTestQuestionView,
+    },
+    {
+      path: '/taste-test/result',
+      name: 'taste-test-result',
+      redirect: { name: 'recommendations' },
     },
   ],
 })

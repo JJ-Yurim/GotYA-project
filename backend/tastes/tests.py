@@ -2,6 +2,8 @@ from datetime import date, timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.core.management import call_command
 from django.test import override_settings
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -10,15 +12,108 @@ from rest_framework.test import APITestCase
 from books.models import BookCategory, BookCategoryMap, BookDetail
 from cultures.models import CultureEvent, Place
 from movies.models import GenreName, MovieDetail, MovieGenre
-from tastes.models import ContentFeedback, ContentItem, TasteResult
+from tastes.models import (
+    ContentFeedback,
+    ContentItem,
+    TasteResult,
+    UserKeyword,
+)
 
 
 User = get_user_model()
 
 
+class TasteTestApiTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("sync_taste_config", verbosity=0)
+        cls.user = User.objects.create_user(
+            login_id="taste-user",
+            password="StrongPass123!",
+            nickname="취향사용자",
+        )
+        cls.token = Token.objects.create(user=cls.user)
+
+    def answer_payload(self, value=True):
+        return {
+            "answers": [
+                {"question_id": question_id, "answer": value}
+                for question_id in range(1, 11)
+            ]
+        }
+
+    def test_config_returns_ten_questions_and_six_result_types(self):
+        response = self.client.get("/api/tastes/test/config/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["total_questions"], 10)
+        self.assertEqual(len(response.data["questions"]), 10)
+        self.assertEqual(len(response.data["result_types"]), 6)
+        self.assertEqual(response.data["questions"][0]["question_text"][:2], "요즘")
+
+    def test_guest_can_complete_test_without_saving_result(self):
+        response = self.client.post(
+            "/api/tastes/test/results/",
+            self.answer_payload(),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertFalse(response.data["saved"])
+        self.assertIsNone(response.data["result_id"])
+        self.assertEqual(response.data["result"]["code"], "TREND")
+        self.assertAlmostEqual(sum(response.data["percentages"].values()), 100)
+        self.assertEqual(TasteResult.objects.count(), 0)
+
+    def test_authenticated_result_and_test_keywords_are_saved(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+        response = self.client.post(
+            "/api/tastes/test/results/",
+            self.answer_payload(),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(response.data["saved"])
+        self.assertTrue(TasteResult.objects.filter(user=self.user).exists())
+        self.assertTrue(
+            UserKeyword.objects.filter(
+                user=self.user,
+                source_type=UserKeyword.SourceType.TEST,
+            ).exists()
+        )
+
+        latest_response = self.client.get("/api/tastes/test/results/latest/")
+        self.assertEqual(latest_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(latest_response.data["result"]["result"]["code"], "TREND")
+        self.assertAlmostEqual(
+            sum(latest_response.data["result"]["percentages"].values()),
+            100,
+        )
+
+    def test_guest_latest_result_is_empty(self):
+        response = self.client.get("/api/tastes/test/results/latest/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIsNone(response.data["result"])
+
+    def test_all_ten_questions_are_required(self):
+        payload = self.answer_payload()
+        payload["answers"].pop()
+
+        response = self.client.post(
+            "/api/tastes/test/results/",
+            payload,
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
 @override_settings(GMS_API_URL="", GMS_API_KEY="", GMS_CANDIDATES_PER_TYPE=5)
 class RecommendationApiTests(APITestCase):
     def setUp(self):
+        cache.clear()
         self.user = User.objects.create_user(
             login_id="recommend-user",
             password="StrongPass123!",
@@ -92,10 +187,33 @@ class RecommendationApiTests(APITestCase):
             end_date=date.today() + timedelta(days=30),
         )
 
-    def test_authentication_is_required(self):
+    def test_guest_can_generate_recommendations_with_selected_taste(self):
         self.client.credentials()
-        response = self.client.post("/api/tastes/recommendations/generate/", {})
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        response = self.client.post(
+            "/api/tastes/recommendations/generate/",
+            {"taste_type": "KNOWLEDGE", "per_type": 1},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.data["profile"]["is_authenticated"])
+        self.assertEqual(response.data["profile"]["selection_source"], "selected")
+        self.assertEqual(response.data["profile"]["taste_type"], "KNOWLEDGE")
+
+    def test_guest_without_selected_taste_uses_random_taste(self):
+        self.client.credentials()
+        response = self.client.post(
+            "/api/tastes/recommendations/generate/",
+            {"per_type": 1},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["profile"]["selection_source"], "random")
+        self.assertIn(
+            response.data["profile"]["taste_type"],
+            TasteResult.ResultType.values,
+        )
 
     def test_database_fallback_returns_each_content_type(self):
         response = self.client.post(
@@ -107,6 +225,32 @@ class RecommendationApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["source"], "database_fallback")
         self.assertEqual(response.data["profile"]["taste_type"], "KNOWLEDGE")
+        self.assertTrue(response.data["profile"]["is_authenticated"])
+        self.assertEqual(
+            response.data["profile"]["result_taste_label"],
+            "지식 냠냠형",
+        )
+        self.assertEqual(
+            response.data["profile"]["score_percentages"]["KNOWLEDGE"],
+            100,
+        )
+        for content_type in ("movie", "book", "culture"):
+            self.assertEqual(len(response.data["recommendations"][content_type]), 1)
+
+    @patch("tastes.views.generate_recommendations")
+    def test_preview_returns_database_result_without_calling_gms_service(
+        self,
+        mock_generate,
+    ):
+        response = self.client.post(
+            "/api/tastes/recommendations/preview/",
+            {"per_type": 1},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["source"], "database_preview")
+        mock_generate.assert_not_called()
         for content_type in ("movie", "book", "culture"):
             self.assertEqual(len(response.data["recommendations"][content_type]), 1)
 
@@ -162,6 +306,63 @@ class RecommendationApiTests(APITestCase):
             response.data["recommendations"]["movie"][0]["content_item_id"],
             self.movie.content_item_id,
         )
+
+    @patch("tastes.services.recommendation_service.GMSClient.generate")
+    def test_compact_gms_id_array_is_mapped_to_database_contents(self, mock_generate):
+        mock_generate.return_value = {
+            "recommendations": {
+                "movie": [self.movie.content_item_id],
+                "book": [self.book.content_item_id],
+                "culture": [self.culture.content_item_id],
+            }
+        }
+
+        response = self.client.post(
+            "/api/tastes/recommendations/generate/",
+            {"per_type": 1},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data["recommendations"]["movie"][0]["content_item_id"],
+            self.movie.content_item_id,
+        )
+
+    @patch("tastes.services.recommendation_service.GMSClient.generate")
+    def test_large_result_asks_gms_for_at_most_three_per_type(self, mock_generate):
+        mock_generate.return_value = {"recommendations": {}}
+
+        response = self.client.post(
+            "/api/tastes/recommendations/generate/",
+            {"per_type": 10},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(mock_generate.call_args.args[2], 3)
+
+    @patch("tastes.services.recommendation_service.GMSClient.generate")
+    def test_same_recommendation_request_reuses_cached_gms_result(self, mock_generate):
+        mock_generate.return_value = {"recommendations": {}}
+        payload = {"taste_type": "KNOWLEDGE", "per_type": 1}
+
+        first = self.client.post(
+            "/api/tastes/recommendations/generate/",
+            payload,
+            format="json",
+        )
+        second = self.client.post(
+            "/api/tastes/recommendations/generate/",
+            payload,
+            format="json",
+        )
+
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        self.assertEqual(second.status_code, status.HTTP_200_OK)
+        self.assertFalse(first.data["cached"])
+        self.assertTrue(second.data["cached"])
+        self.assertEqual(mock_generate.call_count, 1)
 
     def test_disliked_content_is_excluded(self):
         ContentFeedback.objects.create(

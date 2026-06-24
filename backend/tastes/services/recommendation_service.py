@@ -1,4 +1,8 @@
+import hashlib
+import json
+
 from django.conf import settings
+from django.core.cache import cache
 from django.utils import timezone
 
 from .candidate_selector import select_candidates
@@ -7,6 +11,35 @@ from .profile_builder import build_user_profile
 
 
 CONTENT_TYPES = ("movie", "book", "culture")
+TASTE_TYPES = (
+    "TREND",
+    "MONGLE",
+    "WORLD",
+    "KNOWLEDGE",
+    "FESTIVAL",
+    "TOGETHER",
+)
+
+
+def _score_percentages(score_data):
+    scores = {}
+    for taste_type in TASTE_TYPES:
+        try:
+            scores[taste_type] = max(float(score_data.get(taste_type, 0)), 0)
+        except (AttributeError, TypeError, ValueError):
+            scores[taste_type] = 0
+
+    total = sum(scores.values())
+    if not total:
+        return {taste_type: 0 for taste_type in TASTE_TYPES}
+
+    raw = {taste_type: score / total * 100 for taste_type, score in scores.items()}
+    rounded = {taste_type: round(value, 1) for taste_type, value in raw.items()}
+    difference = round(100 - sum(rounded.values()), 1)
+    if difference:
+        largest = max(raw, key=raw.get)
+        rounded[largest] = round(rounded[largest] + difference, 1)
+    return rounded
 
 
 def _default_reason(profile, candidate):
@@ -38,16 +71,17 @@ def _validate_and_fill(ai_result, candidates, profile, per_type):
             raw_rows = []
 
         for raw in raw_rows:
-            if not isinstance(raw, dict):
-                continue
+            raw_id = raw.get("content_item_id") if isinstance(raw, dict) else raw
             try:
-                content_id = int(raw.get("content_item_id"))
+                content_id = int(raw_id)
             except (TypeError, ValueError):
                 continue
             if content_id in used_ids or content_id not in candidate_by_id:
                 continue
             candidate = candidate_by_id[content_id]
-            reason = str(raw.get("reason") or "").strip()[:300]
+            reason = ""
+            if isinstance(raw, dict):
+                reason = str(raw.get("reason") or "").strip()[:300]
             selected.append((candidate, reason or _default_reason(profile, candidate)))
             used_ids.add(content_id)
             if len(selected) >= per_type:
@@ -80,31 +114,20 @@ def _serialize_recommendation(candidate, reason):
     }
 
 
-def generate_recommendations(user, taste_type=None, per_type=3):
-    profile = build_user_profile(user, requested_taste_type=taste_type)
-    candidates = select_candidates(
-        profile,
-        limit_per_type=max(settings.GMS_CANDIDATES_PER_TYPE, per_type),
-    )
-
-    source = "gms"
-    warning = None
-    client = GMSClient()
-    try:
-        ai_result = client.generate(profile, candidates, per_type)
-    except (GMSUnavailableError, GMSResponseError) as error:
-        source = "database_fallback"
-        warning = str(error)
-        ai_result = {"recommendations": {}}
-
-    selected = _validate_and_fill(ai_result, candidates, profile, per_type)
+def _serialize_result(profile, selected, source, warning=None, cached=False):
     return {
         "source": source,
         "warning": warning,
+        "cached": cached,
         "generated_at": timezone.now(),
         "profile": {
+            "is_authenticated": profile["is_authenticated"],
+            "selection_source": profile["selection_source"],
             "taste_type": profile["taste_type"],
             "taste_label": profile["taste_label"],
+            "result_taste_type": profile["result_taste_type"],
+            "result_taste_label": profile["result_taste_label"],
+            "score_percentages": _score_percentages(profile["score_data"]),
             "keywords": profile["keywords"],
         },
         "recommendations": {
@@ -115,3 +138,72 @@ def generate_recommendations(user, taste_type=None, per_type=3):
             for content_type in CONTENT_TYPES
         },
     }
+
+
+def _gms_cache_key(profile, candidates, per_type):
+    cache_data = {
+        "taste_type": profile["taste_type"],
+        "score_data": profile["score_data"],
+        "keywords": profile["keywords"],
+        "liked_titles": profile["liked_titles"],
+        "bookmarked_titles": profile["bookmarked_titles"],
+        "per_type": per_type,
+        "candidate_ids": {
+            content_type: [row["content_item_id"] for row in rows]
+            for content_type, rows in candidates.items()
+        },
+    }
+    serialized = json.dumps(cache_data, ensure_ascii=True, sort_keys=True, default=str)
+    digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+    return f"taste-recommendations:{digest}"
+
+
+def generate_database_recommendations(user, taste_type=None, per_type=10):
+    profile = build_user_profile(user, requested_taste_type=taste_type)
+    candidates = select_candidates(profile, limit_per_type=per_type)
+    selected = _validate_and_fill(
+        {"recommendations": {}},
+        candidates,
+        profile,
+        per_type,
+    )
+    return _serialize_result(profile, selected, source="database_preview")
+
+
+def generate_recommendations(user, taste_type=None, per_type=3):
+    profile = build_user_profile(user, requested_taste_type=taste_type)
+    candidate_limit = max(
+        per_type,
+        min(settings.GMS_CANDIDATES_PER_TYPE, max(per_type, 6)),
+    )
+    candidates = select_candidates(
+        profile,
+        limit_per_type=candidate_limit,
+    )
+
+    source = "gms"
+    warning = None
+    cached = False
+    client = GMSClient()
+    ai_per_type = min(per_type, 3)
+    cache_key = _gms_cache_key(profile, candidates, ai_per_type)
+    ai_result = cache.get(cache_key)
+    if ai_result is not None:
+        cached = True
+    else:
+        try:
+            ai_result = client.generate(profile, candidates, ai_per_type)
+            cache.set(cache_key, ai_result, timeout=600)
+        except (GMSUnavailableError, GMSResponseError) as error:
+            source = "database_fallback"
+            warning = str(error)
+            ai_result = {"recommendations": {}}
+
+    selected = _validate_and_fill(ai_result, candidates, profile, per_type)
+    return _serialize_result(
+        profile,
+        selected,
+        source=source,
+        warning=warning,
+        cached=cached,
+    )

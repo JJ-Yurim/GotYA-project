@@ -18,6 +18,7 @@ async function handleLogout() {
     <RouterLink class="brand" to="/">오늘뭐함?</RouterLink>
 
     <nav>
+      <RouterLink to="/taste-test">취향 테스트</RouterLink>
       <RouterLink to="/recommendations">AI 추천</RouterLink>
       <RouterLink to="/community">커뮤니티</RouterLink>
       <template v-if="authStore.isAuthenticated">
@@ -37,11 +38,14 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid #e5e7eb;
+  background: white;
 }
 
 .brand {
+  flex: none;
   color: #111827;
   font-size: 1.25rem;
   font-weight: 700;
@@ -59,6 +63,11 @@ nav a {
   text-decoration: none;
 }
 
+nav a.router-link-active:not(.brand) {
+  color: #111827;
+  font-weight: 800;
+}
+
 button {
   border: 0;
   border-radius: 0.5rem;
@@ -66,5 +75,19 @@ button {
   background: #111827;
   color: white;
   cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .app-header {
+    align-items: flex-start;
+    padding: 0.9rem 1rem;
+  }
+
+  nav {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.65rem 0.9rem;
+    font-size: 0.88rem;
+  }
 }
 </style>

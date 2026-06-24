@@ -1,16 +1,25 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
+import { useAuthStore } from '../stores/auth'
 import { useRecommendationStore } from '../stores/recommendations'
+import { useTasteTestStore } from '../stores/tasteTest'
 import '../assets/recommendations.css'
+import '../assets/taste-test.css'
 
 
+const router = useRouter()
+const authStore = useAuthStore()
 const recommendationStore = useRecommendationStore()
+const tasteTestStore = useTasteTestStore()
 const tasteType = ref('')
-const perType = ref(3)
+const activeType = ref('book')
+const showAll = ref(false)
+const visibleCount = ref(5)
+const startIndexes = reactive({ book: 0, movie: 0, culture: 0 })
 
 const tastes = [
-  { value: '', label: '최근 취향 결과 자동 사용' },
   { value: 'TREND', label: '유행 탑승형' },
   { value: 'MONGLE', label: '마음 몽글형' },
   { value: 'WORLD', label: '세계관 과몰입형' },
@@ -19,25 +28,118 @@ const tastes = [
   { value: 'TOGETHER', label: '같이보기 찰떡형' },
 ]
 
+const profile = computed(() => recommendationStore.result?.profile || null)
+const isLoggedIn = computed(
+  () => profile.value?.is_authenticated ?? Boolean(authStore.token),
+)
+const displayedTasteResult = computed(() => (
+  isLoggedIn.value ? tasteTestStore.latestResult : tasteTestStore.result
+))
 const sections = computed(() => {
   const recommendations = recommendationStore.result?.recommendations || {}
   return [
-    { key: 'book', title: '도서 추천', items: recommendations.book || [] },
-    { key: 'movie', title: '영화 추천', items: recommendations.movie || [] },
-    { key: 'culture', title: '문화 콘텐츠 추천', items: recommendations.culture || [] },
+    { key: 'book', title: '도서', items: recommendations.book || [] },
+    { key: 'movie', title: '영화', items: recommendations.movie || [] },
+    { key: 'culture', title: '문화', items: recommendations.culture || [] },
   ]
 })
+const activeSection = computed(
+  () => sections.value.find((section) => section.key === activeType.value) || sections.value[0],
+)
+const isRandomRecommendation = computed(
+  () => profile.value?.selection_source === 'random' && !displayedTasteResult.value,
+)
+const maxStartIndex = computed(() => Math.max(
+  activeSection.value.items.length - visibleCount.value,
+  0,
+))
+const visibleItems = computed(() => {
+  if (showAll.value) return activeSection.value.items
+  const start = startIndexes[activeType.value]
+  return activeSection.value.items.slice(start, start + visibleCount.value)
+})
+const scoreRows = computed(() => {
+  const percentages = displayedTasteResult.value?.percentages || {}
+  return tastes.map((taste) => ({
+    ...taste,
+    percentage: Number(percentages[taste.value] || 0),
+  }))
+})
 
-async function generate() {
-  try {
-    await recommendationStore.generateRecommendations({
-      tasteType: tasteType.value,
-      perType: perType.value,
-    })
-  } catch {
-    // Store의 오류 메시지를 화면에 표시한다.
+function updateVisibleCount() {
+  if (window.innerWidth <= 640) visibleCount.value = 1
+  else if (window.innerWidth <= 900) visibleCount.value = 2
+  else if (window.innerWidth <= 1180) visibleCount.value = 3
+  else visibleCount.value = 5
+
+  for (const section of sections.value) {
+    const max = Math.max(section.items.length - visibleCount.value, 0)
+    startIndexes[section.key] = Math.min(startIndexes[section.key], max)
   }
 }
+
+function move(direction) {
+  startIndexes[activeType.value] = Math.min(
+    Math.max(startIndexes[activeType.value] + direction, 0),
+    maxStartIndex.value,
+  )
+}
+
+function selectSection(key) {
+  activeType.value = key
+  showAll.value = false
+}
+
+async function generate({ useDisplayedResult = false } = {}) {
+  const resolvedTasteType = useDisplayedResult
+    ? displayedTasteResult.value?.result.code || ''
+    : tasteType.value
+  try {
+    await recommendationStore.generateRecommendations({
+      tasteType: resolvedTasteType,
+      perType: 10,
+      enhance: isLoggedIn.value || Boolean(displayedTasteResult.value),
+    })
+    Object.keys(startIndexes).forEach((key) => { startIndexes[key] = 0 })
+    showAll.value = false
+  } catch {
+    // 저장소의 오류 메시지를 화면에 표시한다.
+  }
+}
+
+async function restartTest() {
+  tasteTestStore.startNewTest()
+  recommendationStore.resetRecommendations()
+  await router.push({ name: 'taste-test-questions' })
+}
+
+watch(visibleCount, () => {
+  startIndexes[activeType.value] = Math.min(
+    startIndexes[activeType.value],
+    maxStartIndex.value,
+  )
+})
+
+onMounted(async () => {
+  updateVisibleCount()
+  window.addEventListener('resize', updateVisibleCount)
+  try {
+    await Promise.all([
+      tasteTestStore.fetchConfig(),
+      tasteTestStore.fetchLatestResult(),
+    ])
+  } catch {
+    // 취향 결과가 없어도 랜덤 추천은 계속 진행한다.
+  }
+  if (displayedTasteResult.value) {
+    tasteType.value = displayedTasteResult.value.result.code
+  }
+  await generate({ useDisplayedResult: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateVisibleCount)
+})
 </script>
 
 <template>
@@ -48,23 +150,84 @@ async function generate() {
         <p>취향과 서비스 DB의 실제 콘텐츠를 바탕으로 도서·영화·문화를 추천합니다.</p>
       </header>
 
-      <form class="recommendation-controls" @submit.prevent="generate">
+      <template v-if="displayedTasteResult">
+        <section class="result-hero recommendation-result-hero">
+          <div class="result-copy">
+            <span class="taste-kicker">MY CULTURE TASTE</span>
+            <p>당신의 오늘 취향은</p>
+            <h1>{{ displayedTasteResult.result.name }}</h1>
+            <strong>{{ displayedTasteResult.result.subtitle }}</strong>
+            <p class="result-summary">{{ displayedTasteResult.result.summary }}</p>
+            <div class="result-keywords">
+              <span
+                v-for="keyword in displayedTasteResult.result.keywords.slice(0, 9)"
+                :key="keyword"
+              >
+                #{{ keyword }}
+              </span>
+            </div>
+          </div>
+
+          <div class="result-composition">
+            <h2>나의 취향 구성도</h2>
+            <div v-for="row in scoreRows" :key="row.value" class="result-score-row">
+              <div>
+                <span>{{ row.label }}</span>
+                <strong>{{ row.percentage.toFixed(1) }}%</strong>
+              </div>
+              <div class="result-score-track" aria-hidden="true">
+                <span :style="{ width: `${row.percentage}%` }"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="result-description recommendation-result-description">
+          <h2>{{ displayedTasteResult.result.name }}는 이런 취향이에요</h2>
+          <ul>
+            <li
+              v-for="description in displayedTasteResult.result.description"
+              :key="description"
+            >
+              {{ description }}
+            </li>
+          </ul>
+          <button type="button" class="taste-secondary-button" @click="restartTest">
+            다시 테스트하기
+          </button>
+        </section>
+      </template>
+
+      <section v-else class="taste-banner recommendation-test-banner">
+        <div class="guest-banner-copy">
+          <span class="taste-eyebrow">나의 문화 취향 발견하기</span>
+          <strong>취향 테스트를 해보세요.</strong>
+          <p>
+            열 번의 간단한 선택으로 내 취향을 확인할 수 있어요.
+            지금은 도서·영화·문화를 랜덤으로 추천해 드립니다.
+          </p>
+        </div>
+        <div class="guest-test-cta">
+          <RouterLink to="/taste-test">취향 테스트 시작하기</RouterLink>
+        </div>
+      </section>
+
+      <form
+        v-if="isLoggedIn"
+        class="recommendation-controls recommendation-choice-controls"
+        @submit.prevent="generate()"
+      >
         <label>
-          추천 취향
+          추천 취향 선택
           <select v-model="tasteType">
+            <option value="">내 취향 결과 자동 사용</option>
             <option v-for="taste in tastes" :key="taste.value" :value="taste.value">
               {{ taste.label }}
             </option>
           </select>
         </label>
-        <label>
-          유형별 추천 수
-          <select v-model.number="perType">
-            <option v-for="count in 5" :key="count" :value="count">{{ count }}개</option>
-          </select>
-        </label>
         <button type="submit" :disabled="recommendationStore.loading">
-          {{ recommendationStore.loading ? '추천 생성 중...' : '맞춤 추천 받기' }}
+          {{ recommendationStore.loading ? '추천 준비 중...' : '맞춤 추천 받기' }}
         </button>
       </form>
 
@@ -73,45 +236,102 @@ async function generate() {
       </p>
 
       <template v-if="recommendationStore.result">
-        <p v-if="recommendationStore.result.warning" class="recommendation-notice">
-          {{ recommendationStore.result.warning }}
-        </p>
         <div class="recommendation-profile">
-          적용 취향: <strong>{{ recommendationStore.result.profile.taste_label }}</strong>
-          <span v-if="recommendationStore.result.source === 'database_fallback'">
-            · DB 안전 추천
+          <template v-if="isRandomRecommendation">
+            취향 테스트 전에도 둘러볼 수 있는 <strong>랜덤 추천</strong>
+          </template>
+          <template v-else>
+            적용 취향: <strong>{{ profile.taste_label }}</strong>
+          </template>
+          <span v-if="recommendationStore.result.source === 'database_preview'">
+            · DB 즉시 추천
           </span>
-          <span v-else> · AI 생성 추천</span>
+          <span v-else> · AI 반영 추천</span>
+          <span v-if="recommendationStore.enhancing" class="recommendation-enhancing">
+            · AI가 추천 순서를 다듬는 중…
+          </span>
         </div>
 
-        <div class="recommendation-sections">
-          <section v-for="section in sections" :key="section.key" class="recommendation-section">
-            <h2>{{ section.title }}</h2>
-            <p v-if="section.items.length === 0" class="recommendation-empty">
+        <section class="recommendation-box">
+          <div class="recommendation-tabs" role="tablist" aria-label="추천 콘텐츠 유형">
+            <button
+              v-for="section in sections"
+              :key="section.key"
+              type="button"
+              role="tab"
+              :aria-selected="activeType === section.key"
+              :class="{ active: activeType === section.key }"
+              @click="selectSection(section.key)"
+            >
+              {{ section.title }}
+            </button>
+          </div>
+
+          <div class="recommendation-box-content">
+            <div class="recommendation-box-heading">
+              <div>
+                <span>{{ isRandomRecommendation ? '오늘의 랜덤 콘텐츠' : '취향 맞춤 콘텐츠' }}</span>
+                <h2>{{ activeSection.title }} 추천</h2>
+              </div>
+              <span>{{ activeSection.items.length }}개</span>
+            </div>
+
+            <p v-if="activeSection.items.length === 0" class="recommendation-empty">
               추천 가능한 콘텐츠가 없습니다. 먼저 전체 콘텐츠를 DB에 동기화해 주세요.
             </p>
-            <div v-else class="recommendation-grid">
-              <article v-for="item in section.items" :key="item.content_item_id" class="recommendation-card">
+            <div
+              v-else
+              class="recommendation-grid"
+              :class="{ 'show-all': showAll }"
+              :style="{ '--visible-count': visibleCount }"
+            >
+              <article
+                v-for="item in visibleItems"
+                :key="item.content_item_id"
+                class="recommendation-card"
+              >
                 <img :src="item.thumbnail_url" :alt="`${item.title} 이미지`" />
                 <div class="recommendation-card-body">
                   <h3>{{ item.title }}</h3>
                   <p class="recommendation-reason">{{ item.reason }}</p>
-                  <p v-if="item.summary" class="recommendation-summary">{{ item.summary }}</p>
                   <a
                     v-if="item.source_url"
                     class="recommendation-link"
                     :href="item.source_url"
                     target="_blank"
                     rel="noopener noreferrer"
-                  >
-                    자세히 보기
-                  </a>
+                  >자세히 보기</a>
                 </div>
               </article>
             </div>
-          </section>
-        </div>
+
+            <footer v-if="activeSection.items.length" class="recommendation-box-footer">
+              <button type="button" class="more-button" @click="showAll = !showAll">
+                {{ showAll ? '슬라이드로 보기' : '전체 보기' }}
+              </button>
+              <div v-if="!showAll" class="carousel-controls">
+                <span>{{ startIndexes[activeType] + 1 }} / {{ maxStartIndex + 1 }}</span>
+                <button
+                  type="button"
+                  aria-label="이전 추천 보기"
+                  :disabled="startIndexes[activeType] === 0"
+                  @click="move(-1)"
+                >&lt;</button>
+                <button
+                  type="button"
+                  aria-label="다음 추천 보기"
+                  :disabled="startIndexes[activeType] >= maxStartIndex"
+                  @click="move(1)"
+                >&gt;</button>
+              </div>
+            </footer>
+          </div>
+        </section>
       </template>
+
+      <div v-else-if="recommendationStore.loading" class="recommendation-loading">
+        추천 콘텐츠를 준비하고 있어요…
+      </div>
     </section>
   </main>
 </template>

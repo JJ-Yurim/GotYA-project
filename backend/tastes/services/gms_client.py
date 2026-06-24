@@ -23,23 +23,29 @@ class GMSClient:
         if not self.enabled:
             raise GMSUnavailableError("GMS 설정이 없어 DB fallback을 사용합니다.")
 
+        taste_guide = profile["taste_guide"]
         safe_profile = {
             "taste_type": profile["taste_type"],
             "taste_label": profile["taste_label"],
-            "taste_guide": profile["taste_guide"],
+            "taste_guide": {
+                "summary": taste_guide["summary"],
+                "recommendation_guide": taste_guide["recommendation_guide"],
+                "result_keywords": taste_guide["result_keywords"],
+            },
             "score_data": profile["score_data"],
             "keywords": profile["keywords"],
             "liked_titles": profile["liked_titles"],
             "bookmarked_titles": profile["bookmarked_titles"],
         }
+        candidate_prompt_limit = max(per_type + 3, 6)
         safe_candidates = {
             content_type: [
                 {
                     key: value
                     for key, value in candidate.items()
-                    if key != "content_item"
+                    if key not in {"content_item", "summary"}
                 }
-                for candidate in rows
+                for candidate in rows[:candidate_prompt_limit]
             ]
             for content_type, rows in candidates.items()
         }
@@ -49,13 +55,12 @@ class GMSClient:
             "candidates": safe_candidates,
         }
         system_prompt = (
-            "당신은 문화 콘텐츠 추천 엔진입니다. 제공된 candidates 안의 "
-            "content_item_id만 선택하세요. 새 작품이나 ID를 만들지 말고, 같은 ID를 "
-            "중복 선택하지 마세요. movie, book, culture별로 per_type개를 선택하고 "
-            "한국어 추천 이유를 120자 이내로 작성하세요. 다른 설명 없이 다음 JSON "
-            "형식만 반환하세요: {\"recommendations\": {\"movie\": "
-            "[{\"content_item_id\": 1, \"reason\": \"...\"}], \"book\": [], "
-            "\"culture\": []}}"
+            "당신은 문화 콘텐츠 순위 엔진입니다. 사용자 취향에 맞춰 제공된 "
+            "candidates 안의 content_item_id만 고르세요. 새 ID를 만들거나 중복 "
+            "선택하지 마세요. movie, book, culture별로 정확히 per_type개를 "
+            "선호도 순으로 선택하세요. 설명이나 추천 이유를 쓰지 말고 다음처럼 "
+            "ID 배열만 담은 JSON을 반환하세요: {\"recommendations\": "
+            "{\"movie\": [1, 2], \"book\": [3, 4], \"culture\": [5, 6]}}"
         )
         payload = {
             "model": settings.GMS_MODEL,
