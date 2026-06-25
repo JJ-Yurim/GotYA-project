@@ -512,6 +512,7 @@ onBeforeUnmount(() => {
               <div class="mypage-detail-title-row">
                 <h2>{{ currentDetail.title }}</h2>
                 <button
+                  v-if="authStore.isAuthenticated"
                   type="button"
                   class="mypage-heart-button"
                   :class="{ active: detailHeartActive }"
@@ -553,6 +554,7 @@ onBeforeUnmount(() => {
               <div class="mypage-detail-bottom-actions">
                 <a v-if="currentDetail.source_url" :href="currentDetail.source_url" target="_blank" rel="noreferrer">자세히 보기</a>
                 <button
+                  v-if="authStore.isAuthenticated"
                   type="button"
                   class="mypage-hide-button"
                   :class="{ active: feedbackType === 'dislike' }"

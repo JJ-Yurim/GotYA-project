@@ -31,6 +31,8 @@ const appliedSearch = ref('')
 const searchScope = ref('all')
 const sort = ref('popular')
 const selectedCategory = ref('')
+const selectedMapArea = ref('')
+const selectedMapSigungu = ref('')
 const page = ref(1)
 const sentinel = ref(null)
 const catalogSection = ref(null)
@@ -67,6 +69,12 @@ const bookSearchScopes = [
   { value: 'author', label: '저자' },
 ]
 
+const cultureSearchScopes = [
+  { value: 'all', label: '전체' },
+  { value: 'title', label: '이름' },
+  { value: 'summary', label: '내용' },
+  { value: 'place', label: '장소' },
+]
 const pageConfigs = {
   movies: {
     label: '영화',
@@ -109,11 +117,61 @@ const pageConfigs = {
 }
 
 const config = computed(() => pageConfigs[props.contentType])
+const cultureAreaOrder = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '전남', '전북', '경북', '경남', '충남', '충북', '제주']
+const cultureAreaLabels = {
+  서울: '서울',
+  부산: '부산',
+  대구: '대구',
+  인천: '인천',
+  광주: '광주',
+  대전: '대전',
+  울산: '울산',
+  세종: '세종',
+  경기: '경기도',
+  강원: '강원도',
+  충북: '충북',
+  충남: '충남',
+  전북: '전북',
+  전남: '전남',
+  경북: '경북',
+  경남: '경남',
+  제주: '제주도',
+}
+const cultureAreaAliases = Object.fromEntries(
+  Object.entries(cultureAreaLabels).map(([area, label]) => [label, area]),
+)
+const normalizeCultureArea = (area) => cultureAreaAliases[area] || area
 const categoryOptions = computed(() => (
   props.contentType === 'books'
     ? [['__ebook', 'Ebook'], ...config.value.categories]
     : config.value.categories
 ))
+const searchScopeOptions = computed(() => {
+  if (props.contentType === 'books') return bookSearchScopes
+  if (props.contentType === 'cultures') return cultureSearchScopes
+  return []
+})
+const cultureRegionOptions = computed(() => {
+  if (props.contentType !== 'cultures') return []
+
+  const summaryAreas = contentStore.regionSummaries
+    .map((region) => normalizeCultureArea(region.area))
+    .filter(Boolean)
+  const itemAreas = contentStore.mapItems
+    .map((item) => normalizeCultureArea(item.place?.area))
+    .filter(Boolean)
+  const areas = new Set([...cultureAreaOrder, ...summaryAreas, ...itemAreas])
+
+  return [...areas].sort((a, b) => {
+    const aIndex = cultureAreaOrder.indexOf(a)
+    const bIndex = cultureAreaOrder.indexOf(b)
+    if (aIndex !== -1 || bIndex !== -1) {
+      return (aIndex === -1 ? 999 : aIndex) - (bIndex === -1 ? 999 : bIndex)
+    }
+    return a.localeCompare(b, 'ko-KR')
+  })
+})
+const cultureAreaLabel = (area) => cultureAreaLabels[area] || area
 const hasSavedTasteResult = computed(() => authStore.isAuthenticated && Boolean(tasteTestStore.latestResult))
 const shouldUseAnonymousHero = computed(() => !hasSavedTasteResult.value)
 const recommendedItems = computed(() => (
@@ -218,6 +276,12 @@ function recommendationMetaText(item) {
   return labels?.filter(Boolean).slice(0, 2).join(' · ') || config.value.label
 }
 
+function recommendationTags(item) {
+  if (props.contentType !== 'cultures') return []
+  if (item.metadata?.main_category === '공연') return [item.metadata?.sub_category].filter(Boolean)
+  return [item.metadata?.main_category || item.metadata?.sub_category].filter(Boolean)
+}
+
 function detailContentItemId() {
   if (!contentStore.currentDetail) return null
   return contentStore.currentDetail.content_id || null
@@ -293,9 +357,9 @@ async function hydrateCardLikeStatus(items) {
 }
 
 function tags(item) {
-  if (props.contentType === 'movies') return item.genres?.map((genre) => genre.name) || []
-  if (props.contentType === 'books') return item.categories?.map((category) => category.name) || []
-  return [item.main_category, item.sub_category].filter(Boolean)
+  if (props.contentType !== 'cultures') return []
+  if (item.main_category === '공연') return [item.sub_category].filter(Boolean)
+  return [item.main_category || item.sub_category].filter(Boolean)
 }
 
 function itemMeta(item) {
@@ -303,7 +367,7 @@ function itemMeta(item) {
     return [item.release_date?.slice(0, 4), item.vote_average != null ? `★ ${item.vote_average.toFixed(1)}` : null]
   }
   if (props.contentType === 'books') return [item.author, item.publisher]
-  return [formatDate(item.start_date), item.place?.place_name]
+  return [formatPeriod(item.start_date, item.end_date)]
 }
 
 function formatDate(value) {
@@ -311,11 +375,18 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('ko-KR').format(new Date(`${value}T00:00:00`))
 }
 
+function formatPeriod(startDate, endDate) {
+  const start = startDate ? formatDate(startDate) : ''
+  const end = endDate ? formatDate(endDate) : ''
+  if (start && end) return `${start} ~ ${end}`
+  return start || end || '기간 미정'
+}
+
 function queryParams(targetPage = 1) {
   const params = { page: targetPage, page_size: 20, sort: sort.value }
   if (appliedSearch.value) {
     params.search = appliedSearch.value
-    if (props.contentType === 'books' && searchScope.value !== 'all') {
+    if (['books', 'cultures'].includes(props.contentType) && searchScope.value !== 'all') {
       params.search_scope = searchScope.value
     }
   }
@@ -325,6 +396,10 @@ function queryParams(targetPage = 1) {
     } else {
       params[config.value.categoryParam] = selectedCategory.value
     }
+  }
+  if (props.contentType === 'cultures') {
+    if (selectedMapArea.value) params.area = selectedMapArea.value
+    if (selectedMapSigungu.value) params.sigungu = selectedMapSigungu.value
   }
   return params
 }
@@ -359,6 +434,17 @@ async function applySearch() {
 async function selectCategory(value) {
   if (selectedCategory.value === value) return
   selectedCategory.value = value
+  if (props.contentType === 'cultures') {
+    selectedMapArea.value = ''
+    selectedMapSigungu.value = ''
+  }
+  await loadInitial()
+}
+
+async function selectCultureRegionFilter(area) {
+  if (selectedMapArea.value === area && !selectedMapSigungu.value) return
+  selectedMapArea.value = area
+  selectedMapSigungu.value = ''
   await loadInitial()
 }
 
@@ -384,13 +470,18 @@ function openMapEventDetail(item) {
   if (item?.seq != null) openDetailById(item.seq)
 }
 
-async function browseMapResults(category) {
+async function browseMapResults(category, area = '') {
   const available = config.value.categories.some(([value]) => value === category)
   const targetCategory = available ? category : ''
-  if (selectedCategory.value !== targetCategory) {
-    selectedCategory.value = targetCategory
-    await loadInitial()
-  }
+  const shouldReload = (
+    selectedCategory.value !== targetCategory
+    || selectedMapArea.value !== area
+    || selectedMapSigungu.value
+  )
+  selectedCategory.value = targetCategory
+  selectedMapArea.value = area
+  selectedMapSigungu.value = ''
+  if (shouldReload) await loadInitial()
   await nextTick()
   catalogSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
@@ -557,6 +648,8 @@ async function preparePage() {
   search.value = ''
   appliedSearch.value = ''
   searchScope.value = 'all'
+  selectedMapArea.value = ''
+  selectedMapSigungu.value = ''
   selectedPickType.value = ''
   pickStartIndex.value = 0
   recommendationStore.resetRecommendations()
@@ -799,6 +892,9 @@ onBeforeUnmount(() => {
                 </button>
               </div>
               <div class="mini-content-caption">
+                <div v-if="recommendationTags(item).length" class="tag-row mini-tags">
+                  <span v-for="tag in recommendationTags(item).slice(0, 2)" :key="tag">{{ tag }}</span>
+                </div>
                 <p>{{ recommendationMetaText(item) }}</p>
                 <h3>{{ item.title }}</h3>
               </div>
@@ -821,7 +917,6 @@ onBeforeUnmount(() => {
             <p class="section-kicker">EXPLORE NEARBY</p>
             <h2>지도 위 문화지리</h2>
           </div>
-          <RouterLink to="/cultures/map">전체 지도 보기 <span aria-hidden="true">→</span></RouterLink>
         </div>
 
         <p v-if="contentStore.mapLoading && !contentStore.regionSummaries.length" class="culture-map-preview-status">
@@ -899,12 +994,12 @@ onBeforeUnmount(() => {
           <label class="search-field">
             <span class="sr-only">콘텐츠 검색</span>
             <select
-              v-if="contentType === 'books'"
+              v-if="searchScopeOptions.length"
               v-model="searchScope"
               class="search-scope-select"
-              aria-label="도서 검색 범위"
+              :aria-label="`${config.label} 검색 범위`"
             >
-              <option v-for="scope in bookSearchScopes" :key="scope.value" :value="scope.value">
+              <option v-for="scope in searchScopeOptions" :key="scope.value" :value="scope.value">
                 {{ scope.label }}
               </option>
             </select>
@@ -916,52 +1011,85 @@ onBeforeUnmount(() => {
           </select>
         </form>
 
-        <p v-if="contentStore.error && !modalOpen" class="content-state error-state">
-          {{ contentStore.error }} <button type="button" @click="loadInitial">다시 시도</button>
-        </p>
-        <p v-else-if="!contentStore.loading && contentStore.items.length === 0" class="content-state">
-          조건에 맞는 콘텐츠가 없습니다.
-        </p>
-
-        <section v-else class="content-grid" :aria-busy="contentStore.loading">
-          <article
-            v-for="item in contentStore.items"
-            :key="`${contentType}-${itemId(item)}`"
-            class="content-card"
-            role="button"
-            tabindex="0"
-            @click="openDetailById(itemId(item))"
-            @keydown.enter.prevent="openDetailById(itemId(item))"
-            @keydown.space.prevent="openDetailById(itemId(item))"
+        <div
+          class="catalog-results-layout"
+          :class="{ 'has-region-filter': contentType === 'cultures' && cultureRegionOptions.length }"
+        >
+          <aside
+            v-if="contentType === 'cultures' && cultureRegionOptions.length"
+            class="region-filter-panel"
+            aria-label="대표 지역 선택"
           >
-            <div class="poster-frame" :class="{ 'book-poster-frame': contentType === 'books' }">
-              <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 포스터`" loading="lazy" />
-              <div v-else class="poster-fallback">{{ config.icon }}</div>
-              <span v-if="contentType === 'books' && item.has_ebook" class="ebook-badge">Ebook</span>
+            <strong>지역</strong>
+            <div role="group" aria-label="대표 지역">
               <button
-                v-if="authStore.isAuthenticated"
                 type="button"
-                class="card-like-button"
-                :class="{ active: isCardLiked(item) }"
-                :disabled="isCardFeedbackLoading(item)"
-                :aria-label="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
-                :title="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
-                @click.stop="toggleCardLike(item)"
+                :class="{ active: selectedMapArea === '' }"
+                @click="selectCultureRegionFilter('')"
               >
-                <span aria-hidden="true">{{ isCardLiked(item) ? '♥' : '♡' }}</span>
+                전체
+              </button>
+              <button
+                v-for="region in cultureRegionOptions"
+                :key="region"
+                type="button"
+                :class="{ active: selectedMapArea === region, compact: cultureAreaLabel(region).length <= 3 }"
+                @click="selectCultureRegionFilter(region)"
+              >
+                {{ cultureAreaLabel(region) }}
               </button>
             </div>
-            <div class="card-body">
-              <div class="tag-row"><span v-for="tag in tags(item).slice(0, 2)" :key="tag">{{ tag }}</span></div>
-              <h3>{{ item.title }}</h3>
-              <p class="card-meta"><span v-for="meta in itemMeta(item).filter(Boolean)" :key="meta">{{ meta }}</span></p>
-            </div>
-          </article>
-        </section>
+          </aside>
 
-        <div ref="sentinel" class="scroll-sentinel" aria-hidden="true"></div>
-        <p v-if="contentStore.loading" class="loading-row">콘텐츠를 불러오는 중이에요.</p>
-        <p v-else-if="contentStore.items.length && !contentStore.next" class="end-row">모든 콘텐츠를 확인했습니다.</p>
+          <div class="catalog-results-main">
+            <p v-if="contentStore.error && !modalOpen" class="content-state error-state">
+              {{ contentStore.error }} <button type="button" @click="loadInitial">다시 시도</button>
+            </p>
+            <p v-else-if="!contentStore.loading && contentStore.items.length === 0" class="content-state">
+              조건에 맞는 콘텐츠가 없습니다.
+            </p>
+
+            <section v-else class="content-grid" :aria-busy="contentStore.loading">
+              <article
+                v-for="item in contentStore.items"
+                :key="`${contentType}-${itemId(item)}`"
+                class="content-card"
+                role="button"
+                tabindex="0"
+                @click="openDetailById(itemId(item))"
+                @keydown.enter.prevent="openDetailById(itemId(item))"
+                @keydown.space.prevent="openDetailById(itemId(item))"
+              >
+                <div class="poster-frame" :class="{ 'book-poster-frame': contentType === 'books' }">
+                  <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 포스터`" loading="lazy" />
+                  <div v-else class="poster-fallback">{{ config.icon }}</div>
+                  <span v-if="contentType === 'books' && item.has_ebook" class="ebook-badge">Ebook</span>
+                  <button
+                    v-if="authStore.isAuthenticated"
+                    type="button"
+                    class="card-like-button"
+                    :class="{ active: isCardLiked(item) }"
+                    :disabled="isCardFeedbackLoading(item)"
+                    :aria-label="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
+                    :title="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
+                    @click.stop="toggleCardLike(item)"
+                  >
+                    <span aria-hidden="true">{{ isCardLiked(item) ? '♥' : '♡' }}</span>
+                  </button>
+                </div>
+                <div class="card-body">
+                  <div v-if="tags(item).length" class="tag-row"><span v-for="tag in tags(item).slice(0, 2)" :key="tag">{{ tag }}</span></div>
+                  <h3>{{ item.title }}</h3>
+                  <p class="card-meta"><span v-for="meta in itemMeta(item).filter(Boolean)" :key="meta">{{ meta }}</span></p>
+                </div>
+              </article>
+            </section>
+
+            <div ref="sentinel" class="scroll-sentinel" aria-hidden="true"></div>
+            <p v-if="contentStore.loading" class="loading-row">콘텐츠를 불러오는 중이에요.</p>
+            <p v-else-if="contentStore.items.length && !contentStore.next" class="end-row">모든 콘텐츠를 확인했습니다.</p>
+          </div>
+        </div>
       </section>
     </section>
 
@@ -989,10 +1117,11 @@ onBeforeUnmount(() => {
                   </p>
                 </div>
                 <button
+                  v-if="authStore.isAuthenticated"
                   type="button"
                   class="heart-button"
                   :class="{ active: feedbackType === 'like' }"
-                  :disabled="!authStore.isAuthenticated || feedbackLoading || bookmarkLoading"
+                  :disabled="feedbackLoading || bookmarkLoading"
                   :aria-label="feedbackType === 'like' ? '좋아요 해제' : '좋아요'"
                   :title="feedbackType === 'like' ? '좋아요 해제' : '좋아요'"
                   @click="submitFeedback('like')"
@@ -1001,7 +1130,7 @@ onBeforeUnmount(() => {
                   <strong>{{ likeCount.toLocaleString() }}</strong>
                 </button>
               </div>
-              <div class="tag-row detail-tags"><span v-for="tag in tags(contentStore.currentDetail)" :key="tag">{{ tag }}</span></div>
+              <div v-if="tags(contentStore.currentDetail).length" class="tag-row detail-tags"><span v-for="tag in tags(contentStore.currentDetail)" :key="tag">{{ tag }}</span></div>
               <dl v-if="contentType === 'movies'" class="detail-facts">
                 <div><dt>개봉일</dt><dd>{{ formatDate(contentStore.currentDetail.release_date) }}</dd></div>
                 <div><dt>평점</dt><dd>★ {{ contentStore.currentDetail.vote_average?.toFixed(1) }}</dd></div>
@@ -1012,27 +1141,23 @@ onBeforeUnmount(() => {
                 <div><dt>출간일</dt><dd>{{ formatDate(contentStore.currentDetail.pub_date) }}</dd></div>
               </dl>
               <dl v-else class="detail-facts">
-                <div><dt>기간</dt><dd>{{ formatDate(contentStore.currentDetail.start_date) }} ~ {{ formatDate(contentStore.currentDetail.end_date) }}</dd></div>
+                <div><dt>기간</dt><dd>{{ formatPeriod(contentStore.currentDetail.start_date, contentStore.currentDetail.end_date) }}</dd></div>
                 <div><dt>장소</dt><dd>{{ contentStore.currentDetail.place?.place_name || '-' }}</dd></div>
-                <div><dt>주소</dt><dd>{{ contentStore.currentDetail.place?.address || '-' }}</dd></div>
-                <div><dt>가격</dt><dd>{{ contentStore.currentDetail.price || '-' }}</dd></div>
               </dl>
               <p v-if="contentStore.currentDetail.summary" class="detail-summary">{{ contentStore.currentDetail.summary }}</p>
               <div class="detail-actions">
-                <p v-if="!authStore.isAuthenticated" class="detail-action-note">
-                  로그인한 뒤 좋아요와 다시 보지 않기를 사용할 수 있어요.
-                </p>
-                <p v-else-if="bookmarkError || feedbackError" class="detail-action-error">
+                <p v-if="authStore.isAuthenticated && (bookmarkError || feedbackError)" class="detail-action-error">
                   {{ bookmarkError || feedbackError }}
                 </p>
               </div>
               <div class="detail-bottom-actions">
                 <a v-if="contentStore.currentDetail.source_url" class="source-link" :href="contentStore.currentDetail.source_url" target="_blank" rel="noopener noreferrer">원문 페이지 보기 ↗</a>
                 <button
+                  v-if="authStore.isAuthenticated"
                   type="button"
                   class="hide-content-button"
                   :class="{ active: feedbackType === 'dislike' }"
-                  :disabled="!authStore.isAuthenticated || feedbackLoading || bookmarkLoading"
+                  :disabled="feedbackLoading || bookmarkLoading"
                   @click="submitFeedback('dislike')"
                 >
                   이 콘텐츠 다시 보지 않기

@@ -12,6 +12,27 @@ from cultures.serializers import CultureDetailSerializer, CultureListSerializer
 
 
 MAP_CATEGORIES = ("공연", "전시", "축제·행사")
+AREA_ALIASES = {
+    "강원": ("강원", "강원도", "강원특별자치도"),
+    "전북": ("전북", "전라북도", "전북특별자치도"),
+    "제주": ("제주", "제주도", "제주특별자치도"),
+    "세종": ("세종", "세종시", "세종특별자치시"),
+}
+
+
+def normalize_area(area):
+    for canonical, aliases in AREA_ALIASES.items():
+        if area in aliases:
+            return canonical
+    return area
+
+
+def area_filter(area):
+    aliases = AREA_ALIASES.get(area, (area,))
+    query = Q()
+    for alias in aliases:
+        query |= Q(place__area__iexact=alias)
+    return query
 
 
 def parse_boolean(value, parameter_name):
@@ -47,8 +68,12 @@ class CultureRegionSummaryAPIView(APIView):
             .annotate(count=Count("seq"))
             .order_by("place__area")
         )
+        summary = {}
+        for region in regions:
+            area = normalize_area(region["place__area"])
+            summary[area] = summary.get(area, 0) + region["count"]
         return Response(
-            [{"area": region["place__area"], "count": region["count"]} for region in regions]
+            [{"area": area, "count": count} for area, count in summary.items()]
         )
 
 
@@ -61,6 +86,7 @@ class CultureListAPIView(ListAPIView):
         queryset = CultureEvent.objects.select_related("content_item", "place")
         params = self.request.query_params
         search = params.get("search", "").strip()
+        search_scope = params.get("search_scope", "all").strip()
         main_category = params.get("main_category", "").strip()
         sub_category = params.get("sub_category", "").strip()
         area = params.get("area", "").strip()
@@ -71,17 +97,28 @@ class CultureListAPIView(ListAPIView):
         sort = params.get("sort", "ending")
 
         if search:
-            queryset = queryset.filter(
-                Q(content_item__title__icontains=search)
-                | Q(place__place_name__icontains=search)
-                | Q(place__address__icontains=search)
-            )
+            search_filters = {
+                "title": Q(content_item__title__icontains=search),
+                "summary": Q(content_item__summary__icontains=search),
+                "place": Q(place__place_name__icontains=search) | Q(place__address__icontains=search),
+                "all": (
+                    Q(content_item__title__icontains=search)
+                    | Q(content_item__summary__icontains=search)
+                    | Q(place__place_name__icontains=search)
+                    | Q(place__address__icontains=search)
+                ),
+            }
+            if search_scope not in search_filters:
+                raise ValidationError({
+                    "search_scope": "all, title, summary, place 중 하나여야 합니다."
+                })
+            queryset = queryset.filter(search_filters[search_scope])
         if main_category:
             queryset = queryset.filter(main_category__iexact=main_category)
         if sub_category:
             queryset = queryset.filter(sub_category__iexact=sub_category)
         if area:
-            queryset = queryset.filter(place__area__iexact=area)
+            queryset = queryset.filter(area_filter(area))
         if sigungu:
             queryset = queryset.filter(place__sigungu__iexact=sigungu)
         if ongoing is not None and parse_boolean(ongoing, "ongoing"):
