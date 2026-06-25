@@ -47,7 +47,7 @@ async function goNext() {
     await tasteTestStore.submitTest()
     await router.push({ name: 'recommendations' })
   } catch {
-    // 저장소의 오류 메시지를 화면에 표시한다.
+    // 제출 오류 메시지는 스토어 상태로 화면에 표시됩니다.
   }
 }
 
@@ -61,7 +61,7 @@ onMounted(async () => {
       ? Math.max(questions.value.length - 1, 0)
       : unansweredIndex
   } catch {
-    // 저장소의 오류 메시지를 화면에 표시한다.
+    // 설정 로딩 오류는 스토어 상태로 화면에 표시됩니다.
   }
 })
 </script>
@@ -69,11 +69,18 @@ onMounted(async () => {
 <template>
   <main class="taste-test-page taste-question-page">
     <section class="taste-shell taste-question-shell">
+      <div class="question-capsule-floor" aria-hidden="true">
+        <span class="gotya-capsule movie"></span>
+        <span class="gotya-capsule book"></span>
+        <span class="gotya-capsule culture"></span>
+        <span class="gotya-capsule music"></span>
+      </div>
+
       <div v-if="tasteTestStore.loading" class="question-skeleton">
         <div></div>
         <div></div>
         <div></div>
-        <p>질문을 불러오고 있어요…</p>
+        <p>질문 캡슐을 불러오고 있어요.</p>
       </div>
 
       <p v-else-if="tasteTestStore.error && !currentQuestion" class="taste-error">
@@ -83,7 +90,7 @@ onMounted(async () => {
       <template v-else-if="currentQuestion">
         <header class="question-header">
           <div>
-            <span>문화 취향 테스트</span>
+            <span>취향 GotYA 진행중</span>
             <strong>{{ currentIndex + 1 }} / {{ questions.length }}</strong>
           </div>
           <div class="question-progress" aria-hidden="true">
@@ -92,9 +99,9 @@ onMounted(async () => {
         </header>
 
         <article class="question-card">
-          <span class="question-number">QUESTION {{ currentIndex + 1 }}</span>
+          <span class="question-number">CAPSULE {{ String(currentIndex + 1).padStart(2, '0') }}</span>
           <h1>{{ currentQuestion.question_text }}</h1>
-          <p>오늘의 나와 더 가까운 답을 선택해 주세요.</p>
+          <p>오늘의 나와 더 가까운 장면을 하나 골라주세요.</p>
 
           <div class="answer-options">
             <button
@@ -104,8 +111,8 @@ onMounted(async () => {
               :class="{ selected: selectedAnswer === option.value }"
               @click="chooseAnswer(option.value)"
             >
-              <strong>{{ option.label }}</strong>
-              <span>{{ option.text }}</span>
+              <span class="choice-token">{{ option.label }}</span>
+              <strong>{{ option.text }}</strong>
             </button>
           </div>
         </article>
@@ -120,7 +127,7 @@ onMounted(async () => {
             :disabled="selectedAnswer === null || tasteTestStore.submitting"
             @click="goNext"
           >
-            <template v-if="tasteTestStore.submitting">결과를 분석하는 중…</template>
+            <template v-if="tasteTestStore.submitting">결과 캡슐 여는 중</template>
             <template v-else-if="isLastQuestion">결과 확인하기</template>
             <template v-else>다음 질문</template>
           </button>
