@@ -371,7 +371,7 @@ onBeforeUnmount(() => {
               회원정보 수정
             </RouterLink>
           </div>
-          <p>{{ authStore.user?.login_id }} 계정으로 오늘뭐함을 이용 중입니다.</p>
+          <p>{{ authStore.user?.login_id }} 계정으로 GotYA을 이용 중입니다.</p>
           <dl>
             <div>
               <dt>가입일</dt>
