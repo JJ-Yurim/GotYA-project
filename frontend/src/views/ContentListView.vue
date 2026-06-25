@@ -9,6 +9,7 @@ import { useRecommendationStore } from '../stores/recommendations'
 import { useTasteTestStore } from '../stores/tasteTest'
 import { loadKakaoMap } from '../utils/loadKakaoMap'
 import CultureMap from '../components/CultureMap.vue'
+import loungeBackground from '../assets/images/lounge/lounge-background.png'
 import '../assets/contents.css'
 
 const props = defineProps({
@@ -707,14 +708,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="contents-page">
-    <section v-if="shouldUseAnonymousHero" class="contents-hero">
+  <main
+    class="contents-page"
+    :style="{ '--lounge-bg-image': `url(${loungeBackground})` }"
+  >
+    <section v-if="shouldUseAnonymousHero" class="contents-hero lounge-hero">
       <p class="eyebrow">DISCOVER YOUR NEXT FAVORITE</p>
+      <h1>너의 취향은 <strong>아직 비밀</strong>이야.</h1>
       <RouterLink class="hero-test-button" to="/taste-test">
         추천 PICK이 궁금하면 취향 테스트하러 가기
       </RouterLink>
     </section>
-    <section v-else class="contents-hero taste-pick-hero">
+    <section v-else class="contents-hero taste-pick-hero lounge-hero">
       <p class="eyebrow">DISCOVER YOUR NEXT FAVORITE</p>
       <h1>너의 취향은 <strong>{{ heroTasteLabel }}</strong> 이야.</h1>
       <div class="today-taste-bar" aria-label="오늘의 취향 선택">

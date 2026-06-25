@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useRecommendationStore } from '../stores/recommendations'
 import { useTasteTestStore } from '../stores/tasteTest'
+import resultBackground from '../assets/images/taste-result/result-background.png'
 import '../assets/recommendations.css'
 import '../assets/taste-test.css'
 
@@ -130,7 +131,7 @@ async function generate({ useDisplayedResult = false } = {}) {
 async function restartTest() {
   tasteTestStore.startNewTest()
   recommendationStore.resetRecommendations()
-  await router.push({ name: 'taste-test-questions' })
+  await router.push({ name: 'taste-test-start', query: { restart: '1' } })
 }
 
 function clearAnonymousTasteResult() {
@@ -170,11 +171,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="recommendation-page">
+  <main
+    class="recommendation-page"
+    :style="{ '--result-bg-image': `url(${resultBackground})` }"
+  >
     <section class="recommendation-container">
       <header class="recommendation-header">
         <p class="recommendation-eyebrow">GOTYA AI CURATION</p>
-        <h1>오늘의 도파민,<br>AI가 한 번 더 뽑아드려요.</h1>
+        <h1>오늘의 도파민,<br><strong>AI</strong>가 한 번 더 뽑아드려요.</h1>
         <p>취향 결과와 서비스 DB의 실제 콘텐츠를 바탕으로 도서·영화·문화생활을 추천합니다.</p>
       </header>
 

@@ -1,14 +1,14 @@
 .recommendation-page {
   min-height: calc(100vh - 72px);
-  padding: 2.5rem 1rem 4rem;
+  padding: 0 1rem 4rem;
   background:
-    radial-gradient(circle at 12% 0, rgba(92, 207, 195, .12), transparent 28rem),
+    var(--result-bg-image) center top / cover fixed no-repeat,
     var(--gotya-gray);
   color: var(--gotya-navy);
 }
 
 .recommendation-container {
-  width: min(100%, 1240px);
+  width: min(100%, 1080px);
   margin: 0 auto;
 }
 
@@ -41,24 +41,135 @@
 
 .recommendation-header h1 {
   margin: 0;
-  font-size: clamp(2.7rem, 6vw, 5.6rem);
+  font-size: clamp(2.6rem, 4.2vw, 4.7rem);
   line-height: 1.04;
   letter-spacing: -.075em;
+  text-align: center;
 }
 
 .recommendation-header p {
-  margin: 1rem 0 2rem;
+  margin: .7rem 0 2rem;
   color: #536176;
-  font-size: 1.05rem;
+  font-size: .9rem;
+  font-weight: 800;
   line-height: 1.7;
+  text-align: center;
 }
 
 .recommendation-eyebrow {
-  margin: 0 0 .75rem !important;
+  margin: 0 0 .45rem !important;
   color: var(--gotya-mint-dark) !important;
-  font-size: .76rem !important;
+  font-size: .72rem !important;
   font-weight: 950;
   letter-spacing: .16em;
+  text-align: center;
+}
+
+.recommendation-header {
+  padding: clamp(1.8rem, 3vw, 2.6rem) 0 .3rem;
+}
+
+.recommendation-header h1 strong {
+  color: var(--gotya-mint-dark);
+  font: inherit;
+}
+
+.recommendation-result-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  min-height: 280px;
+  padding: clamp(2rem, 4vw, 3.2rem) clamp(2rem, 4.5vw, 3rem);
+  border: 1px solid rgba(207, 216, 229, .92);
+  border-radius: 1.4rem;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 24px 58px rgba(26, 31, 46, .12);
+  backdrop-filter: blur(8px);
+}
+
+.recommendation-result-hero .result-capsule-visual {
+  display: none;
+}
+
+.recommendation-result-hero .result-copy h1 {
+  margin: .25rem 0 .65rem;
+  color: var(--gotya-navy);
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  line-height: .98;
+  letter-spacing: -.075em;
+}
+
+.recommendation-result-hero .result-copy > p:first-of-type,
+.recommendation-result-hero .result-copy > strong,
+.recommendation-result-hero .result-summary {
+  color: #52627b;
+  font-weight: 900;
+}
+
+.recommendation-result-hero .result-summary {
+  margin-top: .85rem;
+  font-size: .94rem;
+  line-height: 1.6;
+}
+
+.recommendation-result-hero .result-composition {
+  align-self: stretch;
+  padding: clamp(1.3rem, 2.3vw, 2rem);
+  border: 1px solid #d9e2ec;
+  border-radius: 1rem;
+  background: rgba(255,255,255,.78);
+  box-shadow: none;
+}
+
+.recommendation-result-hero .result-composition h2 {
+  margin: 0 0 1.35rem;
+  font-size: 1.55rem;
+  letter-spacing: -.04em;
+}
+
+.recommendation-result-description {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.5rem 2rem;
+  border: 1px solid rgba(207, 216, 229, .92);
+  border-radius: 1rem;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 16px 40px rgba(26,31,46,.1);
+}
+
+.recommendation-result-description::before {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff, #6ddfd2 70%);
+  color: #fff;
+  content: '★';
+  font-size: 1.8rem;
+}
+
+.recommendation-result-description h2 {
+  margin: 0 0 .5rem;
+  font-size: 1.25rem;
+}
+
+.recommendation-result-description ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: #475a76;
+  font-size: .9rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.recommendation-result-description .taste-secondary-button {
+  min-width: 150px;
+  border-color: var(--gotya-mint);
+  color: var(--gotya-mint-dark);
 }
 
 .taste-banner {
@@ -263,9 +374,9 @@
 .recommendation-box {
   overflow: hidden;
   border: 1px solid var(--gotya-border);
-  border-radius: 1.8rem;
-  background: white;
-  box-shadow: var(--gotya-shadow-strong);
+  border-radius: 1.15rem;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 20px 46px rgba(26,31,46,.13);
 }
 
 .recommendation-tabs {
@@ -432,6 +543,15 @@
 @media (max-width: 760px) {
   .recommendation-page {
     padding-top: 1.5rem;
+  }
+
+  .recommendation-result-hero,
+  .recommendation-result-description {
+    grid-template-columns: 1fr;
+  }
+
+  .recommendation-result-description .taste-secondary-button {
+    justify-self: stretch;
   }
 
   .taste-banner {

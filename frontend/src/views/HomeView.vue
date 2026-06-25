@@ -6,7 +6,8 @@ import { useAuthStore } from '../stores/auth'
 import { useContentsStore } from '../stores/contents'
 import { useRecommendationStore } from '../stores/recommendations'
 import { useTasteTestStore } from '../stores/tasteTest'
-import gachaImage from '../assets/images/gotYA_machine.png'
+import heroBackground from '../assets/images/home-hero/main-background.png'
+import gachaImage from '../assets/images/home-hero/gotya-machine.png'
 
 const authStore = useAuthStore()
 const contentStore = useContentsStore()
@@ -342,13 +343,16 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="home-page">
-    <section class="home-hero">
+    <section
+      class="home-hero"
+      :style="{ '--home-hero-bg': `url(${heroBackground})` }"
+    >
       <div class="home-copy">
         <p class="home-eyebrow">GOT YOUR ACTIVITY</p>
         <h1>
-          무지성 릴스는 그만!<br>
-          오늘의 도파민은<br>
-          <span>GotYA</span>가 책임진다.
+          <span class="home-title-line">무지성 릴스는 그만!</span>
+          <span class="home-title-line">오늘의 도파민은</span>
+          <span class="home-title-line"><strong>GotYA</strong>가 책임진다.</span>
         </h1>
         <p class="home-description">
           오늘의 도파민,<br>
@@ -556,14 +560,13 @@ onBeforeUnmount(() => {
   position: relative;
   overflow: hidden;
   width: 100%;
-  min-height: clamp(700px, 42vw, 820px);
+  min-height: clamp(680px, calc(100vh - 92px), 830px);
   margin: 0;
   border: 0;
   border-radius: 0;
   background:
-    radial-gradient(circle at 82% 18%, rgba(92, 207, 195, 0.22), transparent 24rem),
-    radial-gradient(circle at 12% 96%, rgba(255, 127, 127, 0.12), transparent 20rem),
-    rgba(255, 255, 255, 0.94);
+    var(--home-hero-bg) center center / cover no-repeat,
+    #fff;
   box-shadow: none;
 }
 
@@ -583,24 +586,31 @@ onBeforeUnmount(() => {
 .home-copy {
   position: absolute;
   top: 50%;
-  left: clamp(3rem, 7vw, 9rem);
+  left: clamp(3.2rem, 8vw, 8.5rem);
   display: flex;
-  width: min(52vw, 980px);
+  width: min(52vw, 820px);
   flex-direction: column;
-  transform: translateY(-50%);
+  transform: translateY(-43%);
 }
 
 .home-copy h1 {
-  max-width: 980px;
+  display: grid;
+  max-width: 820px;
   margin: 0;
   color: var(--gotya-navy);
-  font-size: clamp(3.7rem, 5.4vw, 7rem);
-  line-height: 1.02;
+  font-size: clamp(3.25rem, 4.65vw, 5.6rem);
+  line-height: 1.06;
   letter-spacing: -0.08em;
 }
 
-.home-copy h1 span {
+.home-title-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.home-copy h1 strong {
   color: var(--gotya-mint-dark);
+  font: inherit;
 }
 
 .home-description {
@@ -615,21 +625,23 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 3.4rem;
+  margin-top: 2.4rem;
 }
 
 .home-primary-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 60px;
+  min-width: clamp(250px, 18vw, 310px);
+  min-height: 72px;
   border: 0;
-  border-radius: var(--gotya-radius-button);
-  padding: 0.98rem 1.65rem;
-  color: var(--gotya-navy);
-  background: var(--gotya-mint);
-  box-shadow: none;
-  font-weight: 920;
+  border-radius: 0.8rem;
+  padding: 1rem 2.2rem;
+  color: #fff;
+  background: linear-gradient(180deg, #5ed9ce, #34c7ba);
+  box-shadow: 0 18px 35px rgba(40, 190, 177, 0.24);
+  font-size: clamp(1.2rem, 1.35vw, 1.55rem);
+  font-weight: 950;
   text-decoration: none;
   transition: transform 0.22s ease, background 0.22s ease;
 }
@@ -640,10 +652,10 @@ onBeforeUnmount(() => {
 
 .gacha-stage {
   position: absolute;
-  top: 50%;
-  right: clamp(3rem, 9vw, 11rem);
+  top: 53%;
+  right: clamp(3rem, 8vw, 9.5rem);
   display: grid;
-  width: min(24vw, 430px);
+  width: min(39vw, 620px);
   place-items: center;
   border: 0;
   background: transparent;
@@ -654,11 +666,11 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: auto;
-  max-width: 430px;
-  max-height: calc(100vh - 220px);
+  max-width: 620px;
+  max-height: calc(100vh - 150px);
   object-fit: contain;
   border: 0;
-  filter: none;
+  filter: drop-shadow(0 28px 30px rgba(28, 121, 119, 0.12));
 }
 
 .home-content-shell {
@@ -1173,6 +1185,7 @@ onBeforeUnmount(() => {
     gap: 2rem;
     min-height: auto;
     padding: 4rem 3rem;
+    background-position: center center;
   }
 
   .home-copy,
@@ -1182,8 +1195,12 @@ onBeforeUnmount(() => {
     transform: none;
   }
 
+  .home-copy h1 {
+    font-size: clamp(2.7rem, 6vw, 4.4rem);
+  }
+
   .gacha-stage img {
-    width: min(100%, 430px);
+    width: min(100%, 460px);
   }
 }
 
@@ -1206,6 +1223,11 @@ onBeforeUnmount(() => {
   .home-hero {
     grid-template-columns: 1fr;
     padding-inline: 1rem;
+    background-position: center bottom;
+  }
+
+  .home-title-line {
+    white-space: normal;
   }
 
   .gacha-stage {
@@ -1213,7 +1235,7 @@ onBeforeUnmount(() => {
   }
 
   .gacha-stage img {
-    width: min(100%, 420px);
+    width: min(100%, 390px);
   }
 
   .home-detail-modal {

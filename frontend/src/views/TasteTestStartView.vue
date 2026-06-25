@@ -1,22 +1,35 @@
 <script setup>
-import { computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import { useTasteTestStore } from '../stores/tasteTest'
+import tasteBackground from '../assets/images/taste-test-background.png'
+import tasteMachine from '../assets/images/taste-gotya-machine.png'
+import lastResultBackground from '../assets/images/taste-result/last-result-background.png'
+import lastResultMachine from '../assets/images/taste-result/result-machine.png'
 import '../assets/taste-test.css'
 
 
 const router = useRouter()
+const route = useRoute()
 const tasteTestStore = useTasteTestStore()
-const previousResult = computed(() => tasteTestStore.latestResult)
+const showFreshStart = ref(route.query.restart === '1')
+const previousResult = computed(() => (
+  showFreshStart.value ? null : tasteTestStore.latestResult
+))
 const previousAxisRows = computed(() => previousResult.value?.axis_percentages || [])
+
+function showStartPage() {
+  tasteTestStore.startNewTest()
+  showFreshStart.value = true
+}
 
 async function beginTest() {
   try {
     tasteTestStore.startNewTest()
     await router.push({ name: 'taste-test-questions' })
   } catch {
-    // 라우터 이동 오류는 화면에서 별도 처리하지 않습니다.
+    // Route failures are surfaced by the current page state.
   }
 }
 
@@ -29,9 +42,19 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="taste-test-page taste-start-page">
-    <section class="taste-shell">
+  <main
+    class="taste-test-page taste-start-page"
+    :class="{ 'taste-main-page': !previousResult, 'taste-last-result-page': previousResult }"
+    :style="previousResult ? { '--last-result-bg-image': `url(${lastResultBackground})` } : {}"
+  >
+    <section class="taste-shell" :class="{ 'taste-main-shell': !previousResult }">
       <div v-if="previousResult" class="previous-taste-card">
+        <img
+          class="previous-result-machine"
+          :src="lastResultMachine"
+          alt=""
+          aria-hidden="true"
+        >
         <div class="result-capsule-visual" aria-hidden="true">
           <span class="gotya-capsule movie"></span>
           <span class="gotya-capsule book"></span>
@@ -54,7 +77,7 @@ onMounted(() => {
         </div>
 
         <div class="previous-taste-scores">
-          <h2>나의 취향 구성도</h2>
+          <h2>나의 취향 구성</h2>
           <div v-for="row in previousAxisRows" :key="row.key" class="result-score-row">
             <div>
               <span>{{ row.left_label }}</span>
@@ -73,41 +96,28 @@ onMounted(() => {
         <button
           type="button"
           class="taste-primary-button previous-retest-button"
-          @click="beginTest"
+          @click="showStartPage"
         >
           다시 테스트하기
         </button>
       </div>
 
-      <div v-else class="taste-start-hero">
-        <div class="claw-track" aria-hidden="true">
-          <span></span>
-        </div>
+      <div
+        v-else
+        class="taste-start-hero"
+        :style="{ '--taste-bg-image': `url(${tasteBackground})` }"
+      >
+        <h1>GotYA World</h1>
 
-        <span class="taste-kicker">취향 GotYA</span>
-        <h1>오늘의 취향을<br>가챠처럼 뽑아볼까요?</h1>
-        <p>
-          15개의 상황 질문에 답하면 지금 당신에게 어울리는 도서, 영화,
-          문화생활 취향을 GotYA가 뽑아드려요.
-        </p>
-
-        <div class="taste-gacha-center" aria-hidden="true">
-          <div class="gotya-gacha-visual">
-            <div class="gotya-gacha-window">
-              <span class="gotya-capsule movie"></span>
-              <span class="gotya-capsule book"></span>
-              <span class="gotya-capsule culture"></span>
-              <span class="gotya-capsule music"></span>
-            </div>
-            <div class="gotya-gacha-button-panel">
-              <strong>GotYA</strong>
-              <i>PUSH</i>
-            </div>
-          </div>
-        </div>
+        <img
+          class="taste-machine-image"
+          :src="tasteMachine"
+          alt=""
+          aria-hidden="true"
+        >
 
         <div v-if="tasteTestStore.loading" class="taste-loading-card">
-          취향 캡슐을 준비하고 있어요.
+          취향 캡슐을 준비하고 있어요
         </div>
         <p v-else-if="tasteTestStore.error" class="taste-error">
           {{ tasteTestStore.error }}
@@ -119,31 +129,9 @@ onMounted(() => {
           :disabled="tasteTestStore.loading"
           @click="beginTest"
         >
-          당신의 취향은?
+          Start! <span aria-hidden="true"></span>
         </button>
       </div>
-
-      <div v-if="!previousResult" class="taste-intro-grid" aria-label="테스트 안내">
-        <article>
-          <strong>15</strong>
-          <span>상황 질문</span>
-          <p>짧지만 깊이 있는 장면 선택으로 취향을 읽어요.</p>
-        </article>
-        <article>
-          <strong>A / B</strong>
-          <span>둘 중 선택</span>
-          <p>정답은 없어요. 더 끌리는 장면을 고르면 됩니다.</p>
-        </article>
-        <article>
-          <strong>6</strong>
-          <span>취향 유형</span>
-          <p>캡슐을 열면 나의 문화 취향과 추천 콘텐츠가 나와요.</p>
-        </article>
-      </div>
-
-      <p v-if="!previousResult" class="taste-start-note">
-        정답은 없습니다. 오래 고민하기보다 오늘의 마음에 가까운 선택을 골라주세요.
-      </p>
     </section>
   </main>
 </template>
