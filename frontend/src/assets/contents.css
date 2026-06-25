@@ -267,7 +267,7 @@ body.modal-lock { overflow: hidden; }
   cursor: not-allowed;
 }
 
-.catalog-section { min-width: 0; }
+.catalog-section { min-width: 0; scroll-margin-top: 5.5rem; }
 
 .culture-map-preview {
   margin-bottom: 4.5rem;

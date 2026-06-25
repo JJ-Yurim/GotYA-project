@@ -1,5 +1,6 @@
 ﻿<script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import api from '../api'
 import { useAuthStore } from '../stores/auth'
@@ -20,6 +21,7 @@ const props = defineProps({
 const authStore = useAuthStore()
 const contentStore = useContentsStore()
 const recommendationStore = useRecommendationStore()
+const route = useRoute()
 
 const search = ref('')
 const appliedSearch = ref('')
@@ -27,6 +29,7 @@ const sort = ref('popular')
 const selectedCategory = ref('')
 const page = ref(1)
 const sentinel = ref(null)
+const catalogSection = ref(null)
 const modalOpen = ref(false)
 const bookmarked = ref(false)
 const bookmarkLoading = ref(false)
@@ -112,10 +115,6 @@ const heroDescription = computed(() => (
   authStore.isAuthenticated
     ? '취향 용어를 선택해 오늘의 PICK을 바꿔보세요.'
     : config.value.description
-))
-const cultureRegionTotal = computed(() => contentStore.regionSummaries.reduce(
-  (total, region) => total + region.count,
-  0,
 ))
 const rankingItems = computed(() => contentStore.popularItems[props.contentType] || [])
 const sortOptions = computed(() => props.contentType === 'cultures'
@@ -222,6 +221,21 @@ async function selectMapCategory(category, area) {
   const tasks = [contentStore.fetchCultureRegionSummaries(params)]
   if (area) tasks.push(selectMapRegion(area, category))
   await Promise.allSettled(tasks)
+}
+
+function openMapEventDetail(item) {
+  if (item?.seq != null) openDetailById(item.seq)
+}
+
+async function browseMapResults(category) {
+  const available = config.value.categories.some(([value]) => value === category)
+  const targetCategory = available ? category : ''
+  if (selectedCategory.value !== targetCategory) {
+    selectedCategory.value = targetCategory
+    await loadInitial()
+  }
+  await nextTick()
+  catalogSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 async function openDetailById(id) {
@@ -333,7 +347,11 @@ function onKeydown(event) {
 async function preparePage() {
   search.value = ''
   appliedSearch.value = ''
-  selectedCategory.value = ''
+  const requestedCategory = typeof route.query.category === 'string' ? route.query.category : ''
+  selectedCategory.value = (
+    props.contentType === 'cultures'
+    && config.value.categories.some(([value]) => value === requestedCategory)
+  ) ? requestedCategory : ''
   pickStartIndex.value = 0
   tasteMenuOpen.value = false
   sort.value = props.contentType === 'cultures' ? 'ending' : 'popular'
@@ -392,6 +410,9 @@ onMounted(async () => {
   }, { rootMargin: '240px' })
   if (sentinel.value) observer.observe(sentinel.value)
   window.addEventListener('keydown', onKeydown)
+  if (route.hash === '#culture-catalog') {
+    catalogSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 })
 
 onBeforeUnmount(() => {
@@ -490,21 +511,16 @@ onBeforeUnmount(() => {
           <div>
             <p class="section-kicker">EXPLORE NEARBY</p>
             <h2>지도 위 문화지리</h2>
-            <p>관심 문화행사를 지도에서 넓게 둘러보세요.</p>
           </div>
           <RouterLink to="/cultures/map">전체 지도 보기 <span aria-hidden="true">→</span></RouterLink>
         </div>
 
-        <p v-if="contentStore.mapLoading" class="culture-map-preview-status">
+        <p v-if="contentStore.mapLoading && !contentStore.regionSummaries.length" class="culture-map-preview-status">
           지도를 불러오는 중입니다.
         </p>
         <p v-else-if="contentStore.mapError" class="culture-map-preview-status culture-map-preview-error">
           {{ contentStore.mapError }}
-          <button type="button" @click="contentStore.fetchCultureMapItems()">다시 시도</button>
-        </p>
-        <p v-else class="culture-map-preview-status">
-          전국 {{ contentStore.regionSummaries.length }}개 시도에서
-          {{ cultureRegionTotal.toLocaleString() }}개의 문화를 확인할 수 있어요.
+          <button type="button" @click="contentStore.fetchCultureRegionSummaries()">다시 시도</button>
         </p>
 
         <CultureMap
@@ -513,6 +529,8 @@ onBeforeUnmount(() => {
           :region-summaries="contentStore.regionSummaries"
           @select-region="selectMapRegion"
           @select-category="selectMapCategory"
+          @browse-more="browseMapResults"
+          @open-event="openMapEventDetail"
         />
       </section>
 
@@ -544,7 +562,7 @@ onBeforeUnmount(() => {
         </ol>
       </section>
 
-      <section class="catalog-section">
+      <section id="culture-catalog" ref="catalogSection" class="catalog-section">
         <div class="contents-heading">
           <div>
             <p class="section-kicker">BROWSE BY CATEGORY</p>

@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 
 import CultureMap from '../components/CultureMap.vue'
 import { useContentsStore } from '../stores/contents'
@@ -7,6 +8,7 @@ import '../assets/culture-map.css'
 
 
 const contentStore = useContentsStore()
+const router = useRouter()
 
 async function loadMapEvents() {
   try {
@@ -36,6 +38,15 @@ async function loadCategoryEvents(category, area) {
   await Promise.allSettled(tasks)
 }
 
+
+function browseCultureList(category) {
+  router.push({
+    name: 'cultures',
+    query: category ? { category } : {},
+    hash: '#culture-catalog',
+  })
+}
+
 onMounted(loadMapEvents)
 </script>
 
@@ -51,7 +62,7 @@ onMounted(loadMapEvents)
     </header>
 
     <section class="culture-map-summary" aria-live="polite">
-      <p v-if="contentStore.mapLoading">좌표가 있는 문화행사를 불러오는 중입니다.</p>
+      <p v-if="contentStore.mapLoading && !contentStore.regionSummaries.length">좌표가 있는 문화행사를 불러오는 중입니다.</p>
       <p v-else-if="contentStore.mapError" class="culture-map-api-error">
         {{ contentStore.mapError }}
         <button type="button" @click="loadMapEvents">다시 시도</button>
@@ -66,6 +77,7 @@ onMounted(loadMapEvents)
       :region-summaries="contentStore.regionSummaries"
       @select-region="loadRegionEvents"
       @select-category="loadCategoryEvents"
+      @browse-more="browseCultureList"
     />
   </main>
 </template>
