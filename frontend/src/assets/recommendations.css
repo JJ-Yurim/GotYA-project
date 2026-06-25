@@ -603,3 +603,10 @@
     font-size: 0.78rem;
   }
 }
+
+@media (min-width: 901px) {
+  .recommendation-page {
+    background-position: center top, center;
+    background-size: max(100%, 1920px) auto, auto;
+  }
+}

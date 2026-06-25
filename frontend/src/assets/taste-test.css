@@ -1511,3 +1511,51 @@
     gap: 0.8rem;
   }
 }
+
+@media (min-width: 901px) {
+  .taste-main-page .taste-start-hero {
+    min-height: max(920px, calc(100vh - 92px));
+    background-position: center top;
+    background-size: cover;
+  }
+
+  .taste-main-page .taste-start-hero h1 {
+    top: 2.1rem;
+    font-size: 5.4rem;
+  }
+
+  .taste-main-page .taste-machine-image {
+    top: 7rem;
+    width: 520px;
+    max-height: 560px;
+  }
+
+  .taste-main-page .taste-gacha-start-button {
+    top: 815px;
+    bottom: auto;
+    min-width: 240px;
+    min-height: 60px;
+    font-size: 1.65rem;
+  }
+
+  .taste-last-result-page {
+    background-position: center top, center;
+    background-size: max(100%, 1920px) auto, auto;
+  }
+
+  .previous-result-machine {
+    left: -210px;
+    bottom: -44px;
+    width: 390px;
+  }
+
+  .taste-question-page {
+    background-position: center top, center bottom, center;
+    background-size: auto, max(100%, 1920px) auto, auto;
+  }
+
+  .question-step img {
+    width: 54px;
+    height: 54px;
+  }
+}

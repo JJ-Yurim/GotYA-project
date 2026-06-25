@@ -1325,4 +1325,39 @@ onBeforeUnmount(() => {
     padding: 1rem;
   }
 }
+
+@media (min-width: 1101px) {
+  .home-hero {
+    min-height: 740px;
+    background-position: center top, center;
+    background-size: max(100%, 1920px) auto, auto;
+  }
+
+  .home-copy {
+    left: max(5.5rem, calc(50% - 820px));
+    width: 820px;
+  }
+
+  .home-copy h1 {
+    font-size: 5rem;
+  }
+
+  .home-description {
+    font-size: 1.18rem;
+  }
+
+  .home-primary-link {
+    min-width: 280px;
+    font-size: 1.35rem;
+  }
+
+  .gacha-stage {
+    right: max(5.5rem, calc(50% - 790px));
+    width: 560px;
+  }
+
+  .gacha-stage img {
+    max-height: 590px;
+  }
+}
 </style>

@@ -470,6 +470,10 @@ function openMapEventDetail(item) {
   if (item?.seq != null) openDetailById(item.seq)
 }
 
+function scrollToCatalogTop() {
+  catalogSection.value?.scrollIntoView({ behavior: 'auto', block: 'start' })
+}
+
 async function browseMapResults(category, area = '') {
   const available = config.value.categories.some(([value]) => value === category)
   const targetCategory = available ? category : ''
@@ -1042,6 +1046,15 @@ onBeforeUnmount(() => {
           </aside>
 
           <div class="catalog-results-main">
+            <button
+              type="button"
+              class="catalog-scroll-top-button"
+              aria-label="목록 시작점으로 이동"
+              title="목록 시작점으로 이동"
+              @click="scrollToCatalogTop"
+            >
+              ↑
+            </button>
             <p v-if="contentStore.error && !modalOpen" class="content-state error-state">
               {{ contentStore.error }} <button type="button" @click="loadInitial">다시 시도</button>
             </p>
