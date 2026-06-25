@@ -3,7 +3,9 @@
   min-height: calc(100vh - 72px);
   place-items: center;
   padding: 2rem 1rem;
-  background: #f8fafc;
+  background:
+    radial-gradient(circle at 18% 10%, rgba(92, 207, 195, .14), transparent 22rem),
+    var(--gotya-gray);
 }
 
 .auth-card {
@@ -11,10 +13,10 @@
   gap: 1rem;
   width: min(100%, 26rem);
   padding: 2rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 1rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1.45rem;
   background: white;
-  box-shadow: 0 12px 30px rgb(15 23 42 / 8%);
+  box-shadow: var(--gotya-shadow-strong);
 }
 
 .auth-card h1 {
@@ -28,20 +30,27 @@
 }
 
 .auth-card input {
-  border: 1px solid #cbd5e1;
-  border-radius: 0.5rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1rem;
   padding: 0.75rem;
   font: inherit;
 }
 
 .auth-card button {
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--gotya-radius-button);
   padding: 0.8rem 1rem;
-  background: #111827;
-  color: white;
+  background: var(--gotya-mint);
+  color: var(--gotya-navy);
   font: inherit;
+  font-weight: 900;
   cursor: pointer;
+}
+
+.auth-card button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--gotya-mint-dark);
+  color: white;
 }
 
 .auth-card button:disabled {

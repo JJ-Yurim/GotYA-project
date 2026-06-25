@@ -123,7 +123,7 @@ async function generate({ useDisplayedResult = false } = {}) {
     Object.keys(startIndexes).forEach((key) => { startIndexes[key] = 0 })
     showAll.value = false
   } catch {
-    // 저장소의 오류 메시지를 화면에 표시한다.
+    // 추천 오류 메시지는 스토어 상태로 화면에 표시됩니다.
   }
 }
 
@@ -155,7 +155,7 @@ onMounted(async () => {
       tasteTestStore.fetchLatestResult(),
     ])
   } catch {
-    // 취향 결과가 없어도 랜덤 추천은 계속 진행한다.
+    // 취향 결과가 없어도 랜덤 추천은 계속 진행합니다.
   }
   if (displayedTasteResult.value) {
     tasteType.value = displayedTasteResult.value.result.code
@@ -173,12 +173,18 @@ onBeforeUnmount(() => {
   <main class="recommendation-page">
     <section class="recommendation-container">
       <header class="recommendation-header">
-        <h1>AI 맞춤 추천</h1>
-        <p>취향과 서비스 DB의 실제 콘텐츠를 바탕으로 도서·영화·문화를 추천합니다.</p>
+        <p class="recommendation-eyebrow">GOTYA AI CURATION</p>
+        <h1>오늘의 도파민,<br>AI가 한 번 더 뽑아드려요.</h1>
+        <p>취향 결과와 서비스 DB의 실제 콘텐츠를 바탕으로 도서·영화·문화생활을 추천합니다.</p>
       </header>
 
       <template v-if="displayedTasteResult">
         <section class="result-hero recommendation-result-hero">
+          <div class="result-capsule-visual" aria-hidden="true">
+            <span class="gotya-capsule movie"></span>
+            <span class="gotya-capsule culture"></span>
+          </div>
+
           <div class="result-copy">
             <span class="taste-kicker">MY CULTURE TASTE</span>
             <p>당신의 오늘 취향은</p>
@@ -196,7 +202,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="result-composition">
-            <h2>나의 취향 성향축</h2>
+            <h2>나의 취향 구성도</h2>
             <div v-for="row in axisRows" :key="row.key" class="result-score-row">
               <div>
                 <span>{{ row.left_label }}</span>
@@ -214,7 +220,7 @@ onBeforeUnmount(() => {
         </section>
 
         <section class="result-description recommendation-result-description">
-          <h2>{{ displayedTasteResult.result.name }}는 이런 취향이에요</h2>
+          <h2>{{ displayedTasteResult.result.name }}은 이런 취향이에요</h2>
           <ul>
             <li
               v-for="description in displayedTasteResult.result.description"
@@ -231,12 +237,17 @@ onBeforeUnmount(() => {
 
       <section v-else class="taste-banner recommendation-test-banner">
         <div class="guest-banner-copy">
-          <span class="taste-eyebrow">나의 문화 취향 발견하기</span>
-          <strong>취향 테스트를 해보세요.</strong>
+          <span class="taste-eyebrow">TRY GOTYA FIRST</span>
+          <strong>취향 테스트로 나만의 캡슐을 열어보세요.</strong>
           <p>
-            열다섯 번의 간단한 선택으로 내 취향을 확인할 수 있어요.
-            지금은 도서·영화·문화를 랜덤으로 추천해 드립니다.
+            로그인하지 않아도 바로 추천을 볼 수 있어요. 먼저 랜덤 추천을 보여드리고,
+            테스트 후에는 당신의 취향에 맞춰 더 정교하게 추천합니다.
           </p>
+        </div>
+        <div class="guest-capsule-preview" aria-hidden="true">
+          <span class="gotya-capsule movie"></span>
+          <span class="gotya-capsule book"></span>
+          <span class="gotya-capsule culture"></span>
         </div>
         <div class="guest-test-cta">
           <RouterLink to="/taste-test">취향 테스트 시작하기</RouterLink>
@@ -250,7 +261,7 @@ onBeforeUnmount(() => {
       <template v-if="recommendationStore.result">
         <div class="recommendation-profile">
           <template v-if="isRandomRecommendation">
-            취향 테스트 전에도 둘러볼 수 있는 <strong>랜덤 추천</strong>
+            취향 테스트 전이라 <strong>랜덤 GotYA 추천</strong>을 보여드려요.
           </template>
           <template v-else>
             적용 취향: <strong>{{ profile.taste_label }}</strong>
@@ -260,7 +271,7 @@ onBeforeUnmount(() => {
           </span>
           <span v-else> · AI 반영 추천</span>
           <span v-if="recommendationStore.enhancing" class="recommendation-enhancing">
-            · AI가 추천 순서를 다듬는 중…
+            · AI가 추천 순서를 정리하는 중
           </span>
         </div>
 
@@ -282,7 +293,7 @@ onBeforeUnmount(() => {
           <div class="recommendation-box-content">
             <div class="recommendation-box-heading">
               <div>
-                <span>{{ isRandomRecommendation ? '오늘의 랜덤 콘텐츠' : '취향 맞춤 콘텐츠' }}</span>
+                <span>{{ isRandomRecommendation ? '오늘의 랜덤 캡슐' : '취향 맞춤 캡슐' }}</span>
                 <h2>{{ activeSection.title }} 추천</h2>
               </div>
               <span>{{ activeSection.items.length }}개</span>
@@ -335,7 +346,7 @@ onBeforeUnmount(() => {
       </template>
 
       <div v-else-if="recommendationStore.loading" class="recommendation-loading">
-        추천 콘텐츠를 준비하고 있어요…
+        추천 캡슐을 준비하고 있어요.
       </div>
     </section>
   </main>

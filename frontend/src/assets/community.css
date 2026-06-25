@@ -1,8 +1,10 @@
 .community-page {
   min-height: calc(100vh - 72px);
   padding: 2.5rem 1rem 4rem;
-  background: #f8fafc;
-  color: #172033;
+  background:
+    radial-gradient(circle at 12% 0, rgba(92, 207, 195, .12), transparent 28rem),
+    var(--gotya-gray);
+  color: var(--gotya-navy);
 }
 
 .community-container {
@@ -43,8 +45,8 @@
 .post-form textarea,
 .comment-form textarea,
 .comment-edit textarea {
-  border: 1px solid #cbd5e1;
-  border-radius: 0.6rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1rem;
   padding: 0.75rem;
   background: white;
   color: inherit;
@@ -57,18 +59,18 @@
 
 .community-board {
   overflow: hidden;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.85rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1.45rem;
   background: white;
-  box-shadow: 0 10px 28px rgb(15 23 42 / 6%);
+  box-shadow: var(--gotya-shadow-strong);
 }
 
 .community-category-tabs {
   display: flex;
   align-items: stretch;
   min-height: 3.6rem;
-  border-bottom: 1px solid #cbd5e1;
-  background: #f8fafc;
+  border-bottom: 1px solid var(--gotya-border);
+  background: rgba(245, 246, 248, .72);
 }
 
 .category-tab {
@@ -86,13 +88,13 @@
 }
 
 .category-tab:hover {
-  background: #eef2f7;
-  color: #111827;
+  background: rgba(92, 207, 195, .12);
+  color: var(--gotya-navy);
 }
 
 .category-tab.active {
   background: white;
-  color: #111827;
+  color: var(--gotya-navy);
 }
 
 .category-tab.active::after {
@@ -102,7 +104,7 @@
   left: 1rem;
   height: 3px;
   border-radius: 999px 999px 0 0;
-  background: #111827;
+  background: var(--gotya-mint);
   content: '';
 }
 
@@ -118,7 +120,7 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 0.55rem;
+  border-radius: var(--gotya-radius-button);
   padding: 0.7rem 1rem;
   font: inherit;
   text-decoration: none;
@@ -126,8 +128,9 @@
 }
 
 .primary-button {
-  background: #111827;
-  color: white;
+  background: var(--gotya-mint);
+  color: var(--gotya-navy);
+  font-weight: 900;
 }
 
 .secondary-button {
@@ -161,10 +164,10 @@ button:disabled {
 .post-detail,
 .post-form-card,
 .comments-section {
-  border: 1px solid #e2e8f0;
-  border-radius: 0.9rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1.2rem;
   background: white;
-  box-shadow: 0 8px 24px rgb(15 23 42 / 5%);
+  box-shadow: var(--gotya-shadow);
 }
 
 .post-card {
@@ -175,7 +178,8 @@ button:disabled {
 }
 
 .post-card:hover {
-  border-color: #94a3b8;
+  transform: translateY(-2px);
+  border-color: var(--gotya-mint);
 }
 
 .post-card h2 {
@@ -187,8 +191,8 @@ button:disabled {
   display: inline-flex;
   border-radius: 999px;
   padding: 0.2rem 0.65rem;
-  background: #eef2ff;
-  color: #4338ca;
+  background: rgba(92, 207, 195, .13);
+  color: #20655d;
   font-size: 0.82rem;
   font-weight: 700;
 }

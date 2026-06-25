@@ -1,8 +1,10 @@
 .mypage {
   min-height: calc(100vh - 73px);
   padding: 2.5rem 1rem 4rem;
-  color: #14213a;
-  background: #f6f8fb;
+  color: var(--gotya-navy);
+  background:
+    radial-gradient(circle at 12% 0, rgba(92, 207, 195, .11), transparent 28rem),
+    var(--gotya-gray);
 }
 
 body.modal-lock {
@@ -24,10 +26,10 @@ body.modal-lock {
 .profile-card,
 .taste-card,
 .bookmark-section {
-  border: 1px solid #dbe4f0;
-  border-radius: 1.25rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1.6rem;
   background: white;
-  box-shadow: 0 18px 48px rgb(20 33 58 / 7%);
+  box-shadow: var(--gotya-shadow-strong);
 }
 
 .profile-card {
@@ -47,7 +49,7 @@ body.modal-lock {
   height: 96px;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(135deg, #22395e, #7e9ac2);
+  background: linear-gradient(135deg, var(--gotya-navy), var(--gotya-mint));
   color: white;
   font-size: 2rem;
   font-weight: 900;
@@ -103,7 +105,7 @@ body.modal-lock {
 
 .eyebrow {
   margin: 0 0 .35rem;
-  color: #526786;
+  color: var(--gotya-mint-dark);
   font-size: .76rem;
   font-weight: 900;
   letter-spacing: .12em;
@@ -124,7 +126,7 @@ body.modal-lock {
 }
 
 .profile-edit-link {
-  border: 1px solid #d7e0ec;
+  border: 1px solid var(--gotya-border);
   border-radius: 999px;
   padding: .45rem .75rem;
   color: #14213a;
@@ -135,7 +137,8 @@ body.modal-lock {
 }
 
 .profile-edit-link:hover {
-  background: #e7eef8;
+  border-color: var(--gotya-mint);
+  background: rgba(92, 207, 195, .12);
 }
 
 .profile-card h1 {
@@ -211,8 +214,8 @@ body.modal-lock {
 .keyword-list span {
   border-radius: 999px;
   padding: .45rem .75rem;
-  background: #e7eef8;
-  color: #23476f;
+  background: rgba(92, 207, 195, .13);
+  color: #20655d;
   font-size: .86rem;
   font-weight: 800;
 }
@@ -241,7 +244,7 @@ body.modal-lock {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #5f789f;
+  background: linear-gradient(90deg, var(--gotya-mint), var(--gotya-blue));
 }
 
 .taste-start-link {
@@ -261,7 +264,7 @@ body.modal-lock {
   display: inline-flex;
   overflow: hidden;
   margin: 1.25rem 0 .35rem;
-  border: 1px solid #d9e2ee;
+  border: 1px solid var(--gotya-border);
   border-radius: .9rem;
   background: #eef3fb;
 }
@@ -276,8 +279,8 @@ body.modal-lock {
 }
 
 .collection-switch button.active {
-  color: white;
-  background: #14213a;
+  color: var(--gotya-navy);
+  background: var(--gotya-mint);
 }
 
 .bookmark-tabs {
@@ -288,7 +291,7 @@ body.modal-lock {
 }
 
 .bookmark-tabs button {
-  border: 1px solid #d9e2ee;
+  border: 1px solid var(--gotya-border);
   border-radius: 999px;
   padding: .65rem 1rem;
   color: #536176;
@@ -298,9 +301,9 @@ body.modal-lock {
 }
 
 .bookmark-tabs button.active {
-  border-color: #14213a;
-  color: white;
-  background: #14213a;
+  border-color: var(--gotya-mint);
+  color: var(--gotya-navy);
+  background: var(--gotya-mint);
 }
 
 .mypage-error {
@@ -337,7 +340,12 @@ body.modal-lock {
   background: #fff;
   color: #526786;
   font-size: 2.3rem;
-  box-shadow: 0 14px 28px rgb(20 33 58 / 12%);
+  box-shadow: var(--gotya-shadow);
+}
+
+.bookmark-card:hover .bookmark-cover {
+  transform: translateY(-4px);
+  box-shadow: var(--gotya-shadow-strong);
 }
 
 .bookmark-cover-button {
@@ -370,8 +378,8 @@ body.modal-lock {
   align-self: flex-start;
   border-radius: 999px;
   padding: .3rem .55rem;
-  background: #eef3fb;
-  color: #23476f;
+  background: rgba(92, 207, 195, .13);
+  color: #20655d;
   font-size: .72rem;
   font-weight: 900;
 }
@@ -438,7 +446,7 @@ body.modal-lock {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgb(15 26 47 / 58%);
+  background: rgb(26 31 46 / 58%);
 }
 
 .mypage-detail-modal {
@@ -448,7 +456,7 @@ body.modal-lock {
   overflow: hidden;
   width: min(900px, 100%);
   max-height: calc(100vh - 2rem);
-  border-radius: 1.25rem;
+  border-radius: 1.6rem;
   background: white;
   box-shadow: 0 26px 70px rgb(15 26 47 / 28%);
 }
@@ -517,7 +525,7 @@ body.modal-lock {
   flex: 0 0 auto;
   align-items: center;
   gap: .4rem;
-  border: 1px solid #d7e0ec;
+  border: 1px solid var(--gotya-border);
   border-radius: 999px;
   padding: .55rem .8rem;
   color: #14213a;
@@ -553,8 +561,8 @@ body.modal-lock {
 .mypage-detail-tags span {
   border-radius: 999px;
   padding: .3rem .6rem;
-  color: #23476f;
-  background: #eef3fb;
+  color: #20655d;
+  background: rgba(92, 207, 195, .13);
   font-size: .75rem;
   font-weight: 900;
 }
@@ -597,7 +605,7 @@ body.modal-lock {
 }
 
 .mypage-detail-bottom-actions a {
-  color: #f0643a;
+  color: var(--gotya-peach);
   font-weight: 900;
   text-decoration: none;
 }
@@ -631,11 +639,11 @@ body.modal-lock {
 .profile-edit-shell {
   width: min(760px, 100%);
   margin: 0 auto;
-  border: 1px solid #dbe4f0;
-  border-radius: 1.25rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1.6rem;
   padding: 1.5rem;
   background: white;
-  box-shadow: 0 18px 48px rgb(20 33 58 / 7%);
+  box-shadow: var(--gotya-shadow-strong);
 }
 
 .profile-edit-header {
@@ -665,7 +673,7 @@ body.modal-lock {
   width: 88px;
   height: 88px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #22395e, #7e9ac2);
+  background: linear-gradient(135deg, var(--gotya-navy), var(--gotya-mint));
   color: white;
   font-size: 1.8rem;
   font-weight: 900;
@@ -697,16 +705,16 @@ body.modal-lock {
 .profile-edit-form input {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #d7e0ec;
-  border-radius: .85rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1rem;
   padding: .9rem 1rem;
-  color: #14213a;
+  color: var(--gotya-navy);
   background: #fbfdff;
   font: inherit;
 }
 
 .profile-edit-form input:focus {
-  outline: 2px solid #9db4d6;
+  outline: 2px solid rgba(92, 207, 195, .48);
   outline-offset: 2px;
 }
 
@@ -727,15 +735,15 @@ body.modal-lock {
 .primary-button,
 .secondary-button {
   border: 0;
-  border-radius: .85rem;
+  border-radius: var(--gotya-radius-button);
   padding: .85rem 1.1rem;
   font-weight: 900;
   cursor: pointer;
 }
 
 .primary-button {
-  color: white;
-  background: #14213a;
+  color: var(--gotya-navy);
+  background: var(--gotya-mint);
 }
 
 .primary-button:disabled {
@@ -744,7 +752,7 @@ body.modal-lock {
 }
 
 .secondary-button {
-  color: #14213a;
+  color: var(--gotya-navy);
   background: #edf2f8;
 }
 

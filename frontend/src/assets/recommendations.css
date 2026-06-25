@@ -1,8 +1,10 @@
 .recommendation-page {
   min-height: calc(100vh - 72px);
   padding: 2.5rem 1rem 4rem;
-  background: #f6f8fb;
-  color: #14213a;
+  background:
+    radial-gradient(circle at 12% 0, rgba(92, 207, 195, .12), transparent 28rem),
+    var(--gotya-gray);
+  color: var(--gotya-navy);
 }
 
 .recommendation-container {
@@ -26,9 +28,10 @@
 .recommendation-choice-controls {
   margin-bottom: 1.5rem;
   padding: 1.25rem;
-  border: 1px solid #d9e1ec;
-  border-radius: 1rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1.35rem;
   background: white;
+  box-shadow: var(--gotya-shadow);
 }
 
 .recommendation-choice-controls,
@@ -38,23 +41,38 @@
 
 .recommendation-header h1 {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2.7rem, 6vw, 5.6rem);
+  line-height: 1.04;
+  letter-spacing: -.075em;
 }
 
 .recommendation-header p {
-  margin: 0.8rem 0 1.75rem;
+  margin: 1rem 0 2rem;
   color: #536176;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.recommendation-eyebrow {
+  margin: 0 0 .75rem !important;
+  color: var(--gotya-mint-dark) !important;
+  font-size: .76rem !important;
+  font-weight: 950;
+  letter-spacing: .16em;
 }
 
 .taste-banner {
   display: grid;
-  grid-template-columns: minmax(240px, 0.85fr) minmax(360px, 1.15fr);
+  grid-template-columns: minmax(240px, 1fr) auto;
   gap: 1.5rem 2.25rem;
-  padding: 1.75rem;
-  border: 1px solid #d9e1ec;
-  border-radius: 1.25rem;
-  background: linear-gradient(135deg, #fff 20%, #eef3fa 100%);
-  box-shadow: 0 16px 45px rgb(20 33 58 / 7%);
+  overflow: hidden;
+  padding: clamp(1.6rem, 4vw, 3rem);
+  border: 1px solid var(--gotya-border);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(92, 207, 195, .18), transparent 16rem),
+    linear-gradient(135deg, #fff 20%, #f7fbfb 100%);
+  box-shadow: var(--gotya-shadow-strong);
 }
 
 .taste-result-summary,
@@ -67,7 +85,10 @@
 .taste-result-summary strong,
 .guest-banner-copy strong {
   margin-top: 0.4rem;
-  font-size: clamp(1.35rem, 3vw, 2rem);
+  color: var(--gotya-navy);
+  font-size: clamp(1.7rem, 3.8vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: -.06em;
 }
 
 .taste-result-summary p,
@@ -78,7 +99,7 @@
 }
 
 .taste-eyebrow {
-  color: #526786;
+  color: var(--gotya-mint-dark);
   font-size: 0.84rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -114,13 +135,25 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #314769, #6c83a8);
+  background: linear-gradient(90deg, var(--gotya-mint), var(--gotya-blue));
   transition: width 0.35s ease;
 }
 
 .guest-banner-copy {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
+
+.guest-capsule-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-width: 280px;
+}
+
+.guest-capsule-preview .gotya-capsule:nth-child(1) { transform: rotate(-18deg); }
+.guest-capsule-preview .gotya-capsule:nth-child(2) { transform: rotate(10deg) translateY(-22px); }
+.guest-capsule-preview .gotya-capsule:nth-child(3) { transform: rotate(18deg); }
 
 .guest-test-cta {
   grid-column: 1 / -1;
@@ -134,9 +167,9 @@
   justify-content: center;
   min-height: 48px;
   padding: 0.75rem 1.3rem;
-  border-radius: 0.7rem;
-  background: #14213a;
-  color: white;
+  border-radius: var(--gotya-radius-button);
+  background: var(--gotya-mint);
+  color: var(--gotya-navy);
   font-weight: 800;
   text-decoration: none;
 }
@@ -160,8 +193,8 @@
 .recommendation-controls select {
   min-height: 48px;
   padding: 0.7rem 0.9rem;
-  border: 1px solid #bdc9d9;
-  border-radius: 0.7rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1rem;
   background: white;
   color: inherit;
   font: inherit;
@@ -179,9 +212,9 @@
 .recommendation-controls button {
   min-height: 48px;
   padding: 0.75rem 1.3rem;
-  border-radius: 0.7rem;
-  background: #14213a;
-  color: white;
+  border-radius: var(--gotya-radius-button);
+  background: var(--gotya-mint);
+  color: var(--gotya-navy);
   font-weight: 800;
 }
 
@@ -218,7 +251,7 @@
 .recommendation-profile {
   margin: 1.5rem 0;
   padding: 1rem 1.25rem;
-  border-left: 4px solid #14213a;
+  border-left: 4px solid var(--gotya-mint);
   background: white;
 }
 
@@ -229,17 +262,17 @@
 
 .recommendation-box {
   overflow: hidden;
-  border: 1px solid #d7e0eb;
-  border-radius: 1.15rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: 1.8rem;
   background: white;
-  box-shadow: 0 16px 45px rgb(20 33 58 / 8%);
+  box-shadow: var(--gotya-shadow-strong);
 }
 
 .recommendation-tabs {
   display: flex;
   padding: 0 1.4rem;
-  border-bottom: 1px solid #dfe6ef;
-  background: #f9fbfd;
+  border-bottom: 1px solid var(--gotya-border);
+  background: rgba(245, 246, 248, .72);
 }
 
 .recommendation-tabs button {
@@ -262,15 +295,15 @@
 }
 
 .recommendation-tabs button.active {
-  color: #14213a;
+  color: var(--gotya-navy);
 }
 
 .recommendation-tabs button.active::after {
-  background: #14213a;
+  background: var(--gotya-mint);
 }
 
 .recommendation-box-content {
-  padding: 1.5rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
 }
 
 .recommendation-box-heading {
@@ -293,7 +326,7 @@
 .recommendation-grid {
   display: grid;
   grid-template-columns: repeat(var(--visible-count), minmax(0, 1fr));
-  gap: 1rem;
+  gap: clamp(1rem, 2vw, 1.6rem);
 }
 
 .recommendation-grid.show-all {
@@ -313,13 +346,18 @@
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: contain;
-  border-radius: .75rem;
+  border-radius: 1.1rem;
   background: #fff;
-  box-shadow: 0 14px 28px rgba(20, 33, 58, .12);
+  box-shadow: var(--gotya-shadow);
+}
+
+.recommendation-card:hover img {
+  transform: translateY(-4px);
+  box-shadow: var(--gotya-shadow-strong);
 }
 
 .recommendation-card-body {
-  padding: .75rem .15rem 0;
+  padding: .8rem .15rem 0;
 }
 
 .recommendation-card-body p {
@@ -358,7 +396,7 @@
 .more-button {
   padding: 0.45rem 0;
   background: transparent;
-  color: #14213a;
+  color: var(--gotya-navy);
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -379,10 +417,10 @@
 .carousel-controls button {
   width: 42px;
   height: 42px;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.65rem;
+  border: 1px solid var(--gotya-border);
+  border-radius: .9rem;
   background: white;
-  color: #14213a;
+  color: var(--gotya-mint-dark);
   font-size: 1.2rem;
 }
 
