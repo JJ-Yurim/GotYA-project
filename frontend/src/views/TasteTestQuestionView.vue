@@ -45,7 +45,7 @@ async function goNext() {
 
   try {
     await tasteTestStore.submitTest()
-    await router.push({ name: 'recommendations' })
+    await router.push({ name: 'taste-test-recommendations' })
   } catch {
     // 제출 오류 메시지는 스토어 상태로 화면에 표시됩니다.
   }

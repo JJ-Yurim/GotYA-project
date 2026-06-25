@@ -65,8 +65,7 @@ const router = createRouter({
     },
     {
       path: '/recommendations',
-      name: 'recommendations',
-      component: RecommendationView,
+      redirect: { name: 'taste-test-recommendations' },
     },
     {
       path: '/mypage',
@@ -91,9 +90,14 @@ const router = createRouter({
       component: TasteTestQuestionView,
     },
     {
+      path: '/taste-test/recommendations',
+      name: 'taste-test-recommendations',
+      component: RecommendationView,
+    },
+    {
       path: '/taste-test/result',
       name: 'taste-test-result',
-      redirect: { name: 'recommendations' },
+      redirect: { name: 'taste-test-recommendations' },
     },
   ],
 })

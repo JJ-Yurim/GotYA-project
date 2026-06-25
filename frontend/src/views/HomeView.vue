@@ -15,8 +15,8 @@
           <RouterLink class="home-primary-link" to="/taste-test">
             오늘의 GotYA 뽑기
           </RouterLink>
-          <RouterLink class="home-secondary-link" to="/recommendations">
-            AI 추천 둘러보기
+          <RouterLink class="home-secondary-link" to="/taste-test/recommendations">
+            GotYA 추천 둘러보기
           </RouterLink>
         </div>
       </div>

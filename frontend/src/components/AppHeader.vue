@@ -30,10 +30,6 @@ async function handleLogout() {
       <RouterLink to="/movies">영화</RouterLink>
       <RouterLink to="/books">도서</RouterLink>
       <RouterLink to="/cultures">문화생활</RouterLink>
-      <RouterLink class="ai-link" to="/recommendations">
-        AI 추천
-        <span>AI</span>
-      </RouterLink>
       <RouterLink to="/community">커뮤니티</RouterLink>
     </nav>
 
@@ -172,19 +168,6 @@ async function handleLogout() {
 .primary-nav a.router-link-active::after,
 .primary-nav a.router-link-exact-active::after {
   background: #2563eb;
-}
-
-.ai-link span {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1rem;
-  height: 1rem;
-  border-radius: 0.3rem;
-  background: #2563eb;
-  color: #fff;
-  font-size: 0.58rem;
-  font-weight: 950;
-  line-height: 1;
 }
 
 .header-actions {
