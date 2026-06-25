@@ -149,8 +149,7 @@ function itemMetaText(item, type) {
 }
 
 function cardTags(item, type) {
-  if (type === 'movie') return item.metadata?.genres || []
-  if (type === 'book') return item.metadata?.categories || []
+  if (type !== 'culture') return []
   return [
     hiddenCultureMainTags.has(item.metadata?.main_category) ? null : item.metadata?.main_category,
     item.metadata?.sub_category,
@@ -204,8 +203,7 @@ async function syncBookmarkForContent(contentItemId, shouldBookmark) {
 
 function detailTags(item) {
   if (!item) return []
-  if (activeDetailType.value === 'movie') return item.genres?.map((genre) => genre.name) || []
-  if (activeDetailType.value === 'book') return item.categories?.map((category) => category.name) || []
+  if (activeDetailType.value !== 'culture') return []
   return [
     hiddenCultureMainTags.has(item.main_category) ? null : item.main_category,
     item.sub_category,
@@ -457,7 +455,7 @@ onBeforeUnmount(() => {
                 {{ isCardLiked(item) ? '♥' : '♡' }}
               </button>
             </div>
-            <div class="home-card-tags">
+            <div v-if="cardTags(item, section.key).length" class="home-card-tags">
               <span v-for="tag in cardTags(item, section.key).slice(0, 2)" :key="tag">{{ tag }}</span>
             </div>
             <p>{{ itemMetaText(item, section.key) }}</p>
@@ -493,10 +491,11 @@ onBeforeUnmount(() => {
                   <h2>{{ contentStore.currentDetail.title }}</h2>
                 </div>
                 <button
+                  v-if="authStore.isAuthenticated"
                   type="button"
                   class="home-detail-like"
                   :class="{ active: detailHeartActive }"
-                  :disabled="!authStore.isAuthenticated || detailFeedbackLoading"
+                  :disabled="detailFeedbackLoading"
                   :aria-label="detailHeartActive ? '찜하기 해제' : '찜하기'"
                   :title="detailHeartActive ? '찜하기 해제' : '찜하기'"
                   @click="submitDetailFeedback('like')"
@@ -505,7 +504,7 @@ onBeforeUnmount(() => {
                   <strong>{{ likeCount.toLocaleString() }}</strong>
                 </button>
               </div>
-              <div class="home-detail-tags">
+              <div v-if="detailTags(contentStore.currentDetail).length" class="home-detail-tags">
                 <span v-for="tag in detailTags(contentStore.currentDetail)" :key="tag">{{ tag }}</span>
               </div>
 
@@ -531,10 +530,7 @@ onBeforeUnmount(() => {
                 {{ contentStore.currentDetail.summary }}
               </p>
               <div class="home-detail-actions">
-                <p v-if="!authStore.isAuthenticated" class="home-detail-action-note">
-                  로그인한 뒤 찜하기와 다시 보지 않기를 사용할 수 있어요.
-                </p>
-                <p v-else-if="detailFeedbackError" class="home-detail-action-error">
+                <p v-if="authStore.isAuthenticated && detailFeedbackError" class="home-detail-action-error">
                   {{ detailFeedbackError }}
                 </p>
               </div>
@@ -549,10 +545,11 @@ onBeforeUnmount(() => {
                   원문 페이지 보기 ↗
                 </a>
                 <button
+                  v-if="authStore.isAuthenticated"
                   type="button"
                   class="home-hide-content-button"
                   :class="{ active: feedbackType === 'dislike' }"
-                  :disabled="!authStore.isAuthenticated || detailFeedbackLoading"
+                  :disabled="detailFeedbackLoading"
                   @click="submitDetailFeedback('dislike')"
                 >
                   이 콘텐츠 다시 보지 않기

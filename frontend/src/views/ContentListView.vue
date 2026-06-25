@@ -116,7 +116,7 @@ const pageConfigs = {
 }
 
 const config = computed(() => pageConfigs[props.contentType])
-const cultureAreaOrder = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주']
+const cultureAreaOrder = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '전남', '전북', '경북', '경남', '충남', '충북', '제주']
 const cultureAreaLabels = {
   서울: '서울',
   부산: '부산',
@@ -128,14 +128,18 @@ const cultureAreaLabels = {
   세종: '세종',
   경기: '경기도',
   강원: '강원도',
-  충북: '충청북도',
-  충남: '충청남도',
-  전북: '전북특별자치도',
-  전남: '전라남도',
-  경북: '경상북도',
-  경남: '경상남도',
+  충북: '충북',
+  충남: '충남',
+  전북: '전북',
+  전남: '전남',
+  경북: '경북',
+  경남: '경남',
   제주: '제주도',
 }
+const cultureAreaAliases = Object.fromEntries(
+  Object.entries(cultureAreaLabels).map(([area, label]) => [label, area]),
+)
+const normalizeCultureArea = (area) => cultureAreaAliases[area] || area
 const categoryOptions = computed(() => (
   props.contentType === 'books'
     ? [['__ebook', 'Ebook'], ...config.value.categories]
@@ -149,8 +153,12 @@ const searchScopeOptions = computed(() => {
 const cultureRegionOptions = computed(() => {
   if (props.contentType !== 'cultures') return []
 
-  const summaryAreas = contentStore.regionSummaries.map((region) => region.area).filter(Boolean)
-  const itemAreas = contentStore.mapItems.map((item) => item.place?.area).filter(Boolean)
+  const summaryAreas = contentStore.regionSummaries
+    .map((region) => normalizeCultureArea(region.area))
+    .filter(Boolean)
+  const itemAreas = contentStore.mapItems
+    .map((item) => normalizeCultureArea(item.place?.area))
+    .filter(Boolean)
   const areas = new Set([...cultureAreaOrder, ...summaryAreas, ...itemAreas])
 
   return [...areas].sort((a, b) => {
@@ -268,8 +276,7 @@ function recommendationMetaText(item) {
 }
 
 function recommendationTags(item) {
-  if (props.contentType === 'movies') return item.metadata?.genres || []
-  if (props.contentType === 'books') return item.metadata?.categories || []
+  if (props.contentType !== 'cultures') return []
   if (item.metadata?.main_category === '공연') return [item.metadata?.sub_category].filter(Boolean)
   return [item.metadata?.main_category || item.metadata?.sub_category].filter(Boolean)
 }
@@ -349,8 +356,7 @@ async function hydrateCardLikeStatus(items) {
 }
 
 function tags(item) {
-  if (props.contentType === 'movies') return item.genres?.map((genre) => genre.name) || []
-  if (props.contentType === 'books') return item.categories?.map((category) => category.name) || []
+  if (props.contentType !== 'cultures') return []
   if (item.main_category === '공연') return [item.sub_category].filter(Boolean)
   return [item.main_category || item.sub_category].filter(Boolean)
 }
@@ -881,7 +887,7 @@ onBeforeUnmount(() => {
                 </button>
               </div>
               <div class="mini-content-caption">
-                <div class="tag-row mini-tags">
+                <div v-if="recommendationTags(item).length" class="tag-row mini-tags">
                   <span v-for="tag in recommendationTags(item).slice(0, 2)" :key="tag">{{ tag }}</span>
                 </div>
                 <p>{{ recommendationMetaText(item) }}</p>
@@ -1022,7 +1028,7 @@ onBeforeUnmount(() => {
                 v-for="region in cultureRegionOptions"
                 :key="region"
                 type="button"
-                :class="{ active: selectedMapArea === region, compact: cultureAreaLabel(region).length <= 2 }"
+                :class="{ active: selectedMapArea === region, compact: cultureAreaLabel(region).length <= 3 }"
                 @click="selectCultureRegionFilter(region)"
               >
                 {{ cultureAreaLabel(region) }}
@@ -1067,7 +1073,7 @@ onBeforeUnmount(() => {
                   </button>
                 </div>
                 <div class="card-body">
-                  <div class="tag-row"><span v-for="tag in tags(item).slice(0, 2)" :key="tag">{{ tag }}</span></div>
+                  <div v-if="tags(item).length" class="tag-row"><span v-for="tag in tags(item).slice(0, 2)" :key="tag">{{ tag }}</span></div>
                   <h3>{{ item.title }}</h3>
                   <p class="card-meta"><span v-for="meta in itemMeta(item).filter(Boolean)" :key="meta">{{ meta }}</span></p>
                 </div>
@@ -1106,10 +1112,11 @@ onBeforeUnmount(() => {
                   </p>
                 </div>
                 <button
+                  v-if="authStore.isAuthenticated"
                   type="button"
                   class="heart-button"
                   :class="{ active: feedbackType === 'like' }"
-                  :disabled="!authStore.isAuthenticated || feedbackLoading || bookmarkLoading"
+                  :disabled="feedbackLoading || bookmarkLoading"
                   :aria-label="feedbackType === 'like' ? '좋아요 해제' : '좋아요'"
                   :title="feedbackType === 'like' ? '좋아요 해제' : '좋아요'"
                   @click="submitFeedback('like')"
@@ -1118,7 +1125,7 @@ onBeforeUnmount(() => {
                   <strong>{{ likeCount.toLocaleString() }}</strong>
                 </button>
               </div>
-              <div class="tag-row detail-tags"><span v-for="tag in tags(contentStore.currentDetail)" :key="tag">{{ tag }}</span></div>
+              <div v-if="tags(contentStore.currentDetail).length" class="tag-row detail-tags"><span v-for="tag in tags(contentStore.currentDetail)" :key="tag">{{ tag }}</span></div>
               <dl v-if="contentType === 'movies'" class="detail-facts">
                 <div><dt>개봉일</dt><dd>{{ formatDate(contentStore.currentDetail.release_date) }}</dd></div>
                 <div><dt>평점</dt><dd>★ {{ contentStore.currentDetail.vote_average?.toFixed(1) }}</dd></div>
@@ -1134,20 +1141,18 @@ onBeforeUnmount(() => {
               </dl>
               <p v-if="contentStore.currentDetail.summary" class="detail-summary">{{ contentStore.currentDetail.summary }}</p>
               <div class="detail-actions">
-                <p v-if="!authStore.isAuthenticated" class="detail-action-note">
-                  로그인한 뒤 좋아요와 다시 보지 않기를 사용할 수 있어요.
-                </p>
-                <p v-else-if="bookmarkError || feedbackError" class="detail-action-error">
+                <p v-if="authStore.isAuthenticated && (bookmarkError || feedbackError)" class="detail-action-error">
                   {{ bookmarkError || feedbackError }}
                 </p>
               </div>
               <div class="detail-bottom-actions">
                 <a v-if="contentStore.currentDetail.source_url" class="source-link" :href="contentStore.currentDetail.source_url" target="_blank" rel="noopener noreferrer">원문 페이지 보기 ↗</a>
                 <button
+                  v-if="authStore.isAuthenticated"
                   type="button"
                   class="hide-content-button"
                   :class="{ active: feedbackType === 'dislike' }"
-                  :disabled="!authStore.isAuthenticated || feedbackLoading || bookmarkLoading"
+                  :disabled="feedbackLoading || bookmarkLoading"
                   @click="submitFeedback('dislike')"
                 >
                   이 콘텐츠 다시 보지 않기
