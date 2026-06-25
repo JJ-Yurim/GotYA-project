@@ -38,57 +38,15 @@ async function handleLogout() {
     </nav>
 
     <div class="header-actions" aria-label="사용자 메뉴">
-      <RouterLink class="icon-action search-action" to="/contents" aria-label="콘텐츠 검색">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m21 21-4.35-4.35m2.35-5.15a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" />
-        </svg>
-      </RouterLink>
-      <RouterLink class="icon-action" to="/community" aria-label="커뮤니티">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 17v-5" />
-          <path d="M12 8h.01" />
-        </svg>
-      </RouterLink>
-      <RouterLink
-        v-if="authStore.isAuthenticated"
-        class="icon-action"
-        to="/mypage"
-        :aria-label="`${authStore.user.nickname}님 마이페이지`"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20 21a8 8 0 0 0-16 0" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
-      </RouterLink>
-      <RouterLink v-else class="icon-action" to="/login" aria-label="로그인">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20 21a8 8 0 0 0-16 0" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
-      </RouterLink>
-      <RouterLink class="icon-action" to="/cultures/map" aria-label="문화지도">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9 18 3 21V6l6-3 6 3 6-3v15l-6 3-6-3Z" />
-          <path d="M9 3v15" />
-          <path d="M15 6v15" />
-        </svg>
-      </RouterLink>
-      <span class="language-chip" aria-label="언어">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M2 12h20" />
-          <path d="M12 2a15 15 0 0 1 0 20" />
-          <path d="M12 2a15 15 0 0 0 0 20" />
-        </svg>
-        한국어
-        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </span>
-      <span v-if="authStore.isAuthenticated" class="user-name">{{ authStore.user.nickname }}님</span>
-      <button v-if="authStore.isAuthenticated" class="text-action" type="button" @click="handleLogout">로그아웃</button>
-      <RouterLink v-else class="text-action" to="/signup">회원가입</RouterLink>
+      <template v-if="authStore.isAuthenticated">
+        <span class="user-name">{{ authStore.user.nickname }}님</span>
+        <RouterLink class="text-action" to="/mypage">마이페이지</RouterLink>
+        <button class="text-action" type="button" @click="handleLogout">로그아웃</button>
+      </template>
+      <template v-else>
+        <RouterLink class="text-action" to="/login">로그인</RouterLink>
+        <RouterLink class="text-action" to="/signup">회원가입</RouterLink>
+      </template>
     </div>
   </header>
 </template>
@@ -183,64 +141,6 @@ async function handleLogout() {
   min-width: 0;
 }
 
-.icon-action,
-.language-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #20242d;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.icon-action {
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 999px;
-}
-
-.icon-action svg,
-.language-chip svg {
-  width: 1.35rem;
-  height: 1.35rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-.icon-action:hover,
-.language-chip:hover {
-  color: #2563eb;
-  background: rgba(37, 99, 235, 0.08);
-}
-
-.search-action {
-  background: #2563eb;
-  color: #fff;
-  box-shadow: 0 10px 18px rgba(37, 99, 235, 0.18);
-}
-
-.search-action:hover {
-  color: #fff;
-  background: #1d4ed8;
-  transform: translateY(-1px);
-}
-
-.language-chip {
-  gap: 0.32rem;
-  border-radius: 999px;
-  padding: 0.45rem 0.1rem 0.45rem 0.25rem;
-  font-size: 0.92rem;
-  font-weight: 720;
-}
-
-.language-chip .chevron {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-
 .user-name {
   flex: none;
   color: #3f4858;
@@ -263,6 +163,12 @@ async function handleLogout() {
 }
 
 .text-action:hover {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.text-action.router-link-active,
+.text-action.router-link-exact-active {
   color: #2563eb;
   background: rgba(37, 99, 235, 0.08);
 }
@@ -311,22 +217,6 @@ async function handleLogout() {
 
   .header-actions {
     gap: 0.35rem;
-  }
-
-  .icon-action {
-    width: 2rem;
-    height: 2rem;
-  }
-
-  .icon-action svg,
-  .language-chip svg {
-    width: 1.15rem;
-    height: 1.15rem;
-  }
-
-  .language-chip,
-  .user-name {
-    display: none;
   }
 
   .text-action {

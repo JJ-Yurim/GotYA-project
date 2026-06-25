@@ -27,17 +27,28 @@ class BookListAPIView(ListAPIView):
             "categories"
         )
         search = self.request.query_params.get("search", "").strip()
+        search_scope = self.request.query_params.get("search_scope", "all").strip()
         category = self.request.query_params.get("category", "").strip()
         has_ebook = self.request.query_params.get("has_ebook")
         sort = self.request.query_params.get("sort", "popular")
 
         if search:
-            queryset = queryset.filter(
-                Q(content_item__title__icontains=search)
-                | Q(author__icontains=search)
-                | Q(publisher__icontains=search)
-                | Q(content_item__summary__icontains=search)
-            )
+            search_filters = {
+                "title": Q(content_item__title__icontains=search),
+                "summary": Q(content_item__summary__icontains=search),
+                "author": Q(author__icontains=search),
+                "all": (
+                    Q(content_item__title__icontains=search)
+                    | Q(author__icontains=search)
+                    | Q(publisher__icontains=search)
+                    | Q(content_item__summary__icontains=search)
+                ),
+            }
+            if search_scope not in search_filters:
+                raise ValidationError({
+                    "search_scope": "all, title, summary, author 중 하나여야 합니다."
+                })
+            queryset = queryset.filter(search_filters[search_scope])
         if category:
             if category.isdigit():
                 queryset = queryset.filter(categories__aladin_category_id=int(category))

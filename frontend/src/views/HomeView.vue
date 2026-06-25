@@ -5,14 +5,21 @@ import api from '../api'
 import { useAuthStore } from '../stores/auth'
 import { useContentsStore } from '../stores/contents'
 import { useRecommendationStore } from '../stores/recommendations'
+import { useTasteTestStore } from '../stores/tasteTest'
 import gachaImage from '../assets/images/gotYA_machine.png'
 
 const authStore = useAuthStore()
 const contentStore = useContentsStore()
 const recommendationStore = useRecommendationStore()
+const tasteTestStore = useTasteTestStore()
 const selectedTaste = ref('')
 const modalOpen = ref(false)
 const activeDetailType = ref('')
+const activeDetailContentItemId = ref(null)
+const feedbackType = ref(null)
+const likeCount = ref(0)
+const detailFeedbackLoading = ref(false)
+const detailFeedbackError = ref('')
 const likedContentIds = ref(new Set())
 const cardFeedbackLoadingIds = ref(new Set())
 
@@ -77,6 +84,32 @@ const recommendationSections = computed(() => {
 const activeDetailConfig = computed(() => (
   detailConfigs[activeDetailType.value] || detailConfigs.movie
 ))
+const hasSavedTasteResult = computed(() => Boolean(tasteTestStore.latestResult))
+const shouldShowTasteFilters = computed(() => authStore.isAuthenticated && hasSavedTasteResult.value)
+const myTasteType = computed(() => (
+  tasteTestStore.latestResult?.result?.code
+  || recommendationStore.result?.profile?.result_taste_type
+  || recommendationStore.result?.profile?.taste_type
+  || ''
+))
+const myTasteLabel = computed(() => (
+  tasteTestStore.latestResult?.result?.name
+  || recommendationStore.result?.profile?.result_taste_label
+  || recommendationStore.result?.profile?.taste_label
+  || '내 취향'
+))
+const myTasteOption = computed(() => (
+  myTasteType.value ? { value: myTasteType.value, label: myTasteLabel.value } : null
+))
+const otherTasteOptions = computed(() => (
+  myTasteType.value
+    ? tasteOptions.filter((option) => option.value !== myTasteType.value)
+    : []
+))
+const detailHeartActive = computed(() => {
+  const contentItemId = detailContentItemId()
+  return feedbackType.value === 'like' || (contentItemId ? likedContentIds.value.has(contentItemId) : false)
+})
 
 function formatCompactDate(value) {
   if (!value) return ''
@@ -135,6 +168,23 @@ function markContentLiked(contentItemId, isLiked) {
   likedContentIds.value = next
 }
 
+function detailContentItemId() {
+  return activeDetailContentItemId.value || contentStore.currentDetail?.content_item_id || null
+}
+
+async function syncBookmarkForContent(contentItemId, shouldBookmark) {
+  if (!authStore.isAuthenticated || !contentItemId) return
+
+  const { data } = await api.get('/tastes/bookmarks/status/', {
+    params: { content_item_id: contentItemId },
+  })
+  if (Boolean(data.bookmarked) !== shouldBookmark) {
+    await api.post('/tastes/bookmarks/toggle/', {
+      content_item_id: contentItemId,
+    })
+  }
+}
+
 function detailTags(item) {
   if (!item) return []
   if (activeDetailType.value === 'movie') return item.genres?.map((genre) => genre.name) || []
@@ -147,11 +197,31 @@ async function openDetail(item, type) {
   if (!id) return
 
   activeDetailType.value = type
+  activeDetailContentItemId.value = item.content_item_id || null
+  feedbackType.value = null
+  likeCount.value = 0
+  detailFeedbackLoading.value = false
+  detailFeedbackError.value = ''
   modalOpen.value = true
   document.body.classList.add('modal-lock')
 
   try {
     await contentStore.fetchDetail(detailConfigs[type].endpoint, id)
+    const contentItemId = detailContentItemId()
+    if (contentItemId) {
+      const { data } = await api.get('/tastes/feedback/status/', {
+        params: { content_item_id: contentItemId },
+      })
+      likeCount.value = Number(data.like_count || 0)
+      feedbackType.value = data.feedback_type || null
+      markContentLiked(contentItemId, feedbackType.value === 'like')
+    }
+    if (authStore.isAuthenticated && contentItemId) {
+      const { data } = await api.get('/tastes/bookmarks/status/', {
+        params: { content_item_id: contentItemId },
+      })
+      markContentLiked(contentItemId, Boolean(data.bookmarked) || feedbackType.value === 'like')
+    }
   } catch {
     // 상세 조회 실패 메시지는 contentStore.error로 표시한다.
   }
@@ -167,7 +237,9 @@ async function toggleCardLike(item) {
       content_item_id: contentItemId,
       feedback_type: 'like',
     })
-    markContentLiked(contentItemId, data.feedback_type === 'like')
+    const isLiked = data.feedback_type === 'like'
+    markContentLiked(contentItemId, isLiked)
+    await syncBookmarkForContent(contentItemId, isLiked)
   } catch {
     // 홈 카드에서는 좋아요 실패 메시지를 별도로 노출하지 않는다.
   } finally {
@@ -175,9 +247,48 @@ async function toggleCardLike(item) {
   }
 }
 
+async function submitDetailFeedback(nextFeedbackType) {
+  if (!authStore.isAuthenticated || detailFeedbackLoading.value) return
+
+  const contentItemId = detailContentItemId()
+  if (!contentItemId) return
+
+  detailFeedbackLoading.value = true
+  detailFeedbackError.value = ''
+  try {
+    const { data } = await api.post('/tastes/feedback/', {
+      content_item_id: contentItemId,
+      feedback_type: nextFeedbackType,
+    })
+    likeCount.value = Number(data.like_count || 0)
+    feedbackType.value = data.feedback_type || null
+    const isLiked = feedbackType.value === 'like'
+    markContentLiked(contentItemId, isLiked)
+    await syncBookmarkForContent(contentItemId, isLiked)
+    if (nextFeedbackType === 'dislike') {
+      await syncBookmarkForContent(contentItemId, false)
+      recommendationStore.resetRecommendations()
+    }
+  } catch (error) {
+    detailFeedbackError.value = (
+      error.response?.data?.content_item_id?.[0]
+      || error.response?.data?.feedback_type?.[0]
+      || error.response?.data?.detail
+      || '반응을 저장하지 못했습니다.'
+    )
+  } finally {
+    detailFeedbackLoading.value = false
+  }
+}
+
 function closeDetail() {
   modalOpen.value = false
   activeDetailType.value = ''
+  activeDetailContentItemId.value = null
+  feedbackType.value = null
+  likeCount.value = 0
+  detailFeedbackLoading.value = false
+  detailFeedbackError.value = ''
   contentStore.clearDetail()
   document.body.classList.remove('modal-lock')
 }
@@ -202,8 +313,26 @@ function toggleTaste(tasteType) {
   void loadRecommendations(nextTasteType)
 }
 
-onMounted(() => {
+function selectMyTaste() {
   void loadRecommendations('')
+}
+
+async function prepareHome() {
+  selectedTaste.value = ''
+  if (authStore.token) {
+    try {
+      await tasteTestStore.fetchLatestResult()
+    } catch {
+      tasteTestStore.latestResult = null
+    }
+  } else {
+    tasteTestStore.latestResult = null
+  }
+  void loadRecommendations('')
+}
+
+onMounted(() => {
+  void prepareHome()
 })
 
 onBeforeUnmount(() => {
@@ -238,9 +367,22 @@ onBeforeUnmount(() => {
     </section>
 
     <section class="home-content-shell">
-      <section class="taste-filter-section" aria-label="취향 추천 선택">
+      <section v-if="shouldShowTasteFilters" class="taste-filter-section" aria-label="취향 추천 선택">
+        <div v-if="myTasteOption" class="home-my-taste">
+          <span>MY PICK</span>
+          <button
+            type="button"
+            class="taste-filter-button"
+            :class="{ active: !selectedTaste }"
+            @click="selectMyTaste"
+          >
+            {{ myTasteOption.label }}
+          </button>
+        </div>
+        <i v-if="myTasteOption && otherTasteOptions.length" class="home-taste-divider" aria-hidden="true"></i>
+        <span class="home-taste-label">오늘의 PICK</span>
         <button
-          v-for="taste in tasteOptions"
+          v-for="taste in otherTasteOptions"
           :key="taste.value"
           type="button"
           class="taste-filter-button"
@@ -322,8 +464,24 @@ onBeforeUnmount(() => {
               <div v-else class="home-detail-fallback">{{ activeDetailConfig.icon }}</div>
             </div>
             <div class="home-detail-content">
-              <p class="home-detail-kind">{{ activeDetailConfig.label }}</p>
-              <h2>{{ contentStore.currentDetail.title }}</h2>
+              <div class="home-detail-title-row">
+                <div>
+                  <p class="home-detail-kind">{{ activeDetailConfig.label }}</p>
+                  <h2>{{ contentStore.currentDetail.title }}</h2>
+                </div>
+                <button
+                  type="button"
+                  class="home-detail-like"
+                  :class="{ active: detailHeartActive }"
+                  :disabled="!authStore.isAuthenticated || detailFeedbackLoading"
+                  :aria-label="detailHeartActive ? '찜하기 해제' : '찜하기'"
+                  :title="detailHeartActive ? '찜하기 해제' : '찜하기'"
+                  @click="submitDetailFeedback('like')"
+                >
+                  <span aria-hidden="true">{{ detailHeartActive ? '♥' : '♡' }}</span>
+                  <strong>{{ likeCount.toLocaleString() }}</strong>
+                </button>
+              </div>
               <div class="home-detail-tags">
                 <span v-for="tag in detailTags(contentStore.currentDetail)" :key="tag">{{ tag }}</span>
               </div>
@@ -349,15 +507,34 @@ onBeforeUnmount(() => {
               <p v-if="contentStore.currentDetail.summary" class="home-detail-summary">
                 {{ contentStore.currentDetail.summary }}
               </p>
-              <a
-                v-if="contentStore.currentDetail.source_url"
-                class="home-source-link"
-                :href="contentStore.currentDetail.source_url"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                원문 페이지 보기 ↗
-              </a>
+              <div class="home-detail-actions">
+                <p v-if="!authStore.isAuthenticated" class="home-detail-action-note">
+                  로그인한 뒤 찜하기와 다시 보지 않기를 사용할 수 있어요.
+                </p>
+                <p v-else-if="detailFeedbackError" class="home-detail-action-error">
+                  {{ detailFeedbackError }}
+                </p>
+              </div>
+              <div class="home-detail-bottom-actions">
+                <a
+                  v-if="contentStore.currentDetail.source_url"
+                  class="home-source-link"
+                  :href="contentStore.currentDetail.source_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  원문 페이지 보기 ↗
+                </a>
+                <button
+                  type="button"
+                  class="home-hide-content-button"
+                  :class="{ active: feedbackType === 'dislike' }"
+                  :disabled="!authStore.isAuthenticated || detailFeedbackLoading"
+                  @click="submitDetailFeedback('dislike')"
+                >
+                  이 콘텐츠 다시 보지 않기
+                </button>
+              </div>
             </div>
           </template>
         </section>
@@ -494,9 +671,38 @@ onBeforeUnmount(() => {
 .taste-filter-section {
   display: flex;
   overflow-x: auto;
+  align-items: center;
   justify-content: center;
   gap: 0.8rem;
   padding: 0.25rem 0 0.5rem;
+}
+
+.home-my-taste {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.home-my-taste span,
+.home-taste-label {
+  flex: 0 0 auto;
+  color: #667085;
+  font-size: 0.9rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.home-my-taste span {
+  color: var(--gotya-mint-dark);
+}
+
+.home-taste-divider {
+  flex: 0 0 auto;
+  width: 2px;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: rgba(102, 112, 133, 0.28);
 }
 
 .taste-filter-button {
@@ -540,6 +746,11 @@ onBeforeUnmount(() => {
   padding: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.home-recommendation-section + .home-recommendation-section {
+  border-top: 1px solid rgba(102, 112, 133, 0.22);
+  padding-top: 2.4rem;
 }
 
 .home-section-heading {
@@ -703,10 +914,10 @@ onBeforeUnmount(() => {
 .home-detail-modal {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  grid-template-columns: 39% minmax(0, 1fr);
   overflow: hidden;
-  width: min(920px, 100%);
-  max-height: min(760px, calc(100vh - 4rem));
+  width: min(1152px, calc((100vh - 4rem) * 4 / 3), calc(100vw - 4rem));
+  aspect-ratio: 4 / 3;
   border-radius: 1.6rem;
   background: #fff;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
@@ -739,7 +950,8 @@ onBeforeUnmount(() => {
 
 .home-detail-cover {
   display: grid;
-  min-height: 520px;
+  min-width: 0;
+  min-height: 0;
   place-items: center;
   background: #f5f6f8;
 }
@@ -748,8 +960,10 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: 100%;
-  max-height: 720px;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  object-position: center;
 }
 
 .home-detail-fallback {
@@ -757,7 +971,11 @@ onBeforeUnmount(() => {
 }
 
 .home-detail-content {
-  overflow-y: auto;
+  display: flex;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
   padding: 3.2rem 3rem 2.6rem;
 }
 
@@ -767,16 +985,73 @@ onBeforeUnmount(() => {
   font-weight: 900;
 }
 
+.home-detail-title-row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.home-detail-title-row > div {
+  min-width: 0;
+}
+
 .home-detail-content h2 {
+  overflow-y: auto;
+  max-height: 2.45em;
   margin: 0;
   color: var(--gotya-navy);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-size: 1.4rem;
   line-height: 1.2;
   letter-spacing: -0.05em;
 }
 
+.home-detail-like {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 4.6rem;
+  border: 1px solid rgba(102, 112, 133, 0.2);
+  border-radius: 999px;
+  padding: 0.45rem 0.7rem;
+  background: #fff;
+  color: #667085;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.home-detail-like span {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.home-detail-like strong {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.home-detail-like:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 18px rgba(39, 55, 77, 0.12);
+}
+
+.home-detail-like.active {
+  border-color: #e25563;
+  color: #e25563;
+}
+
+.home-detail-like:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .home-detail-tags {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: wrap;
   gap: 0.4rem;
   margin: 1rem 0 1.4rem;
@@ -793,6 +1068,7 @@ onBeforeUnmount(() => {
 
 .home-detail-facts {
   display: grid;
+  flex: 0 0 auto;
   gap: 0.65rem;
   margin: 0 0 1.5rem;
   border-radius: 1rem;
@@ -817,15 +1093,76 @@ onBeforeUnmount(() => {
 }
 
 .home-detail-summary {
-  margin: 0 0 2rem;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+  margin: 0;
+  padding-right: 0.55rem;
   color: #3f4858;
   line-height: 1.75;
+}
+
+.home-detail-actions {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.home-detail-action-note,
+.home-detail-action-error {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.home-detail-action-note {
+  color: #667085;
+}
+
+.home-detail-action-error {
+  color: #c94d4d;
+}
+
+.home-detail-bottom-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .home-source-link {
   color: #ff5c35;
   font-weight: 900;
   text-decoration: none;
+}
+
+.home-hide-content-button {
+  margin-left: auto;
+  border: 1px solid transparent;
+  border-radius: 0.8rem;
+  padding: 0.68rem 0.9rem;
+  background: transparent;
+  color: #667085;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.home-hide-content-button:hover:not(:disabled) {
+  background: #f5f6f8;
+  color: var(--gotya-navy);
+}
+
+.home-hide-content-button.active {
+  background: #f5eeee;
+  color: #c94d4d;
+}
+
+.home-hide-content-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 @media (max-width: 1200px) {
@@ -880,12 +1217,27 @@ onBeforeUnmount(() => {
   }
 
   .home-detail-modal {
-    grid-template-columns: 1fr;
-    overflow-y: auto;
+    grid-template-columns: 39% minmax(0, 1fr);
+    width: min(100%, calc((100vh - 2rem) * 4 / 3));
+    aspect-ratio: 4 / 3;
   }
 
   .home-detail-cover {
-    min-height: 360px;
+    min-height: 0;
+  }
+
+  .home-detail-title-row {
+    align-items: flex-start;
+  }
+
+  .home-detail-bottom-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .home-hide-content-button {
+    margin-left: 0;
+    text-align: center;
   }
 }
 

@@ -6,6 +6,7 @@ import api from '../api'
 import { useAuthStore } from '../stores/auth'
 import { useContentsStore } from '../stores/contents'
 import { useRecommendationStore } from '../stores/recommendations'
+import { useTasteTestStore } from '../stores/tasteTest'
 import { loadKakaoMap } from '../utils/loadKakaoMap'
 import CultureMap from '../components/CultureMap.vue'
 import '../assets/contents.css'
@@ -21,10 +22,12 @@ const props = defineProps({
 const authStore = useAuthStore()
 const contentStore = useContentsStore()
 const recommendationStore = useRecommendationStore()
+const tasteTestStore = useTasteTestStore()
 const route = useRoute()
 
 const search = ref('')
 const appliedSearch = ref('')
+const searchScope = ref('all')
 const sort = ref('popular')
 const selectedCategory = ref('')
 const page = ref(1)
@@ -56,6 +59,13 @@ const tasteTypeOptions = [
   { value: 'TOGETHER', label: '같이보기 찰떡형' },
 ]
 
+const bookSearchScopes = [
+  { value: 'all', label: '전체' },
+  { value: 'title', label: '제목' },
+  { value: 'summary', label: '내용' },
+  { value: 'author', label: '저자' },
+]
+
 const pageConfigs = {
   movies: {
     label: '영화',
@@ -79,9 +89,9 @@ const pageConfigs = {
     categories: [
       [55890, '건강/취미'], [170, '경제경영'], [987, '과학'], [2551, '만화/라이트노벨'],
       [798, '사회과학'], [1, '소설/시/희곡'], [13789, '에세이'], [55889, '여행에세이'],
-      [1196, '인문'], [74, '자기계발'], [517, '청소년/중고등학교'], [1322, '외국어'],
-      [1230, '유아/어린이'], [7600, '요리'], [656, '예술/대중문화'], [336, '오디오북'],
-      [1238, '종교/역학'], [1137, '초등학교'], [351, '컴퓨터/모바일'],
+      [1196, '인문'], [74, '자기계발'], [1322, '외국어'],
+      [1230, '유아/어린이'], [7600, '요리'], [656, '예술/대중문화'],
+      [1238, '종교/역학'], [351, '컴퓨터/모바일'],
     ],
   },
   cultures: {
@@ -98,6 +108,13 @@ const pageConfigs = {
 }
 
 const config = computed(() => pageConfigs[props.contentType])
+const categoryOptions = computed(() => (
+  props.contentType === 'books'
+    ? [['__ebook', 'Ebook'], ...config.value.categories]
+    : config.value.categories
+))
+const hasSavedTasteResult = computed(() => authStore.isAuthenticated && Boolean(tasteTestStore.latestResult))
+const shouldUseAnonymousHero = computed(() => !hasSavedTasteResult.value)
 const recommendedItems = computed(() => (
   recommendationStore.result?.recommendations?.[config.value.recommendationKey] || []
 ))
@@ -114,6 +131,15 @@ const myTasteLabel = computed(() => (
   || recommendationStore.result?.profile?.taste_label
   || '내 취향'
 ))
+const myTasteOption = computed(() => {
+  const value = (
+    userTasteType.value
+    || recommendationStore.result?.profile?.result_taste_type
+    || recommendationStore.result?.profile?.taste_type
+    || ''
+  )
+  return value ? { value, label: myTasteLabel.value } : null
+})
 const heroTasteLabel = computed(() => (
   selectedPickType.value
     ? tasteTypeOptions.find((option) => option.value === selectedPickType.value)?.label || myTasteLabel.value
@@ -286,9 +312,18 @@ function formatDate(value) {
 
 function queryParams(targetPage = 1) {
   const params = { page: targetPage, page_size: 20, sort: sort.value }
-  if (appliedSearch.value) params.search = appliedSearch.value
+  if (appliedSearch.value) {
+    params.search = appliedSearch.value
+    if (props.contentType === 'books' && searchScope.value !== 'all') {
+      params.search_scope = searchScope.value
+    }
+  }
   if (selectedCategory.value !== '') {
-    params[config.value.categoryParam] = selectedCategory.value
+    if (props.contentType === 'books' && selectedCategory.value === '__ebook') {
+      params.has_ebook = 'true'
+    } else {
+      params[config.value.categoryParam] = selectedCategory.value
+    }
   }
   return params
 }
@@ -520,12 +555,15 @@ function syncTasteProfileFromRecommendation() {
 async function preparePage() {
   search.value = ''
   appliedSearch.value = ''
+  searchScope.value = 'all'
+  selectedPickType.value = ''
+  pickStartIndex.value = 0
+  recommendationStore.resetRecommendations()
   const requestedCategory = typeof route.query.category === 'string' ? route.query.category : ''
   selectedCategory.value = (
-    props.contentType === 'cultures'
-    && config.value.categories.some(([value]) => value === requestedCategory)
+            props.contentType === 'cultures'
+    && categoryOptions.value.some(([value]) => value === requestedCategory)
   ) ? requestedCategory : ''
-  pickStartIndex.value = 0
   sort.value = props.contentType === 'cultures' ? 'ending' : 'popular'
   closeDetail()
   const tasks = [loadInitial()]
@@ -537,10 +575,13 @@ async function preparePage() {
     })
   }
   await Promise.allSettled(tasks)
+  if (hasSavedTasteResult.value) {
+    await loadTasteRecommendations()
+  }
 }
 
 async function loadTasteRecommendations() {
-  if (!authStore.isAuthenticated || recommendationStore.loading) return
+  if (!hasSavedTasteResult.value || recommendationStore.loading) return
   try {
     const data = await recommendationStore.generateRecommendations({
       tasteType: selectedPickType.value,
@@ -559,7 +600,7 @@ async function loadTasteRecommendations() {
 }
 
 async function refreshTasteRecommendations() {
-  if (!authStore.isAuthenticated || recommendationStore.loading) return
+  if (!hasSavedTasteResult.value || recommendationStore.loading) return
   const resolvedTasteType = selectedPickType.value || recommendationStore.result?.profile?.taste_type
   try {
     await recommendationStore.generateRecommendations({
@@ -578,6 +619,14 @@ async function selectPickType(tasteType) {
   const nextTasteType = selectedPickType.value === tasteType ? '' : tasteType
   if (selectedPickType.value === nextTasteType && recommendationStore.result) return
   selectedPickType.value = nextTasteType
+  pickStartIndex.value = 0
+  recommendationStore.resetRecommendations()
+  await loadTasteRecommendations()
+}
+
+async function selectMyTasteType() {
+  if (!selectedPickType.value && recommendationStore.result) return
+  selectedPickType.value = ''
   pickStartIndex.value = 0
   recommendationStore.resetRecommendations()
   await loadTasteRecommendations()
@@ -602,17 +651,35 @@ watch(
 watch(
   () => authStore.isAuthenticated,
   async (isAuthenticated) => {
-    if (isAuthenticated && recommendationStore.result) {
+    if (isAuthenticated) {
+      try {
+        await tasteTestStore.fetchLatestResult()
+      } catch {
+        tasteTestStore.latestResult = null
+      }
+    } else {
+      tasteTestStore.latestResult = null
+      selectedPickType.value = ''
+      userTasteType.value = ''
+      userTasteLabel.value = ''
+      recommendationStore.resetRecommendations()
+    }
+
+    if (!hasSavedTasteResult.value) {
+      selectedPickType.value = ''
+      userTasteType.value = ''
+      userTasteLabel.value = ''
+      recommendationStore.resetRecommendations()
+      return
+    }
+
+    if (recommendationStore.result) {
       syncTasteProfileFromRecommendation()
       await hydrateCardLikeStatus(recommendedItems.value)
       return
     }
 
-    if (
-      isAuthenticated
-      && !recommendationStore.result
-      && !recommendationStore.loading
-    ) {
+    if (!recommendationStore.result && !recommendationStore.loading) {
       await loadTasteRecommendations()
     }
   },
@@ -641,7 +708,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="contents-page">
-    <section v-if="!authStore.isAuthenticated" class="contents-hero">
+    <section v-if="shouldUseAnonymousHero" class="contents-hero">
       <p class="eyebrow">DISCOVER YOUR NEXT FAVORITE</p>
       <RouterLink class="hero-test-button" to="/taste-test">
         추천 PICK이 궁금하면 취향 테스트하러 가기
@@ -651,7 +718,18 @@ onBeforeUnmount(() => {
       <p class="eyebrow">DISCOVER YOUR NEXT FAVORITE</p>
       <h1>너의 취향은 <strong>{{ heroTasteLabel }}</strong> 이야.</h1>
       <div class="today-taste-bar" aria-label="오늘의 취향 선택">
-        <span>오늘의 취향</span>
+        <div v-if="myTasteOption" class="today-my-taste">
+          <span>MY PICK</span>
+          <button
+            type="button"
+            :class="{ active: !selectedPickType }"
+            @click="selectMyTasteType"
+          >
+            {{ myTasteOption.label }}
+          </button>
+        </div>
+        <i v-if="myTasteOption && otherTasteOptions.length" class="taste-bar-divider" aria-hidden="true"></i>
+        <span>오늘의 PICK</span>
         <button
           v-for="tasteType in otherTasteOptions"
           :key="tasteType.value"
@@ -664,13 +742,13 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section class="contents-shell" :class="{ 'contents-shell-with-picks': authStore.isAuthenticated }">
-      <section v-if="authStore.isAuthenticated" class="taste-picks">
-        <p v-if="authStore.isAuthenticated && recommendationStore.loading" class="taste-empty">취향에 맞는 콘텐츠를 고르는 중이에요.</p>
-        <p v-else-if="authStore.isAuthenticated && recommendationStore.error" class="taste-empty">
+    <section class="contents-shell" :class="{ 'contents-shell-with-picks': hasSavedTasteResult }">
+      <section v-if="hasSavedTasteResult" class="taste-picks">
+        <p v-if="recommendationStore.loading" class="taste-empty">취향에 맞는 콘텐츠를 고르는 중이에요.</p>
+        <p v-else-if="recommendationStore.error" class="taste-empty">
           {{ recommendationStore.error }}
         </p>
-        <section v-else-if="authStore.isAuthenticated && recommendedItems.length" class="pick-carousel">
+        <section v-else-if="recommendedItems.length" class="pick-carousel">
           <div class="pick-carousel-heading">
             <div class="pick-heading-main">
               <h3>{{ pickTitle }}</h3>
@@ -729,7 +807,7 @@ onBeforeUnmount(() => {
             </div>
           </footer>
         </section>
-        <p v-else-if="authStore.isAuthenticated" class="taste-empty">취향 추천을 받으려면 먼저 취향 결과를 만들어 주세요.</p>
+        <p v-else class="taste-empty">취향에 맞는 콘텐츠를 고르는 중이에요.</p>
       </section>
 
       <section v-if="contentType === 'cultures'" class="culture-map-preview">
@@ -804,7 +882,7 @@ onBeforeUnmount(() => {
             @click="selectCategory('')"
           >전체</button>
           <button
-            v-for="category in config.categories"
+            v-for="category in categoryOptions"
             :key="category[0]"
             type="button"
             :class="{ active: selectedCategory === category[0] }"
@@ -815,6 +893,16 @@ onBeforeUnmount(() => {
         <form class="content-toolbar" @submit.prevent="applySearch">
           <label class="search-field">
             <span class="sr-only">콘텐츠 검색</span>
+            <select
+              v-if="contentType === 'books'"
+              v-model="searchScope"
+              class="search-scope-select"
+              aria-label="도서 검색 범위"
+            >
+              <option v-for="scope in bookSearchScopes" :key="scope.value" :value="scope.value">
+                {{ scope.label }}
+              </option>
+            </select>
             <input v-model="search" type="search" :placeholder="`${config.label} 제목을 검색해 보세요`" />
             <button type="submit">검색</button>
           </label>
@@ -886,7 +974,15 @@ onBeforeUnmount(() => {
             <div class="detail-content">
               <p class="detail-kind">{{ config.label }}</p>
               <div class="detail-title-row">
-                <h2>{{ contentStore.currentDetail.title }}</h2>
+                <div>
+                  <h2>{{ contentStore.currentDetail.title }}</h2>
+                  <p
+                    v-if="contentType === 'movies' && contentStore.currentDetail.original_title"
+                    class="detail-original-title"
+                  >
+                    {{ contentStore.currentDetail.original_title }}
+                  </p>
+                </div>
                 <button
                   type="button"
                   class="heart-button"
@@ -904,13 +1000,11 @@ onBeforeUnmount(() => {
               <dl v-if="contentType === 'movies'" class="detail-facts">
                 <div><dt>개봉일</dt><dd>{{ formatDate(contentStore.currentDetail.release_date) }}</dd></div>
                 <div><dt>평점</dt><dd>★ {{ contentStore.currentDetail.vote_average?.toFixed(1) }}</dd></div>
-                <div><dt>원제</dt><dd>{{ contentStore.currentDetail.original_title || '-' }}</dd></div>
               </dl>
               <dl v-else-if="contentType === 'books'" class="detail-facts">
                 <div><dt>저자</dt><dd>{{ contentStore.currentDetail.author || '-' }}</dd></div>
                 <div><dt>출판사</dt><dd>{{ contentStore.currentDetail.publisher || '-' }}</dd></div>
                 <div><dt>출간일</dt><dd>{{ formatDate(contentStore.currentDetail.pub_date) }}</dd></div>
-                <div><dt>Ebook</dt><dd>{{ contentStore.currentDetail.has_ebook ? '있음' : '없음' }}</dd></div>
               </dl>
               <dl v-else class="detail-facts">
                 <div><dt>기간</dt><dd>{{ formatDate(contentStore.currentDetail.start_date) }} ~ {{ formatDate(contentStore.currentDetail.end_date) }}</dd></div>
