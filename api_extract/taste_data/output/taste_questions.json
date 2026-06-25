@@ -73,7 +73,7 @@
     "options": [
       {
         "label": "A",
-        "text": "규칙과 설정이 탄탄한 판타지,\nSF, 모험 세계",
+        "text": "규칙과 설정이 탄탄한\n판타지, SF, 모험 세계",
         "value": "A",
         "type_scores": {
           "WORLD": 2
@@ -137,7 +137,7 @@
   {
     "question_id": 5,
     "order_no": 5,
-    "question_text": "마음에 드는 콘텐츠를 발견했을 때 가장 먼저 떠오르는 생각은 무엇인가요?",
+    "question_text": "마음에 드는 콘텐츠를 발견했을 때\n가장 먼저 떠오르는 생각은 무엇인가요?",
     "options": [
       {
         "label": "A",
@@ -171,7 +171,7 @@
   {
     "question_id": 6,
     "order_no": 6,
-    "question_text": "기간 한정 전시나 축제 소식을 봤습니다. 당신의 반응은 어느 쪽인가요?",
+    "question_text": "기간 한정 전시나 축제 소식을 봤습니다.\n당신의 반응은 어느 쪽인가요?",
     "options": [
       {
         "label": "A",
@@ -211,7 +211,7 @@
   {
     "question_id": 7,
     "order_no": 7,
-    "question_text": "낯선 장르의 작품을 만났을 때 도전하게 만드는 요소는 무엇인가요?",
+    "question_text": "낯선 장르의 작품을 만났을 때\n도전하게 만드는 요소는 무엇인가요?",
     "options": [
       {
         "label": "A",
