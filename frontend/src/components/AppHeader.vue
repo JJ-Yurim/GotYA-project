@@ -80,7 +80,7 @@ async function handleLogout() {
 .brand img {
   display: block;
   width: auto;
-  height: 56px;
+  height: 74px;
   object-fit: contain;
 }
 
@@ -212,7 +212,7 @@ async function handleLogout() {
   }
 
   .brand img {
-    height: 44px;
+    height: 56px;
   }
 
   .header-actions {

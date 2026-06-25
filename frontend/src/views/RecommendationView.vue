@@ -210,29 +210,20 @@ onBeforeUnmount(() => {
             <div v-for="row in axisRows" :key="row.key" class="result-score-row">
               <div>
                 <span>{{ row.left_label }}</span>
-                <strong>{{ Number(row.left_percentage).toFixed(1) }}%</strong>
+                <strong>{{ (Number(row.left_percentage) / 10).toFixed(1) }}</strong>
               </div>
               <div class="result-score-track" aria-hidden="true">
                 <span :style="{ width: `${row.left_percentage}%` }"></span>
               </div>
               <div>
                 <span>{{ row.right_label }}</span>
-                <strong>{{ Number(row.right_percentage).toFixed(1) }}%</strong>
+                <strong>{{ (Number(row.right_percentage) / 10).toFixed(1) }}</strong>
               </div>
             </div>
           </div>
         </section>
 
-        <section class="result-description recommendation-result-description">
-          <h2>{{ displayedTasteResult.result.name }}은 이런 취향이에요</h2>
-          <ul>
-            <li
-              v-for="description in displayedTasteResult.result.description"
-              :key="description"
-            >
-              {{ description }}
-            </li>
-          </ul>
+        <section class="recommendation-retest-only">
           <button type="button" class="taste-secondary-button" @click="restartTest">
             다시 테스트하기
           </button>

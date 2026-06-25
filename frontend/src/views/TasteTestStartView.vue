@@ -81,14 +81,14 @@ onMounted(() => {
           <div v-for="row in previousAxisRows" :key="row.key" class="result-score-row">
             <div>
               <span>{{ row.left_label }}</span>
-              <strong>{{ Number(row.left_percentage).toFixed(1) }}%</strong>
+              <strong>{{ (Number(row.left_percentage) / 10).toFixed(1) }}</strong>
             </div>
             <div class="result-score-track" aria-hidden="true">
               <span :style="{ width: `${row.left_percentage}%` }"></span>
             </div>
             <div>
               <span>{{ row.right_label }}</span>
-              <strong>{{ Number(row.right_percentage).toFixed(1) }}%</strong>
+              <strong>{{ (Number(row.right_percentage) / 10).toFixed(1) }}</strong>
             </div>
           </div>
         </div>
