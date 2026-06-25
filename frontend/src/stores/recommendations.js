@@ -53,6 +53,7 @@ export const useRecommendationStore = defineStore('recommendations', () => {
     tasteType = '',
     perType = 3,
     enhance = true,
+    excludeContentIds = [],
   } = {}) {
     const sequence = ++requestSequence
     loading.value = true
@@ -61,6 +62,7 @@ export const useRecommendationStore = defineStore('recommendations', () => {
     try {
       const payload = { per_type: perType }
       if (tasteType) payload.taste_type = tasteType
+      if (excludeContentIds.length) payload.exclude_content_ids = excludeContentIds
       const { data } = await api.post(
         '/tastes/recommendations/preview/',
         payload,

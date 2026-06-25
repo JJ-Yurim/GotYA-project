@@ -167,9 +167,18 @@ def _gms_cache_key(profile, candidates, per_type):
     return f"taste-recommendations:{digest}"
 
 
-def generate_database_recommendations(user, taste_type=None, per_type=10):
+def generate_database_recommendations(
+    user,
+    taste_type=None,
+    per_type=10,
+    exclude_content_ids=None,
+):
     profile = build_user_profile(user, requested_taste_type=taste_type)
-    candidates = select_candidates(profile, limit_per_type=per_type)
+    candidates = select_candidates(
+        profile,
+        limit_per_type=per_type,
+        exclude_content_ids=exclude_content_ids,
+    )
     selected = _validate_and_fill(
         {"recommendations": {}},
         candidates,
@@ -179,7 +188,12 @@ def generate_database_recommendations(user, taste_type=None, per_type=10):
     return _serialize_result(profile, selected, source="database_preview")
 
 
-def generate_recommendations(user, taste_type=None, per_type=3):
+def generate_recommendations(
+    user,
+    taste_type=None,
+    per_type=3,
+    exclude_content_ids=None,
+):
     profile = build_user_profile(user, requested_taste_type=taste_type)
     candidate_limit = max(
         per_type,
@@ -188,6 +202,7 @@ def generate_recommendations(user, taste_type=None, per_type=3):
     candidates = select_candidates(
         profile,
         limit_per_type=candidate_limit,
+        exclude_content_ids=exclude_content_ids,
     )
 
     source = "gms"

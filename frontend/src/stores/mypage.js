@@ -84,6 +84,11 @@ export const useMyPageStore = defineStore('mypage', () => {
     error.value = ''
   }
 
+  function removeItem(id) {
+    bookmarks.value = bookmarks.value.filter((item) => item.id !== id)
+    count.value = Math.max(count.value - 1, 0)
+  }
+
   return {
     bookmarks,
     count,
@@ -98,6 +103,7 @@ export const useMyPageStore = defineStore('mypage', () => {
     fetchBookmarks,
     fetchDislikes,
     fetchNextBookmarks,
+    removeItem,
     reset,
   }
 })

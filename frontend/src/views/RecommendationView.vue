@@ -84,6 +84,32 @@ function selectSection(key) {
   showAll.value = false
 }
 
+function formatCompactDate(value) {
+  if (!value) return ''
+  const date = new Date(`${value}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('ko-KR', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).format(date)
+}
+
+function recommendationMetaText(item) {
+  if (activeType.value === 'culture') {
+    const startDate = formatCompactDate(item.metadata?.start_date)
+    const endDate = formatCompactDate(item.metadata?.end_date)
+    if (startDate && endDate) return `${startDate} ~ ${endDate}`
+    return startDate || endDate || '기간 미정'
+  }
+
+  const labels = activeType.value === 'movie'
+    ? item.metadata?.genres
+    : item.metadata?.categories
+
+  return labels?.filter(Boolean).slice(0, 2).join(' · ') || activeSection.value.title
+}
+
 async function generate({ useDisplayedResult = false } = {}) {
   const resolvedTasteType = useDisplayedResult
     ? displayedTasteResult.value?.result.code || ''
@@ -278,15 +304,8 @@ onBeforeUnmount(() => {
               >
                 <img :src="item.thumbnail_url" :alt="`${item.title} 이미지`" />
                 <div class="recommendation-card-body">
+                  <p>{{ recommendationMetaText(item) }}</p>
                   <h3>{{ item.title }}</h3>
-                  <p class="recommendation-reason">{{ item.reason }}</p>
-                  <a
-                    v-if="item.source_url"
-                    class="recommendation-link"
-                    :href="item.source_url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >자세히 보기</a>
                 </div>
               </article>
             </div>

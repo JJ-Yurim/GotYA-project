@@ -51,6 +51,12 @@ class Command(BaseCommand):
         rule_rows = load_json("taste_score_rules.json")
         policy = load_json("taste_test_policy.json")
         recommendation_mapping = load_json("recommendation_db_mapping.json")
+        active_type_codes = {row["code"] for row in type_rows}
+        active_question_ids = {row["question_id"] for row in question_rows}
+        active_rule_keys = {
+            (row["question_id"], row["answer_value"])
+            for row in rule_rows
+        }
 
         type_by_code = {}
         for row in type_rows:
@@ -77,6 +83,15 @@ class Command(BaseCommand):
                     keyword_type=Keyword.KeywordType.COMMON,
                 )
 
+        TasteScoreRule.objects.exclude(
+            question__question_id__in=active_question_ids,
+        ).delete()
+        TasteScoreRule.objects.exclude(
+            result_type_id__in=active_type_codes,
+        ).delete()
+        TasteQuestion.objects.exclude(question_id__in=active_question_ids).delete()
+        TasteTypeDefinition.objects.exclude(code__in=active_type_codes).delete()
+
         question_by_external_id = {}
         for row in question_rows:
             question, _ = TasteQuestion.objects.update_or_create(
@@ -101,6 +116,14 @@ class Command(BaseCommand):
                     "score": row["score"],
                 },
             )
+
+        stale_rules = [
+            rule.id
+            for rule in TasteScoreRule.objects.select_related("question")
+            if (rule.question.question_id, rule.answer_value) not in active_rule_keys
+        ]
+        if stale_rules:
+            TasteScoreRule.objects.filter(id__in=stale_rules).delete()
 
         TasteTestConfig.objects.update_or_create(
             config_key=policy["config_key"],

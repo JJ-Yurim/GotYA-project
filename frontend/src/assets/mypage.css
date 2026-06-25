@@ -5,6 +5,10 @@
   background: #f6f8fb;
 }
 
+body.modal-lock {
+  overflow: hidden;
+}
+
 .mypage-hero,
 .bookmark-section {
   width: min(1180px, 100%);
@@ -308,39 +312,58 @@
 
 .bookmark-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.35rem;
 }
 
 .bookmark-card {
   display: grid;
-  grid-template-rows: 220px 1fr;
-  overflow: hidden;
-  border: 1px solid #e2e8f0;
-  border-radius: 1rem;
-  background: #fff;
+  grid-template-rows: auto auto;
+  gap: .75rem;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .bookmark-cover {
   display: grid;
   overflow: hidden;
   place-items: center;
-  background: #e7edf5;
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  min-height: 300px;
+  border-radius: .75rem;
+  background: #fff;
   color: #526786;
   font-size: 2.3rem;
+  box-shadow: 0 14px 28px rgb(20 33 58 / 12%);
+}
+
+.bookmark-cover-button {
+  cursor: pointer;
+}
+
+.bookmark-cover-button:focus-visible {
+  outline: 3px solid rgb(82 103 134 / 35%);
+  outline-offset: -3px;
+}
+
+.bookmark-cover-button:hover img {
+  transform: none;
 }
 
 .bookmark-cover img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  transition: transform .18s ease;
 }
 
 .bookmark-body {
-  display: flex;
-  flex-direction: column;
   min-height: 0;
-  padding: 1rem;
+  padding: 0 .15rem;
 }
 
 .content-badge {
@@ -353,30 +376,28 @@
   font-weight: 900;
 }
 
-.bookmark-body h3 {
-  margin: .65rem 0 .45rem;
-  font-size: 1.05rem;
-  line-height: 1.35;
+.bookmark-body p {
+  overflow: hidden;
+  margin: 0 0 .35rem;
+  color: #6d756f;
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.bookmark-body p {
+.bookmark-body h3 {
   display: -webkit-box;
   overflow: hidden;
-  margin: 0 0 1rem;
-  color: #64748b;
-  line-height: 1.55;
+  margin: 0;
+  color: #06162f;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.32;
+  text-overflow: ellipsis;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.bookmark-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: auto;
-  color: #7a8798;
-  font-size: .82rem;
+  -webkit-line-clamp: 2;
 }
 
 .empty-bookmarks {
@@ -408,6 +429,198 @@
   place-items: center;
   color: #718098;
   font-size: .9rem;
+}
+
+.mypage-detail-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(15 26 47 / 58%);
+}
+
+.mypage-detail-modal {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(240px, 360px) minmax(320px, 1fr);
+  overflow: hidden;
+  width: min(900px, 100%);
+  max-height: calc(100vh - 2rem);
+  border-radius: 1.25rem;
+  background: white;
+  box-shadow: 0 26px 70px rgb(15 26 47 / 28%);
+}
+
+.mypage-modal-close {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+  border: 0;
+  background: transparent;
+  color: #14213a;
+  font-size: 1.7rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.mypage-detail-state {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 4rem 1.5rem;
+  text-align: center;
+  color: #64748b;
+}
+
+.mypage-detail-error {
+  color: #b42318;
+}
+
+.mypage-detail-cover {
+  display: grid;
+  min-height: 520px;
+  place-items: center;
+  background: #e7edf5;
+  color: #526786;
+  font-size: 3rem;
+}
+
+.mypage-detail-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mypage-detail-content {
+  overflow: auto;
+  padding: 2.8rem 2.25rem;
+}
+
+.mypage-detail-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mypage-detail-title-row h2 {
+  margin: 0;
+  color: #0f1a2f;
+  font-size: clamp(1.8rem, 4vw, 2.55rem);
+  letter-spacing: -.05em;
+}
+
+.mypage-heart-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: .4rem;
+  border: 1px solid #d7e0ec;
+  border-radius: 999px;
+  padding: .55rem .8rem;
+  color: #14213a;
+  background: #f8fbff;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.mypage-heart-button span {
+  color: #e54545;
+  font-size: 1.2rem;
+}
+
+.mypage-heart-button.active {
+  color: #e54545;
+  background: #fff0f0;
+}
+
+.mypage-heart-button:disabled,
+.mypage-hide-button:disabled {
+  cursor: wait;
+  opacity: .62;
+}
+
+.mypage-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .9rem 0 1.2rem;
+}
+
+.mypage-detail-tags span {
+  border-radius: 999px;
+  padding: .3rem .6rem;
+  color: #23476f;
+  background: #eef3fb;
+  font-size: .75rem;
+  font-weight: 900;
+}
+
+.mypage-detail-facts {
+  display: grid;
+  gap: .65rem;
+  margin: 1rem 0 1.4rem;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #f7f4ee;
+}
+
+.mypage-detail-facts div {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 1rem;
+}
+
+.mypage-detail-facts dt {
+  color: #6b756d;
+  font-weight: 900;
+}
+
+.mypage-detail-facts dd {
+  margin: 0;
+}
+
+.mypage-detail-summary {
+  color: #536176;
+  line-height: 1.8;
+}
+
+.mypage-detail-bottom-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.mypage-detail-bottom-actions a {
+  color: #f0643a;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.mypage-hide-button {
+  margin-left: auto;
+  border: 1px solid transparent;
+  border-radius: .8rem;
+  padding: .7rem .9rem;
+  color: #64748b;
+  background: transparent;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.mypage-hide-button:hover:not(:disabled) {
+  background: #f3f6fb;
+  color: #14213a;
+}
+
+.mypage-hide-button.active {
+  background: #fff0f0;
+  color: #b42318;
 }
 
 .profile-edit-page {
@@ -541,7 +754,7 @@
   }
 
   .bookmark-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -550,9 +763,12 @@
     grid-template-columns: 1fr;
   }
 
-  .profile-card dl,
-  .bookmark-grid {
+  .profile-card dl {
     grid-template-columns: 1fr;
+  }
+
+  .bookmark-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .taste-card-header,
@@ -571,5 +787,34 @@
 
   .profile-edit-header {
     grid-template-columns: 1fr;
+  }
+
+  .mypage-detail-overlay {
+    align-items: end;
+    padding: .6rem;
+  }
+
+  .mypage-detail-modal {
+    display: block;
+    max-height: calc(100vh - 1.2rem);
+  }
+
+  .mypage-detail-cover {
+    min-height: 230px;
+    height: 230px;
+  }
+
+  .mypage-detail-content {
+    padding: 2rem 1.35rem;
+  }
+
+  .mypage-detail-title-row,
+  .mypage-detail-bottom-actions {
+    flex-direction: column;
+  }
+
+  .mypage-hide-button {
+    width: 100%;
+    margin-left: 0;
   }
 }

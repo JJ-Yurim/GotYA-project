@@ -72,6 +72,7 @@ class RecommendationPreviewView(APIView):
             user=request.user if request.user.is_authenticated else None,
             taste_type=serializer.validated_data.get("taste_type"),
             per_type=serializer.validated_data["per_type"],
+            exclude_content_ids=serializer.validated_data.get("exclude_content_ids", []),
         )
         return Response(result, status=status.HTTP_200_OK)
 
@@ -86,6 +87,7 @@ class GenerateRecommendationView(APIView):
             user=request.user if request.user.is_authenticated else None,
             taste_type=serializer.validated_data.get("taste_type"),
             per_type=serializer.validated_data["per_type"],
+            exclude_content_ids=serializer.validated_data.get("exclude_content_ids", []),
         )
         return Response(result, status=status.HTTP_200_OK)
 
@@ -96,7 +98,15 @@ class BookmarkListView(APIView):
 
     def get(self, request):
         content_type = request.query_params.get("content_type")
-        queryset = request.user.bookmarks.select_related("content_item")
+        queryset = request.user.bookmarks.select_related(
+            "content_item",
+            "content_item__movie_detail",
+            "content_item__book_detail",
+            "content_item__culture_event",
+        ).prefetch_related(
+            "content_item__movie_detail__genres",
+            "content_item__book_detail__categories",
+        )
 
         if content_type in ContentItem.ContentType.values:
             queryset = queryset.filter(content_item__content_type=content_type)
@@ -142,7 +152,15 @@ class DislikedContentListView(APIView):
 
     def get(self, request):
         content_type = request.query_params.get("content_type")
-        queryset = request.user.content_feedbacks.select_related("content_item").filter(
+        queryset = request.user.content_feedbacks.select_related(
+            "content_item",
+            "content_item__movie_detail",
+            "content_item__book_detail",
+            "content_item__culture_event",
+        ).prefetch_related(
+            "content_item__movie_detail__genres",
+            "content_item__book_detail__categories",
+        ).filter(
             feedback_type=ContentFeedback.FeedbackType.DISLIKE,
         )
 

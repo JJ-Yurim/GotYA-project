@@ -13,7 +13,6 @@ const previousAxisRows = computed(() => previousResult.value?.axis_percentages |
 
 async function beginTest() {
   try {
-    await tasteTestStore.fetchConfig()
     tasteTestStore.startNewTest()
     await router.push({ name: 'taste-test-questions' })
   } catch {
@@ -102,7 +101,7 @@ onMounted(() => {
 
       <div v-if="!previousResult" class="taste-intro-grid" aria-label="테스트 안내">
         <article>
-          <strong>15</strong>
+          <strong>13</strong>
           <span>총 질문 수</span>
           <p>부담 없이 하나씩 답하면 돼요.</p>
         </article>
