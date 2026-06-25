@@ -7,9 +7,33 @@
 }
 
 @font-face {
-  font-family: "A2Z 7Bold";
+  font-family: A2Z;
+  src: url("./fonts/에이투지체-5Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: A2Z;
+  src: url("./fonts/에이투지체-6SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: A2Z;
   src: url("./fonts/에이투지체-7Bold.woff2") format("woff2");
-  font-weight: 700;
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: A2Z;
+  src: url("./fonts/에이투지체-8ExtraBold.woff2") format("woff2");
+  font-weight: 900;
   font-style: normal;
   font-display: swap;
 }
@@ -29,8 +53,7 @@
   --gotya-radius-card: 24px;
   --gotya-radius-button: 18px;
   --gotya-font-brand:
-    Mulmaru,
-    "A2Z 7Bold",
+    A2Z,
     Pretendard,
     -apple-system,
     BlinkMacSystemFont,
@@ -39,7 +62,7 @@
     "Noto Sans KR",
     sans-serif;
   --gotya-font-body:
-    "A2Z 7Bold",
+    A2Z,
     Pretendard,
     -apple-system,
     BlinkMacSystemFont,

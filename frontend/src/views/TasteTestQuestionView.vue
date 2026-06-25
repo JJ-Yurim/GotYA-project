@@ -14,6 +14,10 @@ const emojiModules = import.meta.glob(
   '../assets/images/taste-question-emojis/*.png',
   { eager: true, import: 'default' },
 )
+const progressCapsuleModules = import.meta.glob(
+  '../assets/images/taste-progress-capsules/*.png',
+  { eager: true, import: 'default' },
+)
 const QUESTION_LINE_OVERRIDES = {
   1: [
     '주말 저녁, 볼 콘텐츠를 고르는 순간입니다.',
@@ -106,8 +110,8 @@ const selectedAnswer = computed(() => {
   return tasteTestStore.answers[currentQuestion.value.question_id]
 })
 const progress = computed(() => {
-  if (!questions.value.length) return 0
-  return ((currentIndex.value + 1) / questions.value.length) * 100
+  if (totalQuestions.value <= 1) return 0
+  return (currentIndex.value / (totalQuestions.value - 1)) * 100
 })
 const progressSteps = computed(() => (
   Array.from({ length: totalQuestions.value }, (_, index) => index + 1)
@@ -149,6 +153,14 @@ function getEmojiSrc(option) {
   const optionKey = getOptionKey(option)
   const fileName = `${currentQuestionNumber.value}-${optionKey}_이모지.png`
   const entry = Object.entries(emojiModules).find(([path]) => path.endsWith(fileName))
+  return entry?.[1] || ''
+}
+
+function getProgressCapsuleSrc(step) {
+  const state = step < currentQuestionNumber.value ? 'open' : 'closed'
+  const entry = Object.entries(progressCapsuleModules).find(([path]) => (
+    path.endsWith(`${state}-${step}.png`)
+  ))
   return entry?.[1] || ''
 }
 
@@ -222,9 +234,6 @@ onMounted(async () => {
               :style="{ width: `${progress}%` }"
               aria-hidden="true"
             ></span>
-            <span class="question-claw" :style="{ left: `${progress}%` }" aria-hidden="true">
-              <i></i>
-            </span>
             <span
               v-for="step in progressSteps"
               :key="step"
@@ -234,7 +243,7 @@ onMounted(async () => {
                 complete: step < currentQuestionNumber,
               }"
             >
-              <i></i>
+              <img :src="getProgressCapsuleSrc(step)" alt="" aria-hidden="true">
               <b>{{ padNumber(step) }}</b>
             </span>
           </div>
@@ -274,7 +283,6 @@ onMounted(async () => {
                 >
                 <span v-else class="choice-token">{{ getOptionKey(option) }}</span>
               </span>
-              <span class="choice-token">{{ getOptionKey(option) }}</span>
               <strong>
                 <span
                   v-for="line in getOptionLines(option)"

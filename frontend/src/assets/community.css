@@ -2,7 +2,7 @@
   min-height: calc(100vh - 72px);
   padding: 2.5rem 1rem 4rem;
   background:
-    radial-gradient(circle at 12% 0, rgba(92, 207, 195, .12), transparent 28rem),
+    url('./images/lounge/lounge-background.png') center top / cover fixed no-repeat,
     var(--gotya-gray);
   color: var(--gotya-navy);
 }

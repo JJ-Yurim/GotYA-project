@@ -41,7 +41,7 @@
 
 .recommendation-header h1 {
   margin: 0;
-  font-size: clamp(2.6rem, 4.2vw, 4.7rem);
+  font-size: clamp(2.1rem, 3.6vw, 3.95rem);
   line-height: 1.04;
   letter-spacing: -.075em;
   text-align: center;
@@ -168,6 +168,18 @@
 
 .recommendation-result-description .taste-secondary-button {
   min-width: 150px;
+  border-color: var(--gotya-mint);
+  color: var(--gotya-mint-dark);
+}
+
+.recommendation-retest-only {
+  display: flex;
+  justify-content: center;
+  margin: 1.2rem 0 1.5rem;
+}
+
+.recommendation-retest-only .taste-secondary-button {
+  min-width: 190px;
   border-color: var(--gotya-mint);
   color: var(--gotya-mint-dark);
 }
