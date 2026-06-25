@@ -61,6 +61,7 @@ class CultureListAPIView(ListAPIView):
         queryset = CultureEvent.objects.select_related("content_item", "place")
         params = self.request.query_params
         search = params.get("search", "").strip()
+        search_scope = params.get("search_scope", "all").strip()
         main_category = params.get("main_category", "").strip()
         sub_category = params.get("sub_category", "").strip()
         area = params.get("area", "").strip()
@@ -71,11 +72,22 @@ class CultureListAPIView(ListAPIView):
         sort = params.get("sort", "ending")
 
         if search:
-            queryset = queryset.filter(
-                Q(content_item__title__icontains=search)
-                | Q(place__place_name__icontains=search)
-                | Q(place__address__icontains=search)
-            )
+            search_filters = {
+                "title": Q(content_item__title__icontains=search),
+                "summary": Q(content_item__summary__icontains=search),
+                "place": Q(place__place_name__icontains=search) | Q(place__address__icontains=search),
+                "all": (
+                    Q(content_item__title__icontains=search)
+                    | Q(content_item__summary__icontains=search)
+                    | Q(place__place_name__icontains=search)
+                    | Q(place__address__icontains=search)
+                ),
+            }
+            if search_scope not in search_filters:
+                raise ValidationError({
+                    "search_scope": "all, title, summary, place 중 하나여야 합니다."
+                })
+            queryset = queryset.filter(search_filters[search_scope])
         if main_category:
             queryset = queryset.filter(main_category__iexact=main_category)
         if sub_category:

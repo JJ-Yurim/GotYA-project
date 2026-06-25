@@ -31,6 +31,14 @@ const tasteOptions = [
   { value: 'FESTIVAL', label: '축제 팔랑귀형' },
   { value: 'TOGETHER', label: '같이보기 찰떡형' },
 ]
+const hiddenCultureMainTags = new Set([
+  '공연',
+  '전시',
+  '교육·체험',
+  '축제·행사',
+  '가족·아동',
+  '아동·가족',
+])
 
 const detailConfigs = {
   movie: {
@@ -140,6 +148,15 @@ function itemMetaText(item, type) {
   return labels?.filter(Boolean).slice(0, 2).join(' · ') || (type === 'movie' ? '영화' : '도서')
 }
 
+function cardTags(item, type) {
+  if (type === 'movie') return item.metadata?.genres || []
+  if (type === 'book') return item.metadata?.categories || []
+  return [
+    hiddenCultureMainTags.has(item.metadata?.main_category) ? null : item.metadata?.main_category,
+    item.metadata?.sub_category,
+  ].filter(Boolean)
+}
+
 function recommendationDetailId(item, type) {
   if (type === 'movie') return item.metadata?.tmdb_id
   if (type === 'book') return item.metadata?.aladin_item_id
@@ -189,7 +206,10 @@ function detailTags(item) {
   if (!item) return []
   if (activeDetailType.value === 'movie') return item.genres?.map((genre) => genre.name) || []
   if (activeDetailType.value === 'book') return item.categories?.map((category) => category.name) || []
-  return [item.main_category, item.sub_category].filter(Boolean)
+  return [
+    hiddenCultureMainTags.has(item.main_category) ? null : item.main_category,
+    item.sub_category,
+  ].filter(Boolean)
 }
 
 async function openDetail(item, type) {
@@ -436,6 +456,9 @@ onBeforeUnmount(() => {
               >
                 {{ isCardLiked(item) ? '♥' : '♡' }}
               </button>
+            </div>
+            <div class="home-card-tags">
+              <span v-for="tag in cardTags(item, section.key).slice(0, 2)" :key="tag">{{ tag }}</span>
             </div>
             <p>{{ itemMetaText(item, section.key) }}</p>
             <h3>{{ item.title }}</h3>
@@ -866,9 +889,26 @@ onBeforeUnmount(() => {
   cursor: default;
 }
 
+.home-card-tags {
+  display: flex;
+  overflow: hidden;
+  gap: 0.3rem;
+  margin: 0.85rem 0 0.35rem;
+}
+
+.home-card-tags span {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 0.22rem 0.48rem;
+  color: var(--gotya-mint-dark);
+  background: rgba(92, 207, 195, 0.16);
+  font-size: 0.68rem;
+  font-weight: 850;
+}
+
 .home-content-card p {
   overflow: hidden;
-  margin: 0.85rem 0 0.35rem;
+  margin: 0 0 0.35rem;
   color: #667085;
   font-size: 0.84rem;
   font-weight: 800;

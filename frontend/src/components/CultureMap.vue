@@ -694,7 +694,7 @@ function browseMore() {
     || selectedEvent.value?.main_category
     || props.items[0]?.main_category
     || ''
-  emit('browse-more', category)
+  emit('browse-more', category, selectedRegion.value?.area || '')
 }
 
 async function showNationwide() {
@@ -755,7 +755,6 @@ onBeforeUnmount(() => {
   <div class="culture-map-widget">
     <div class="culture-map-controls">
       <div class="culture-map-categorybar" role="group" aria-label="문화지도 카테고리">
-        <span>카테고리</span>
         <button
           v-for="category in MAP_CATEGORIES"
           :key="category[0]"
@@ -763,11 +762,6 @@ onBeforeUnmount(() => {
           :class="{ active: selectedCategory === category[0] }"
           @click="selectCategory(category[0])"
         >{{ category[1] }}</button>
-      </div>
-      <div class="culture-marker-legend" aria-label="지도 마커 범례">
-        <span><b class="performance">♪</b>공연</span>
-        <span><b class="exhibition">▣</b>전시</span>
-        <span><b class="festival">⚑</b>축제·행사</span>
       </div>
     </div>
 
@@ -777,7 +771,6 @@ onBeforeUnmount(() => {
     >
       <section class="culture-map-pane">
         <div class="culture-map-toolbar">
-          <button v-if="selectedRegion" type="button" @click="showNationwide">← 전국 지도</button>
           <p v-if="selectedRegion"><strong>{{ selectedRegion.name }}</strong> 문화행사 {{ items.length }}개</p>
           <p v-else><strong>지역을 선택해 주세요</strong><span>지도 경계 또는 지역명을 선택할 수 있어요.</span></p>
         </div>
@@ -982,7 +975,6 @@ onBeforeUnmount(() => {
                 </div>
               </div>
             </foreignObject>
-            <text x="480" y="582" text-anchor="middle" class="culture-svg-caption">지역을 선택하면 상세 지도로 이동합니다</text>
           </svg>
         </div>
       </section>
@@ -993,9 +985,10 @@ onBeforeUnmount(() => {
           <div>
             <span>{{ selectedRegion.name }}</span>
             <h3 v-if="selectedEvent">문화행사 정보</h3>
-            <h3 v-else>문화행사 목록 <small>최대 {{ PANEL_ITEM_LIMIT }}개</small></h3>
+            <h3 v-else>문화행사 목록</h3>
           </div>
           <div class="culture-event-panel-actions">
+            <button type="button" class="more" @click="browseMore">더보기</button>
             <button v-if="selectedEvent" type="button" class="back" @click="showEventList">← 행사 목록</button>
             <button type="button" aria-label="전국 지도로 돌아가기" @click="showNationwide">×</button>
           </div>
@@ -1033,10 +1026,6 @@ onBeforeUnmount(() => {
             <small>{{ item.place?.place_name || item.place?.address || '장소 정보 없음' }}</small>
           </div>
         </button>
-        <div v-if="hasMoreItems" class="culture-event-more">
-          <p>나머지 {{ (items.length - PANEL_ITEM_LIMIT).toLocaleString() }}개 행사가 더 있어요.</p>
-          <button type="button" @click="browseMore">하단 목록에서 더보기 ↓</button>
-        </div>
         </template>
       </aside>
       </Transition>
@@ -1133,7 +1122,9 @@ onBeforeUnmount(() => {
 .culture-event-panel-heading h3 small { margin-left: .3rem; color: #879088; font-size: .68rem; font-weight: 600; }
 .culture-event-panel-heading button { border: 0; color: #68736b; background: transparent; font-size: 1.6rem; cursor: pointer; }
 .culture-event-panel-actions { display: flex; align-items: center; gap: .45rem; }
+.culture-event-panel-actions button.more { border-radius: 999px; padding: .45rem .78rem; color: #fff; background: #2f7658; font-size: .72rem; font-weight: 850; white-space: nowrap; }
 .culture-event-panel-actions button.back { border-radius: 999px; padding: .45rem .7rem; color: #2f7658; background: #edf6ef; font-size: .72rem; font-weight: 850; white-space: nowrap; }
+.culture-event-panel-actions button.more:hover { background: #245f47; }
 .culture-event-panel-actions button.back:hover { color: #fff; background: #2f7658; }
 .culture-event-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: .8rem; width: 100%; border: 0; border-bottom: 1px solid #edf0ec; padding: .9rem; text-align: left; color: #17221a; background: #fff; cursor: pointer; }
 .culture-event-row:hover, .culture-event-row.active { background: #eff7f1; }
