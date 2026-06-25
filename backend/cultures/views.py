@@ -48,6 +48,7 @@ class CultureRegionSummaryAPIView(APIView):
     permission_classes = (AllowAny,)
 
     def get(self, request):
+        today = timezone.localdate()
         main_category = request.query_params.get("main_category", "").strip()
         if main_category and main_category not in MAP_CATEGORIES:
             raise ValidationError({"main_category": "지도에서 지원하지 않는 분류입니다."})
@@ -57,6 +58,7 @@ class CultureRegionSummaryAPIView(APIView):
                 main_category__in=MAP_CATEGORIES,
                 place__isnull=False,
                 place__area__isnull=False,
+                end_date__gte=today,
             )
             .exclude(place__area="")
         )
@@ -83,7 +85,10 @@ class CultureListAPIView(ListAPIView):
     pagination_class = CulturePagination
 
     def get_queryset(self):
-        queryset = CultureEvent.objects.select_related("content_item", "place")
+        today = timezone.localdate()
+        queryset = CultureEvent.objects.select_related("content_item", "place").filter(
+            end_date__gte=today,
+        )
         params = self.request.query_params
         search = params.get("search", "").strip()
         search_scope = params.get("search_scope", "all").strip()
@@ -122,7 +127,6 @@ class CultureListAPIView(ListAPIView):
         if sigungu:
             queryset = queryset.filter(place__sigungu__iexact=sigungu)
         if ongoing is not None and parse_boolean(ongoing, "ongoing"):
-            today = timezone.localdate()
             queryset = queryset.filter(start_date__lte=today, end_date__gte=today)
         if map_only is not None:
             map_available = parse_boolean(map_only, "map_only")
