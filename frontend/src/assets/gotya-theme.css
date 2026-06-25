@@ -1,3 +1,19 @@
+@font-face {
+  font-family: Mulmaru;
+  src: url("../../../font/Mulmaru.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "A2Z 7Bold";
+  src: url("../../../font/에이투지체-woff2-v1.001/에이투지체-7Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --gotya-mint: #5ccfc3;
   --gotya-mint-dark: #35aea1;
@@ -12,8 +28,9 @@
   --gotya-shadow-strong: 0 18px 55px rgba(26, 31, 46, 0.1);
   --gotya-radius-card: 24px;
   --gotya-radius-button: 18px;
-  color: var(--gotya-navy);
-  font-family:
+  --gotya-font-brand:
+    Mulmaru,
+    "A2Z 7Bold",
     Pretendard,
     -apple-system,
     BlinkMacSystemFont,
@@ -21,6 +38,17 @@
     "Apple SD Gothic Neo",
     "Noto Sans KR",
     sans-serif;
+  --gotya-font-body:
+    "A2Z 7Bold",
+    Pretendard,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Apple SD Gothic Neo",
+    "Noto Sans KR",
+    sans-serif;
+  color: var(--gotya-navy);
+  font-family: var(--gotya-font-body);
   background: #fff;
 }
 
@@ -84,6 +112,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: baseline;
   color: var(--gotya-navy);
+  font-family: var(--gotya-font-brand);
   font-size: 1.55rem;
   font-weight: 950;
   letter-spacing: -0.055em;
@@ -214,6 +243,7 @@ textarea:focus-visible {
 }
 
 .gotya-gacha-button-panel strong {
+  font-family: var(--gotya-font-brand);
   font-size: 1.35rem;
   font-weight: 950;
   letter-spacing: -0.05em;
@@ -231,4 +261,34 @@ textarea:focus-visible {
   box-shadow: inset 0 -8px 0 rgba(26, 31, 46, 0.12);
   font-style: normal;
   font-weight: 950;
+}
+
+.home-eyebrow,
+.home-copy h1,
+.home-description,
+.home-primary-link,
+.gacha-panel strong,
+.gacha-panel button,
+.taste-kicker,
+.taste-start-hero h1,
+.taste-start-hero > p,
+.taste-gacha-start-button,
+.taste-primary-button,
+.taste-primary-link,
+.previous-taste-copy h1,
+.result-copy h1,
+.result-copy > strong,
+.recommendation-eyebrow,
+.recommendation-header h1,
+.taste-result-summary strong,
+.guest-banner-copy strong,
+.guest-test-cta a,
+.recommendation-controls button,
+.pick-test-banner,
+.pick-carousel-heading h3,
+.hero-test-button,
+.taste-pick-hero h1,
+.today-taste-bar,
+.section-kicker {
+  font-family: var(--gotya-font-brand);
 }
