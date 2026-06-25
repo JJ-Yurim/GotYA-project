@@ -64,6 +64,7 @@ class BookmarkListSerializer(serializers.ModelSerializer):
         source="content_item.popularity_score",
         read_only=True,
     )
+    metadata = serializers.SerializerMethodField()
 
     class Meta:
         model = Bookmark
@@ -77,6 +78,7 @@ class BookmarkListSerializer(serializers.ModelSerializer):
             "thumbnail_url",
             "source_url",
             "popularity_score",
+            "metadata",
             "created_at",
         )
 
@@ -93,6 +95,9 @@ class BookmarkListSerializer(serializers.ModelSerializer):
             detail = getattr(content_item, "culture_event", None)
             return detail.seq if detail else None
         return None
+
+    def get_metadata(self, obj):
+        return get_content_metadata(obj.content_item)
 
 
 class BookmarkToggleSerializer(serializers.Serializer):
@@ -137,6 +142,7 @@ class ContentFeedbackListSerializer(serializers.ModelSerializer):
         source="content_item.popularity_score",
         read_only=True,
     )
+    metadata = serializers.SerializerMethodField()
 
     class Meta:
         model = ContentFeedback
@@ -151,6 +157,7 @@ class ContentFeedbackListSerializer(serializers.ModelSerializer):
             "source_url",
             "popularity_score",
             "feedback_type",
+            "metadata",
             "created_at",
         )
 
@@ -167,3 +174,37 @@ class ContentFeedbackListSerializer(serializers.ModelSerializer):
             detail = getattr(content_item, "culture_event", None)
             return detail.seq if detail else None
         return None
+
+    def get_metadata(self, obj):
+        return get_content_metadata(obj.content_item)
+
+
+def get_content_metadata(content_item):
+    content_type = content_item.content_type
+    if content_type == ContentItem.ContentType.MOVIE:
+        detail = getattr(content_item, "movie_detail", None)
+        return {
+            "genres": [
+                genre.name
+                for genre in detail.genres.all()
+            ] if detail else [],
+            "release_date": detail.release_date.isoformat() if detail else None,
+        }
+    if content_type == ContentItem.ContentType.BOOK:
+        detail = getattr(content_item, "book_detail", None)
+        return {
+            "categories": [
+                category.name
+                for category in detail.categories.all()
+            ] if detail else [],
+            "pub_date": detail.pub_date.isoformat() if detail else None,
+        }
+    if content_type == ContentItem.ContentType.CULTURE:
+        detail = getattr(content_item, "culture_event", None)
+        return {
+            "main_category": detail.main_category if detail else None,
+            "sub_category": detail.sub_category if detail else None,
+            "start_date": detail.start_date.isoformat() if detail else None,
+            "end_date": detail.end_date.isoformat() if detail else None,
+        }
+    return {}

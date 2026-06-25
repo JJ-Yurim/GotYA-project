@@ -102,6 +102,32 @@ function contentIcon(type) {
   return '\ubb38\ud654'
 }
 
+function formatCompactDate(value) {
+  if (!value) return ''
+  const date = new Date(`${value}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('ko-KR', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).format(date)
+}
+
+function listItemMetaText(item) {
+  if (item.content_type === 'culture') {
+    const startDate = formatCompactDate(item.metadata?.start_date)
+    const endDate = formatCompactDate(item.metadata?.end_date)
+    if (startDate && endDate) return `${startDate} ~ ${endDate}`
+    return startDate || endDate || '기간 미정'
+  }
+
+  const labels = item.content_type === 'movie'
+    ? item.metadata?.genres
+    : item.metadata?.categories
+
+  return labels?.filter(Boolean).slice(0, 2).join(' · ') || contentTypeLabels[item.content_type] || item.content_type
+}
+
 function shortSummary(value) {
   return value || '\uc0c1\uc138 \uc124\uba85\uc774 \uc900\ube44\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.'
 }
@@ -233,7 +259,7 @@ async function handleProfileImageChange(event) {
 
   profileImageError.value = ''
   if (!file.type.startsWith('image/')) {
-    profileImageError.value = '?대?吏 ?뚯씪留??깅줉?????덉뒿?덈떎.'
+    profileImageError.value = '이미지 파일만 등록할 수 있습니다.'
     event.target.value = ''
     return
   }
@@ -243,7 +269,7 @@ async function handleProfileImageChange(event) {
     await authStore.uploadProfileImage(file)
   } catch (requestError) {
     const data = requestError.response?.data
-    profileImageError.value = data?.profile_image?.[0] || data?.detail || '?꾨줈???ъ쭊???깅줉?섏? 紐삵뻽?듬땲??'
+    profileImageError.value = data?.profile_image?.[0] || data?.detail || '프로필 사진을 등록하지 못했습니다.'
   } finally {
     profileImageUploading.value = false
     event.target.value = ''
@@ -398,10 +424,9 @@ onBeforeUnmount(() => {
           <p class="eyebrow">{{ collectionEyebrow }}</p>
           <h2>{{ selectedCollectionLabel }}</h2>
         </div>
-        <p>{{ collectionDescription }}</p>
       </div>
 
-      <div class="collection-switch" aria-label="留덉씠?섏씠吏 肄섑뀗痢?紐⑸줉 ?좏깮">
+      <div class="collection-switch" aria-label="마이페이지 콘텐츠 목록 선택">
         <button
           v-for="tab in collectionTabs"
           :key="tab.value"
@@ -413,7 +438,7 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <div class="bookmark-tabs" aria-label="肄섑뀗痢??좏삎 ?꾪꽣">
+      <div class="bookmark-tabs" aria-label="콘텐츠 유형 필터">
         <button
           v-for="tab in typeTabs"
           :key="tab.value || 'all'"
@@ -449,21 +474,8 @@ onBeforeUnmount(() => {
             <span v-else>{{ contentIcon(item.content_type) }}</span>
           </div>
           <div class="bookmark-body">
-            <span class="content-badge">
-              {{ contentTypeLabels[item.content_type] || item.content_type }}
-            </span>
+            <p>{{ listItemMetaText(item) }}</p>
             <h3>{{ item.title }}</h3>
-            <p>{{ shortSummary(item.summary) }}</p>
-            <div class="bookmark-footer">
-              <a
-                v-if="item.source_url"
-                :href="item.source_url"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ?먯꽭??蹂닿린
-              </a>
-            </div>
           </div>
         </article>
       </div>
@@ -472,16 +484,16 @@ onBeforeUnmount(() => {
         <strong>{{ emptyTitle }}</strong>
         <p>{{ emptyDescription }}</p>
         <div>
-          <RouterLink to="/books">?꾩꽌 ?섎윭蹂닿린</RouterLink>
-          <RouterLink to="/movies">?곹솕 ?섎윭蹂닿린</RouterLink>
-          <RouterLink to="/cultures">臾명솕 ?섎윭蹂닿린</RouterLink>
+          <RouterLink to="/books">도서 둘러보기</RouterLink>
+          <RouterLink to="/movies">영화 둘러보기</RouterLink>
+          <RouterLink to="/cultures">문화 둘러보기</RouterLink>
         </div>
       </div>
 
       <div ref="sentinel" class="bookmark-sentinel">
-        <span v-if="myPageStore.loading">紐⑸줉??遺덈윭?ㅻ뒗 以묒씠?먯슂.</span>
-        <span v-else-if="myPageStore.hasMore">?꾨옒濡??ㅽ겕濡ㅽ븯硫???遺덈윭???</span>
-        <span v-else-if="myPageStore.bookmarks.length">紐⑤뱺 紐⑸줉???뺤씤?덉뼱??</span>
+        <span v-if="myPageStore.loading">목록을 불러오는 중이에요.</span>
+        <span v-else-if="myPageStore.hasMore">아래로 스크롤하면 더 불러와요.</span>
+        <span v-else-if="myPageStore.bookmarks.length">모든 목록을 확인했어요.</span>
       </div>
     </section>
     <Teleport to="body">
@@ -536,10 +548,10 @@ onBeforeUnmount(() => {
                 <div><dt>Price</dt><dd>{{ currentDetail.price || '-' }}</dd></div>
               </dl>
 
-              <p class="mypage-detail-summary">{{ currentDetail.summary || currentListItem?.summary || 'No detail description.' }}</p>
+              <p class="mypage-detail-summary">{{ currentDetail.summary || currentListItem?.summary || '정보 없음' }}</p>
               <p v-if="actionError" class="mypage-detail-error">{{ actionError }}</p>
               <div class="mypage-detail-bottom-actions">
-                <a v-if="currentDetail.source_url" :href="currentDetail.source_url" target="_blank" rel="noreferrer">View source</a>
+                <a v-if="currentDetail.source_url" :href="currentDetail.source_url" target="_blank" rel="noreferrer">자세히 보기</a>
                 <button
                   type="button"
                   class="mypage-hide-button"
@@ -547,7 +559,7 @@ onBeforeUnmount(() => {
                   :disabled="actionLoading"
                   @click="submitDetailFeedback('dislike')"
                 >
-                  {{ feedbackType === 'dislike' ? 'Allow again' : 'Hide this content' }}
+                  {{ feedbackType === 'dislike' ? 'Allow again' : '이 콘텐츠 다시보지 않기' }}
                 </button>
               </div>
             </div>

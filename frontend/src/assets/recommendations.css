@@ -302,49 +302,48 @@
 
 .recommendation-card {
   min-width: 0;
-  overflow: hidden;
-  border: 1px solid #e0e6ee;
-  border-radius: 0.9rem;
-  background: white;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .recommendation-card img {
+  display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
-  object-fit: cover;
-  background: #e7ecf2;
+  object-fit: contain;
+  border-radius: .75rem;
+  background: #fff;
+  box-shadow: 0 14px 28px rgba(20, 33, 58, .12);
 }
 
 .recommendation-card-body {
-  padding: 0.9rem;
+  padding: .75rem .15rem 0;
+}
+
+.recommendation-card-body p {
+  overflow: hidden;
+  margin: 0 0 .35rem;
+  color: #6d756f;
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .recommendation-card h3 {
   display: -webkit-box;
   overflow: hidden;
   margin: 0;
-  min-height: 2.8em;
-  font-size: 1rem;
-  line-height: 1.4;
+  color: #06162f;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.32;
+  text-overflow: ellipsis;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-
-.recommendation-reason {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: 0.7rem 0;
-  color: #5369a1;
-  font-size: 0.88rem;
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.recommendation-link {
-  color: #14213a;
-  font-size: 0.88rem;
-  font-weight: 800;
 }
 
 .recommendation-box-footer {

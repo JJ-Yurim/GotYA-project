@@ -37,6 +37,7 @@ const feedbackLoading = ref(false)
 const feedbackError = ref('')
 const likedContentIds = ref(new Set())
 const cardFeedbackLoadingIds = ref(new Set())
+const hydratedContentStatusIds = ref(new Set())
 const selectedPickType = ref('')
 const pickStartIndex = ref(0)
 const userTasteType = ref('')
@@ -100,11 +101,13 @@ const recommendedItems = computed(() => (
 const pickVisibleCount = 5
 const activeTasteLabel = computed(() => (
   tasteTypeOptions.find((option) => option.value === selectedPickType.value)?.label
+  || recommendationStore.result?.profile?.result_taste_label
   || recommendationStore.result?.profile?.taste_label
   || '내 취향'
 ))
 const myTasteLabel = computed(() => (
   userTasteLabel.value
+  || recommendationStore.result?.profile?.result_taste_label
   || recommendationStore.result?.profile?.taste_label
   || '내 취향'
 ))
@@ -163,6 +166,32 @@ function recommendationId(item) {
   return item.metadata?.seq
 }
 
+function formatCompactDate(value) {
+  if (!value) return ''
+  const date = new Date(`${value}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('ko-KR', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).format(date)
+}
+
+function recommendationMetaText(item) {
+  if (props.contentType === 'cultures') {
+    const startDate = formatCompactDate(item.metadata?.start_date)
+    const endDate = formatCompactDate(item.metadata?.end_date)
+    if (startDate && endDate) return `${startDate} ~ ${endDate}`
+    return startDate || endDate || '기간 미정'
+  }
+
+  const labels = props.contentType === 'movies'
+    ? item.metadata?.genres
+    : item.metadata?.categories
+
+  return labels?.filter(Boolean).slice(0, 2).join(' · ') || config.value.label
+}
+
 function detailContentItemId() {
   if (!contentStore.currentDetail) return null
   return contentStore.currentDetail.content_id || null
@@ -174,6 +203,18 @@ function markContentLiked(contentItemId, isLiked) {
   if (isLiked) next.add(contentItemId)
   else next.delete(contentItemId)
   likedContentIds.value = next
+}
+
+function markContentStatusHydrated(contentItemId) {
+  if (!contentItemId) return
+  const next = new Set(hydratedContentStatusIds.value)
+  next.add(contentItemId)
+  hydratedContentStatusIds.value = next
+}
+
+function resetCardStatusCache() {
+  likedContentIds.value = new Set()
+  hydratedContentStatusIds.value = new Set()
 }
 
 function isCardLiked(item) {
@@ -191,6 +232,38 @@ function setCardFeedbackLoading(contentItemId, isLoading) {
   if (isLoading) next.add(contentItemId)
   else next.delete(contentItemId)
   cardFeedbackLoadingIds.value = next
+}
+
+async function hydrateCardLikeStatus(items) {
+  if (!authStore.isAuthenticated) {
+    resetCardStatusCache()
+    return
+  }
+
+  const contentIds = [...new Set(
+    items
+      .map((item) => itemContentId(item))
+      .filter((contentItemId) => contentItemId && !hydratedContentStatusIds.value.has(contentItemId)),
+  )]
+
+  await Promise.allSettled(contentIds.map(async (contentItemId) => {
+    const [feedbackResponse, bookmarkResponse] = await Promise.allSettled([
+      api.get('/tastes/feedback/status/', { params: { content_item_id: contentItemId } }),
+      api.get('/tastes/bookmarks/status/', { params: { content_item_id: contentItemId } }),
+    ])
+
+    const isLiked = (
+      feedbackResponse.status === 'fulfilled'
+      && feedbackResponse.value.data.feedback_type === 'like'
+    )
+    const isBookmarked = (
+      bookmarkResponse.status === 'fulfilled'
+      && Boolean(bookmarkResponse.value.data.bookmarked)
+    )
+
+    markContentLiked(contentItemId, isLiked || isBookmarked)
+    markContentStatusHydrated(contentItemId)
+  }))
 }
 
 function tags(item) {
@@ -225,6 +298,7 @@ async function loadInitial() {
   page.value = 1
   try {
     await contentStore.fetchItems(props.contentType, queryParams(), false)
+    await hydrateCardLikeStatus(contentStore.items)
   } catch {
     // 목록 불러오기 실패는 스토어에서 처리합니다.
   }
@@ -236,6 +310,7 @@ async function loadMore() {
   try {
     await contentStore.fetchItems(props.contentType, queryParams(nextPage), true)
     page.value = nextPage
+    await hydrateCardLikeStatus(contentStore.items)
   } catch {
     // 목록 불러오기 실패는 스토어에서 처리합니다.
   }
@@ -297,6 +372,8 @@ async function openDetailById(id) {
           params: { content_item_id: contentItemId },
         })
         bookmarked.value = Boolean(data.bookmarked)
+        markContentLiked(contentItemId, bookmarked.value || feedbackType.value === 'like')
+        markContentStatusHydrated(contentItemId)
       }
     }
   } catch {
@@ -330,6 +407,8 @@ async function setBookmarkStatus(nextBookmarked) {
       content_item_id: contentItemId,
     })
     bookmarked.value = Boolean(data.bookmarked)
+    markContentLiked(contentItemId, bookmarked.value || feedbackType.value === 'like')
+    markContentStatusHydrated(contentItemId)
   } catch (error) {
     bookmarkError.value = (
       error.response?.data?.content_item_id?.[0]
@@ -416,6 +495,14 @@ function onKeydown(event) {
   if (event.key === 'Escape' && modalOpen.value) closeDetail()
 }
 
+function syncTasteProfileFromRecommendation() {
+  const profile = recommendationStore.result?.profile
+  if (!profile) return
+
+  userTasteType.value = profile.result_taste_type || profile.taste_type || ''
+  userTasteLabel.value = profile.result_taste_label || profile.taste_label || ''
+}
+
 async function preparePage() {
   search.value = ''
   appliedSearch.value = ''
@@ -445,7 +532,9 @@ async function loadTasteRecommendations() {
       userTasteType.value = data.profile?.result_taste_type || ''
       userTasteLabel.value = data.profile?.result_taste_label || data.profile?.taste_label || ''
     }
+    syncTasteProfileFromRecommendation()
     pickStartIndex.value = 0
+    await hydrateCardLikeStatus(recommendedItems.value)
   } catch {
     // 추천 생성 실패는 추천 영역에서 안내됩니다.
   }
@@ -461,6 +550,7 @@ async function refreshTasteRecommendations() {
       excludeContentIds: currentPickIds.value,
     })
     pickStartIndex.value = 0
+    await hydrateCardLikeStatus(recommendedItems.value)
   } catch {
     // 추천 생성 실패는 추천 영역에서 안내됩니다.
   }
@@ -483,8 +573,36 @@ function movePick(direction) {
 
 watch(() => props.contentType, preparePage)
 
+watch(
+  () => recommendationStore.result?.profile,
+  () => {
+    syncTasteProfileFromRecommendation()
+  },
+  { immediate: true },
+)
+
+watch(
+  () => authStore.isAuthenticated,
+  async (isAuthenticated) => {
+    if (isAuthenticated && recommendationStore.result) {
+      syncTasteProfileFromRecommendation()
+      await hydrateCardLikeStatus(recommendedItems.value)
+      return
+    }
+
+    if (
+      isAuthenticated
+      && !recommendationStore.result
+      && !recommendationStore.loading
+    ) {
+      await loadTasteRecommendations()
+    }
+  },
+  { immediate: true },
+)
+
 onMounted(async () => {
-  await Promise.all([preparePage(), loadTasteRecommendations()])
+  await preparePage()
   await nextTick()
   observer = new IntersectionObserver((entries) => {
     if (entries[0]?.isIntersecting) loadMore()
@@ -575,15 +693,15 @@ onBeforeUnmount(() => {
                   <span aria-hidden="true">{{ isCardLiked(item) ? '♥' : '♡' }}</span>
                 </button>
               </div>
-              <div>
+              <div class="mini-content-caption">
+                <p>{{ recommendationMetaText(item) }}</p>
                 <h3>{{ item.title }}</h3>
-                <p>{{ item.reason }}</p>
               </div>
             </article>
           </div>
           <footer class="pick-carousel-footer">
+            <span class="pick-page-indicator">{{ pickPositionText }}</span>
             <div class="pick-carousel-controls">
-              <span>{{ pickPositionText }}</span>
               <button type="button" :disabled="pickStartIndex === 0" aria-label="이전 PICK" @click="movePick(-1)">&lt;</button>
               <button type="button" :disabled="pickStartIndex >= maxPickStartIndex" aria-label="다음 PICK" @click="movePick(1)">&gt;</button>
             </div>
