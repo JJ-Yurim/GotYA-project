@@ -703,12 +703,13 @@ onBeforeUnmount(() => {
                 <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 이미지`" />
                 <div v-else class="poster-fallback">{{ config.icon }}</div>
                 <button
+                  v-if="authStore.isAuthenticated"
                   type="button"
                   class="card-like-button"
                   :class="{ active: isCardLiked(item) }"
-                  :disabled="!authStore.isAuthenticated || isCardFeedbackLoading(item)"
+                  :disabled="isCardFeedbackLoading(item)"
                   :aria-label="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
-                  :title="authStore.isAuthenticated ? (isCardLiked(item) ? '좋아요 해제' : '좋아요') : '로그인 후 좋아요를 누를 수 있어요'"
+                  :title="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
                   @click.stop="toggleCardLike(item)"
                 >
                   <span aria-hidden="true">{{ isCardLiked(item) ? '♥' : '♡' }}</span>
@@ -845,12 +846,13 @@ onBeforeUnmount(() => {
               <div v-else class="poster-fallback">{{ config.icon }}</div>
               <span v-if="contentType === 'books' && item.has_ebook" class="ebook-badge">Ebook</span>
               <button
+                v-if="authStore.isAuthenticated"
                 type="button"
                 class="card-like-button"
                 :class="{ active: isCardLiked(item) }"
-                :disabled="!authStore.isAuthenticated || isCardFeedbackLoading(item)"
+                :disabled="isCardFeedbackLoading(item)"
                 :aria-label="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
-                :title="authStore.isAuthenticated ? (isCardLiked(item) ? '좋아요 해제' : '좋아요') : '로그인 후 좋아요를 누를 수 있어요'"
+                :title="isCardLiked(item) ? '좋아요 해제' : '좋아요'"
                 @click.stop="toggleCardLike(item)"
               >
                 <span aria-hidden="true">{{ isCardLiked(item) ? '♥' : '♡' }}</span>

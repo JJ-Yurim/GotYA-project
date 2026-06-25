@@ -86,6 +86,7 @@ def select_candidates(profile, limit_per_type=30, exclude_content_ids=None):
         excluded.update(exclude_content_ids)
     fetch_limit = limit_per_type + len(excluded) + limit_per_type * 2
     use_random_order = profile.get("selection_source") == "random"
+    use_taste_result_random_order = profile.get("selection_source") == "taste_result"
 
     movie_base = (
         MovieDetail.objects.select_related("content_item")
@@ -95,6 +96,12 @@ def select_candidates(profile, limit_per_type=30, exclude_content_ids=None):
     )
     if use_random_order:
         movie_primary = list(movie_base.order_by("?")[:fetch_limit])
+    elif use_taste_result_random_order:
+        movie_primary = list(
+            movie_base.filter(
+                genres__tmdb_genre_id__in=mapping["movie_genre_ids"]
+            ).distinct().order_by("?")[:fetch_limit]
+        )
     else:
         movie_primary = list(
             movie_base.filter(
@@ -116,6 +123,12 @@ def select_candidates(profile, limit_per_type=30, exclude_content_ids=None):
     )
     if use_random_order:
         book_primary = list(book_base.order_by("?")[:fetch_limit])
+    elif use_taste_result_random_order:
+        book_primary = list(
+            book_base.filter(
+                categories__aladin_category_id__in=mapping["book_category_ids"]
+            ).distinct().order_by("?")[:fetch_limit]
+        )
     else:
         book_primary = list(
             book_base.filter(
@@ -136,6 +149,12 @@ def select_candidates(profile, limit_per_type=30, exclude_content_ids=None):
     )
     if use_random_order:
         culture_primary = list(culture_base.order_by("?")[:fetch_limit])
+    elif use_taste_result_random_order:
+        culture_primary = list(
+            culture_base.filter(
+                sub_category__in=mapping["culture_sub_categories"]
+            ).order_by("?")[:fetch_limit]
+        )
     else:
         culture_primary = list(
             culture_base.filter(

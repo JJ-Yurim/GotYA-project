@@ -2,19 +2,23 @@
 import { useRouter } from 'vue-router'
 
 import { useAuthStore } from '../stores/auth'
+import { useRecommendationStore } from '../stores/recommendations'
 import { useTasteTestStore } from '../stores/tasteTest'
-import logoImage from '../../../UI 가이드 사진/로고.png'
+import logoImage from '../assets/images/logo.png'
 
 
 const authStore = useAuthStore()
+const recommendationStore = useRecommendationStore()
 const tasteTestStore = useTasteTestStore()
 const router = useRouter()
 
 async function handleLogout() {
   await authStore.logout()
+  recommendationStore.resetRecommendations()
   tasteTestStore.clearResultData()
   tasteTestStore.startNewTest()
-  await router.push('/')
+  await router.replace('/')
+  window.location.reload()
 }
 </script>
 

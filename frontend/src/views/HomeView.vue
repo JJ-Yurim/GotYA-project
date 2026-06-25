@@ -1,12 +1,20 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import api from '../api'
+import { useAuthStore } from '../stores/auth'
+import { useContentsStore } from '../stores/contents'
 import { useRecommendationStore } from '../stores/recommendations'
-import gachaImage from '../../../UI 가이드 사진/가챠.png'
+import gachaImage from '../assets/images/gotYA_machine.png'
 
-
+const authStore = useAuthStore()
+const contentStore = useContentsStore()
 const recommendationStore = useRecommendationStore()
 const selectedTaste = ref('')
+const modalOpen = ref(false)
+const activeDetailType = ref('')
+const likedContentIds = ref(new Set())
+const cardFeedbackLoadingIds = ref(new Set())
 
 const tasteOptions = [
   { value: 'TREND', label: '유행 탑승형' },
@@ -17,8 +25,27 @@ const tasteOptions = [
   { value: 'TOGETHER', label: '같이보기 찰떡형' },
 ]
 
+const detailConfigs = {
+  movie: {
+    endpoint: 'movies',
+    label: '영화',
+    icon: '🎬',
+  },
+  book: {
+    endpoint: 'books',
+    label: '도서',
+    icon: '📚',
+  },
+  culture: {
+    endpoint: 'cultures',
+    label: '문화행사',
+    icon: '🎟',
+  },
+}
+
 const recommendationSections = computed(() => {
   const recommendations = recommendationStore.result?.recommendations || {}
+
   return [
     {
       key: 'movie',
@@ -47,10 +74,16 @@ const recommendationSections = computed(() => {
   ]
 })
 
+const activeDetailConfig = computed(() => (
+  detailConfigs[activeDetailType.value] || detailConfigs.movie
+))
+
 function formatCompactDate(value) {
   if (!value) return ''
+
   const date = new Date(`${value}T00:00:00`)
   if (Number.isNaN(date.getTime())) return ''
+
   return new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric',
     month: 'numeric',
@@ -62,6 +95,7 @@ function itemMetaText(item, type) {
   if (type === 'culture') {
     const startDate = formatCompactDate(item.metadata?.start_date)
     const endDate = formatCompactDate(item.metadata?.end_date)
+
     if (startDate && endDate) return `${startDate} ~ ${endDate}`
     return startDate || endDate || '기간 미정'
   }
@@ -73,8 +107,85 @@ function itemMetaText(item, type) {
   return labels?.filter(Boolean).slice(0, 2).join(' · ') || (type === 'movie' ? '영화' : '도서')
 }
 
+function recommendationDetailId(item, type) {
+  if (type === 'movie') return item.metadata?.tmdb_id
+  if (type === 'book') return item.metadata?.aladin_item_id
+  return item.metadata?.seq
+}
+
+function isCardLiked(item) {
+  return likedContentIds.value.has(item.content_item_id)
+}
+
+function isCardFeedbackLoading(item) {
+  return cardFeedbackLoadingIds.value.has(item.content_item_id)
+}
+
+function setCardFeedbackLoading(contentItemId, loading) {
+  const next = new Set(cardFeedbackLoadingIds.value)
+  if (loading) next.add(contentItemId)
+  else next.delete(contentItemId)
+  cardFeedbackLoadingIds.value = next
+}
+
+function markContentLiked(contentItemId, isLiked) {
+  const next = new Set(likedContentIds.value)
+  if (isLiked) next.add(contentItemId)
+  else next.delete(contentItemId)
+  likedContentIds.value = next
+}
+
+function detailTags(item) {
+  if (!item) return []
+  if (activeDetailType.value === 'movie') return item.genres?.map((genre) => genre.name) || []
+  if (activeDetailType.value === 'book') return item.categories?.map((category) => category.name) || []
+  return [item.main_category, item.sub_category].filter(Boolean)
+}
+
+async function openDetail(item, type) {
+  const id = recommendationDetailId(item, type)
+  if (!id) return
+
+  activeDetailType.value = type
+  modalOpen.value = true
+  document.body.classList.add('modal-lock')
+
+  try {
+    await contentStore.fetchDetail(detailConfigs[type].endpoint, id)
+  } catch {
+    // 상세 조회 실패 메시지는 contentStore.error로 표시한다.
+  }
+}
+
+async function toggleCardLike(item) {
+  const contentItemId = item.content_item_id
+  if (!authStore.isAuthenticated || !contentItemId || isCardFeedbackLoading(item)) return
+
+  setCardFeedbackLoading(contentItemId, true)
+  try {
+    const { data } = await api.post('/tastes/feedback/', {
+      content_item_id: contentItemId,
+      feedback_type: 'like',
+    })
+    markContentLiked(contentItemId, data.feedback_type === 'like')
+  } catch {
+    // 홈 카드에서는 좋아요 실패 메시지를 별도로 노출하지 않는다.
+  } finally {
+    setCardFeedbackLoading(contentItemId, false)
+  }
+}
+
+function closeDetail() {
+  modalOpen.value = false
+  activeDetailType.value = ''
+  contentStore.clearDetail()
+  document.body.classList.remove('modal-lock')
+}
+
 async function loadRecommendations(tasteType = '') {
   selectedTaste.value = tasteType
+  likedContentIds.value = new Set()
+
   try {
     await recommendationStore.generateRecommendations({
       tasteType,
@@ -82,7 +193,7 @@ async function loadRecommendations(tasteType = '') {
       enhance: false,
     })
   } catch {
-    // 홈에서는 추천 실패 시 빈 섹션으로만 보여줍니다.
+    // 홈에서는 추천 실패 시 비어있는 섹션으로만 보여준다.
   }
 }
 
@@ -94,6 +205,10 @@ function toggleTaste(tasteType) {
 onMounted(() => {
   void loadRecommendations('')
 })
+
+onBeforeUnmount(() => {
+  document.body.classList.remove('modal-lock')
+})
 </script>
 
 <template>
@@ -103,7 +218,8 @@ onMounted(() => {
         <p class="home-eyebrow">GOT YOUR ACTIVITY</p>
         <h1>
           무지성 릴스는 그만!<br>
-          오늘의 도파민은 <span>GotYA</span>가 책임진다.
+          오늘의 도파민은<br>
+          <span>GotYA</span>가 책임진다.
         </h1>
         <p class="home-description">
           오늘의 도파민,<br>
@@ -112,9 +228,6 @@ onMounted(() => {
         <div class="home-actions">
           <RouterLink class="home-primary-link" to="/taste-test">
             오늘의 GotYA 뽑기
-          </RouterLink>
-          <RouterLink class="home-secondary-link" to="/taste-test/recommendations">
-            GotYA 추천 둘러보기
           </RouterLink>
         </div>
       </div>
@@ -162,10 +275,25 @@ onMounted(() => {
             v-for="item in section.items.slice(0, 6)"
             :key="item.content_item_id"
             class="home-content-card"
+            role="button"
+            tabindex="0"
+            @click="openDetail(item, section.key)"
+            @keydown.enter.prevent="openDetail(item, section.key)"
           >
             <div class="home-card-poster">
               <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="`${item.title} 이미지`">
               <span v-else>{{ section.fallback }}</span>
+              <button
+                v-if="authStore.isAuthenticated"
+                type="button"
+                class="home-card-like"
+                :class="{ active: isCardLiked(item) }"
+                :disabled="isCardFeedbackLoading(item)"
+                aria-label="찜하기"
+                @click.stop.prevent="toggleCardLike(item)"
+              >
+                {{ isCardLiked(item) ? '♥' : '♡' }}
+              </button>
             </div>
             <p>{{ itemMetaText(item, section.key) }}</p>
             <h3>{{ item.title }}</h3>
@@ -177,33 +305,94 @@ onMounted(() => {
         </p>
       </section>
     </section>
+
+    <Teleport to="body">
+      <div v-if="modalOpen" class="home-detail-overlay" @click.self="closeDetail">
+        <section class="home-detail-modal" role="dialog" aria-modal="true" aria-label="콘텐츠 상세 정보">
+          <button class="home-modal-close" type="button" aria-label="닫기" @click="closeDetail">×</button>
+          <p v-if="contentStore.detailLoading" class="home-detail-state">상세 정보를 불러오는 중이에요.</p>
+          <p v-else-if="contentStore.error" class="home-detail-state error">{{ contentStore.error }}</p>
+          <template v-else-if="contentStore.currentDetail">
+            <div class="home-detail-cover">
+              <img
+                v-if="contentStore.currentDetail.thumbnail_url"
+                :src="contentStore.currentDetail.thumbnail_url"
+                :alt="`${contentStore.currentDetail.title} 이미지`"
+              >
+              <div v-else class="home-detail-fallback">{{ activeDetailConfig.icon }}</div>
+            </div>
+            <div class="home-detail-content">
+              <p class="home-detail-kind">{{ activeDetailConfig.label }}</p>
+              <h2>{{ contentStore.currentDetail.title }}</h2>
+              <div class="home-detail-tags">
+                <span v-for="tag in detailTags(contentStore.currentDetail)" :key="tag">{{ tag }}</span>
+              </div>
+
+              <dl v-if="activeDetailType === 'movie'" class="home-detail-facts">
+                <div><dt>개봉일</dt><dd>{{ formatCompactDate(contentStore.currentDetail.release_date) || '-' }}</dd></div>
+                <div><dt>평점</dt><dd>★ {{ contentStore.currentDetail.vote_average?.toFixed(1) || '-' }}</dd></div>
+                <div><dt>원제</dt><dd>{{ contentStore.currentDetail.original_title || '-' }}</dd></div>
+              </dl>
+              <dl v-else-if="activeDetailType === 'book'" class="home-detail-facts">
+                <div><dt>저자</dt><dd>{{ contentStore.currentDetail.author || '-' }}</dd></div>
+                <div><dt>출판사</dt><dd>{{ contentStore.currentDetail.publisher || '-' }}</dd></div>
+                <div><dt>출간일</dt><dd>{{ formatCompactDate(contentStore.currentDetail.pub_date) || '-' }}</dd></div>
+                <div><dt>Ebook</dt><dd>{{ contentStore.currentDetail.has_ebook ? '있음' : '없음' }}</dd></div>
+              </dl>
+              <dl v-else class="home-detail-facts">
+                <div><dt>기간</dt><dd>{{ formatCompactDate(contentStore.currentDetail.start_date) || '-' }} ~ {{ formatCompactDate(contentStore.currentDetail.end_date) || '-' }}</dd></div>
+                <div><dt>장소</dt><dd>{{ contentStore.currentDetail.place?.place_name || '-' }}</dd></div>
+                <div><dt>주소</dt><dd>{{ contentStore.currentDetail.place?.address || '-' }}</dd></div>
+                <div><dt>가격</dt><dd>{{ contentStore.currentDetail.price || '-' }}</dd></div>
+              </dl>
+
+              <p v-if="contentStore.currentDetail.summary" class="home-detail-summary">
+                {{ contentStore.currentDetail.summary }}
+              </p>
+              <a
+                v-if="contentStore.currentDetail.source_url"
+                class="home-source-link"
+                :href="contentStore.currentDetail.source_url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                원문 페이지 보기 ↗
+              </a>
+            </div>
+          </template>
+        </section>
+      </div>
+    </Teleport>
   </main>
 </template>
 
 <style scoped>
 .home-page {
   min-height: calc(100vh - 96px);
-  padding: clamp(2rem, 4vw, 3rem) 0 5rem;
+  padding: 0 0 5rem;
   background:
     linear-gradient(180deg, rgba(245, 246, 248, 0.92), rgba(255, 255, 255, 0.98)),
     #fff;
 }
 
 .home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.82fr);
-  align-items: center;
-  gap: clamp(2rem, 5vw, 5rem);
-  width: min(100% - 1.5rem, 1880px);
-  margin: 0 auto;
-  padding: clamp(2.7rem, 5vw, 4.6rem) clamp(2rem, 5vw, 4.4rem);
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: clamp(700px, 42vw, 820px);
+  margin: 0;
   border: 0;
-  border-radius: 34px;
+  border-radius: 0;
   background:
-    radial-gradient(circle at 84% 10%, rgba(92, 207, 195, 0.24), transparent 21rem),
-    radial-gradient(circle at 12% 96%, rgba(255, 127, 127, 0.15), transparent 18rem),
-    rgba(255, 255, 255, 0.92);
+    radial-gradient(circle at 82% 18%, rgba(92, 207, 195, 0.22), transparent 24rem),
+    radial-gradient(circle at 12% 96%, rgba(255, 127, 127, 0.12), transparent 20rem),
+    rgba(255, 255, 255, 0.94);
   box-shadow: none;
+}
+
+.home-hero::before,
+.home-hero::after {
+  content: none;
 }
 
 .home-eyebrow {
@@ -215,16 +404,20 @@ onMounted(() => {
 }
 
 .home-copy {
+  position: absolute;
+  top: 50%;
+  left: clamp(3rem, 7vw, 9rem);
   display: flex;
+  width: min(52vw, 980px);
   flex-direction: column;
-  min-height: clamp(480px, 52vw, 650px);
+  transform: translateY(-50%);
 }
 
 .home-copy h1 {
   max-width: 980px;
   margin: 0;
   color: var(--gotya-navy);
-  font-size: clamp(3.4rem, 6.1vw, 7.1rem);
+  font-size: clamp(3.7rem, 5.4vw, 7rem);
   line-height: 1.02;
   letter-spacing: -0.08em;
 }
@@ -234,9 +427,9 @@ onMounted(() => {
 }
 
 .home-description {
-  margin: 1.6rem 0 0;
+  margin: 1.7rem 0 0;
   color: #536176;
-  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+  font-size: clamp(1.05rem, 1.45vw, 1.3rem);
   font-weight: 820;
   line-height: 1.65;
 }
@@ -245,8 +438,7 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: auto;
-  padding-top: 2.5rem;
+  margin-top: 3.4rem;
 }
 
 .home-primary-link {
@@ -262,6 +454,7 @@ onMounted(() => {
   box-shadow: none;
   font-weight: 920;
   text-decoration: none;
+  transition: transform 0.22s ease, background 0.22s ease;
 }
 
 .home-primary-link:hover {
@@ -269,27 +462,39 @@ onMounted(() => {
 }
 
 .gacha-stage {
+  position: absolute;
+  top: 50%;
+  right: clamp(3rem, 9vw, 11rem);
   display: grid;
-  min-height: 620px;
+  width: min(24vw, 430px);
   place-items: center;
+  border: 0;
+  background: transparent;
+  transform: translateY(-50%);
 }
 
 .gacha-stage img {
   display: block;
-  width: min(100%, 560px);
+  width: 100%;
+  height: auto;
+  max-width: 430px;
+  max-height: calc(100vh - 220px);
+  object-fit: contain;
+  border: 0;
   filter: none;
 }
 
 .home-content-shell {
   display: grid;
-  gap: 3rem;
+  gap: 3.5rem;
   width: min(100% - 3rem, 1480px);
-  margin: 2rem auto 0;
+  margin: 2.4rem auto 0;
 }
 
 .taste-filter-section {
   display: flex;
   overflow-x: auto;
+  justify-content: center;
   gap: 0.8rem;
   padding: 0.25rem 0 0.5rem;
 }
@@ -301,9 +506,10 @@ onMounted(() => {
   padding: 0.88rem 1.2rem;
   color: var(--gotya-navy);
   background: #fff;
-  box-shadow: none;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
   font-weight: 900;
   cursor: pointer;
+  transition: transform 0.22s ease, background 0.22s ease;
 }
 
 .taste-filter-button:hover,
@@ -318,21 +524,21 @@ onMounted(() => {
   border-radius: 1.1rem;
   padding: 1rem 1.2rem;
   color: #536176;
-  background: rgba(255, 255, 255, 0.9);
+  background: transparent;
   box-shadow: none;
 }
 
 .home-recommendation-state.error {
   color: #b42318;
-  background: #fff0ef;
+  background: transparent;
 }
 
 .home-recommendation-section {
   position: relative;
   border: 0;
-  border-radius: 28px;
-  padding: clamp(1.2rem, 3vw, 2rem);
-  background: #fff;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -378,33 +584,75 @@ onMounted(() => {
 
 .home-content-card {
   min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
 }
 
 .home-card-poster {
+  position: relative;
   display: grid;
   overflow: hidden;
   place-items: center;
   aspect-ratio: 3 / 4;
   border: 0;
-  border-radius: 1.25rem;
-  background: var(--gotya-gray);
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
   transition: transform 0.22s ease;
 }
 
-.home-content-card:hover .home-card-poster {
+.home-content-card:hover .home-card-poster,
+.home-content-card:focus-visible .home-card-poster {
   transform: translateY(-5px) scale(1.015);
   box-shadow: none;
 }
 
 .home-card-poster img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: contain !important;
+  object-position: center;
 }
 
 .home-card-poster span {
   font-size: 2.4rem;
+}
+
+.home-card-like {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: inline-grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--gotya-navy);
+  box-shadow: 0 8px 18px rgba(26, 31, 46, 0.12);
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.home-card-like:hover {
+  color: #ef4b5f;
+  transform: translateY(-1px);
+}
+
+.home-card-like.active {
+  color: #ef4b5f;
+}
+
+.home-card-like:disabled {
+  cursor: default;
 }
 
 .home-content-card p {
@@ -433,12 +681,173 @@ onMounted(() => {
 .home-empty-row {
   margin: 0;
   border: 0;
-  border-radius: 1.2rem;
+  border-radius: 0;
   padding: 2rem 1rem;
   color: #667085;
-  background: var(--gotya-gray);
+  background: transparent;
   box-shadow: none;
   text-align: center;
+}
+
+.home-detail-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: rgba(26, 31, 46, 0.68);
+  backdrop-filter: blur(6px);
+}
+
+.home-detail-modal {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  overflow: hidden;
+  width: min(920px, 100%);
+  max-height: min(760px, calc(100vh - 4rem));
+  border-radius: 1.6rem;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+}
+
+.home-modal-close {
+  position: absolute;
+  z-index: 2;
+  top: 1.2rem;
+  right: 1.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--gotya-navy);
+  font-size: 1.8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.home-detail-state {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 4rem 2rem;
+  color: #536176;
+  text-align: center;
+}
+
+.home-detail-state.error {
+  color: #b42318;
+}
+
+.home-detail-cover {
+  display: grid;
+  min-height: 520px;
+  place-items: center;
+  background: #f5f6f8;
+}
+
+.home-detail-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 720px;
+  object-fit: contain;
+}
+
+.home-detail-fallback {
+  font-size: 4rem;
+}
+
+.home-detail-content {
+  overflow-y: auto;
+  padding: 3.2rem 3rem 2.6rem;
+}
+
+.home-detail-kind {
+  margin: 0 0 0.8rem;
+  color: var(--gotya-mint-dark);
+  font-weight: 900;
+}
+
+.home-detail-content h2 {
+  margin: 0;
+  color: var(--gotya-navy);
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+
+.home-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 1.4rem;
+}
+
+.home-detail-tags span {
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  color: #1f6f62;
+  background: rgba(92, 207, 195, 0.16);
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+.home-detail-facts {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0 0 1.5rem;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #f8f4ec;
+}
+
+.home-detail-facts div {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.home-detail-facts dt {
+  color: #667085;
+  font-weight: 900;
+}
+
+.home-detail-facts dd {
+  margin: 0;
+  color: var(--gotya-navy);
+}
+
+.home-detail-summary {
+  margin: 0 0 2rem;
+  color: #3f4858;
+  line-height: 1.75;
+}
+
+.home-source-link {
+  color: #ff5c35;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+@media (max-width: 1200px) {
+  .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.75fr);
+    align-items: center;
+    gap: 2rem;
+    min-height: auto;
+    padding: 4rem 3rem;
+  }
+
+  .home-copy,
+  .gacha-stage {
+    position: static;
+    width: auto;
+    transform: none;
+  }
+
+  .gacha-stage img {
+    width: min(100%, 430px);
+  }
 }
 
 @media (max-width: 1100px) {
@@ -459,10 +868,7 @@ onMounted(() => {
 
   .home-hero {
     grid-template-columns: 1fr;
-  }
-
-  .home-copy {
-    min-height: auto;
+    padding-inline: 1rem;
   }
 
   .gacha-stage {
@@ -471,6 +877,15 @@ onMounted(() => {
 
   .gacha-stage img {
     width: min(100%, 420px);
+  }
+
+  .home-detail-modal {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .home-detail-cover {
+    min-height: 360px;
   }
 }
 
@@ -491,13 +906,12 @@ onMounted(() => {
     padding-inline: 0.85rem;
   }
 
-  .home-hero {
-    padding: 1.4rem;
-    border-radius: 24px;
-  }
-
   .home-primary-link {
     width: 100%;
+  }
+
+  .home-detail-overlay {
+    padding: 1rem;
   }
 }
 </style>
