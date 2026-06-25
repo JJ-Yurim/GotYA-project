@@ -1,0 +1,78 @@
+[
+  {
+    "tmdb_genre_id": 12,
+    "name": "모험"
+  },
+  {
+    "tmdb_genre_id": 14,
+    "name": "판타지"
+  },
+  {
+    "tmdb_genre_id": 16,
+    "name": "애니메이션"
+  },
+  {
+    "tmdb_genre_id": 18,
+    "name": "드라마"
+  },
+  {
+    "tmdb_genre_id": 27,
+    "name": "공포"
+  },
+  {
+    "tmdb_genre_id": 28,
+    "name": "액션"
+  },
+  {
+    "tmdb_genre_id": 35,
+    "name": "코미디"
+  },
+  {
+    "tmdb_genre_id": 36,
+    "name": "역사"
+  },
+  {
+    "tmdb_genre_id": 37,
+    "name": "서부"
+  },
+  {
+    "tmdb_genre_id": 53,
+    "name": "스릴러"
+  },
+  {
+    "tmdb_genre_id": 80,
+    "name": "범죄"
+  },
+  {
+    "tmdb_genre_id": 99,
+    "name": "다큐멘터리"
+  },
+  {
+    "tmdb_genre_id": 878,
+    "name": "SF"
+  },
+  {
+    "tmdb_genre_id": 9648,
+    "name": "미스터리"
+  },
+  {
+    "tmdb_genre_id": 10402,
+    "name": "음악"
+  },
+  {
+    "tmdb_genre_id": 10749,
+    "name": "로맨스"
+  },
+  {
+    "tmdb_genre_id": 10751,
+    "name": "가족"
+  },
+  {
+    "tmdb_genre_id": 10752,
+    "name": "전쟁"
+  },
+  {
+    "tmdb_genre_id": 10770,
+    "name": "TV 영화"
+  }
+]

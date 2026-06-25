@@ -1,0 +1,16 @@
+{
+  "source_file_count": 19,
+  "input_row_count": 417614,
+  "valid_row_count_before_deduplication": 80400,
+  "duplicate_row_count": 43742,
+  "saved_movie_count": 36658,
+  "removed_row_count": 337214,
+  "removed_reasons": {
+    "missing_required:overview": 337084,
+    "missing_required:poster_path": 130
+  },
+  "genre_count": 19,
+  "movie_genre_relation_count": 80396,
+  "language_mapped_count": 36658,
+  "language_unmapped_count": 0
+}

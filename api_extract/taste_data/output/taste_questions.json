@@ -1,0 +1,461 @@
+[
+  {
+    "question_id": 1,
+    "order_no": 1,
+    "question_text": "주말 저녁, 볼 콘텐츠를 고르는 순간입니다.\n가장 먼저 마음이 가는 기준은 무엇인가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "요즘 많이 이야기되는 작품을 골라\n대화에 함께하고 싶다.",
+        "value": "A",
+        "type_scores": {
+          "TREND": 2
+        },
+        "axis_scores": {
+          "trend_vs_personal": {
+            "left": 2
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "유행보다 지금 내 기분과 취향에\n맞는 작품인지 본다.",
+        "value": "B",
+        "type_scores": {
+          "MONGLE": 1,
+          "KNOWLEDGE": 1
+        },
+        "axis_scores": {
+          "trend_vs_personal": {
+            "right": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 2,
+    "order_no": 2,
+    "question_text": "좋은 작품을 보고 난 뒤, 더 오래 남는 쪽은 어디에 가까운가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "인물의 감정선, 분위기,\n장면이 남긴 여운",
+        "value": "A",
+        "type_scores": {
+          "MONGLE": 2
+        },
+        "axis_scores": {
+          "emotion_vs_knowledge": {
+            "left": 2
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "새롭게 알게 된 사실,\n해석할 거리, 관점의 변화",
+        "value": "B",
+        "type_scores": {
+          "KNOWLEDGE": 2
+        },
+        "axis_scores": {
+          "emotion_vs_knowledge": {
+            "right": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 3,
+    "order_no": 3,
+    "question_text": "처음 보는 작품 하나를 고른다면 어떤 쪽에 더 끌리나요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "규칙과 설정이 탄탄한\n판타지, SF, 모험 세계",
+        "value": "A",
+        "type_scores": {
+          "WORLD": 2
+        },
+        "axis_scores": {
+          "world_vs_reality": {
+            "left": 2
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "내 주변 사람들과 닮은\n현실적인 관계와 감정 이야기",
+        "value": "B",
+        "type_scores": {
+          "TOGETHER": 1,
+          "MONGLE": 1
+        },
+        "axis_scores": {
+          "world_vs_reality": {
+            "right": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 4,
+    "order_no": 4,
+    "question_text": "문화생활로 기분 전환을 하고 싶을 때 더 끌리는 선택은 무엇인가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "직접 나가서 공연, 축제, 팝업,\n전시의 현장감을 느낀다.",
+        "value": "A",
+        "type_scores": {
+          "FESTIVAL": 2
+        },
+        "axis_scores": {
+          "field_vs_home": {
+            "left": 2
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "조용한 공간에서 책이나 영화를\n보며 천천히 쉰다.",
+        "value": "B",
+        "type_scores": {
+          "KNOWLEDGE": 1,
+          "MONGLE": 1
+        },
+        "axis_scores": {
+          "field_vs_home": {
+            "right": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 5,
+    "order_no": 5,
+    "question_text": "마음에 드는 콘텐츠를 발견했을 때\n가장 먼저 떠오르는 생각은 무엇인가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "친구나 가족에게 추천해서\n같이 보고 이야기하고 싶다.",
+        "value": "A",
+        "type_scores": {
+          "TOGETHER": 2
+        },
+        "axis_scores": {
+          "world_vs_reality": {
+            "right": 1
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "혼자 충분히 감상하고\n내 방식대로 정리하고 싶다.",
+        "value": "B",
+        "type_scores": {
+          "KNOWLEDGE": 1,
+          "MONGLE": 1
+        },
+        "axis_scores": {
+          "trend_vs_personal": {
+            "right": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 6,
+    "order_no": 6,
+    "question_text": "기간 한정 전시나 축제 소식을 봤습니다.\n당신의 반응은 어느 쪽인가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "놓치면 아쉬우니 일정부터 확인하고\n가볼 방법을 찾는다.",
+        "value": "A",
+        "type_scores": {
+          "FESTIVAL": 2
+        },
+        "axis_scores": {
+          "field_vs_home": {
+            "left": 2
+          },
+          "trend_vs_personal": {
+            "left": 1
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "끌리긴 해도 붐비거나 급하면\n나중에 비슷한 콘텐츠를 찾는다.",
+        "value": "B",
+        "type_scores": {
+          "TREND": 1,
+          "KNOWLEDGE": 1
+        },
+        "axis_scores": {
+          "field_vs_home": {
+            "right": 2
+          },
+          "trend_vs_personal": {
+            "right": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 7,
+    "order_no": 7,
+    "question_text": "낯선 장르의 작품을 만났을 때\n도전하게 만드는 요소는 무엇인가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "세계관, 캐릭터, 설정이 독특해서\n파고들 여지가 있다.",
+        "value": "A",
+        "type_scores": {
+          "WORLD": 2
+        },
+        "axis_scores": {
+          "world_vs_reality": {
+            "left": 2
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "리뷰가 좋고 주변 반응도 좋아서\n실패할 확률이 낮아 보인다.",
+        "value": "B",
+        "type_scores": {
+          "TREND": 2
+        },
+        "axis_scores": {
+          "trend_vs_personal": {
+            "left": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 8,
+    "order_no": 8,
+    "question_text": "전시를 보러 간다면 어떤 전시에 더 끌리나요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "사진 찍기 좋고\n지금 사람들이 많이 찾는 화제의 전시",
+        "value": "A",
+        "type_scores": {
+          "TREND": 1,
+          "FESTIVAL": 1
+        },
+        "axis_scores": {
+          "trend_vs_personal": {
+            "left": 1
+          },
+          "field_vs_home": {
+            "left": 1
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "설명을 읽고 나면\n생각할 거리가 많아지는 전시",
+        "value": "B",
+        "type_scores": {
+          "KNOWLEDGE": 2
+        },
+        "axis_scores": {
+          "emotion_vs_knowledge": {
+            "right": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 9,
+    "order_no": 9,
+    "question_text": "같이 볼 콘텐츠를 고르는 상황입니다.\n더 중요하게 보는 것은 무엇인가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "함께 웃고 바로 이야기할 수 있는\n편한 분위기",
+        "value": "A",
+        "type_scores": {
+          "TOGETHER": 2,
+          "TREND": 1
+        },
+        "axis_scores": {
+          "world_vs_reality": {
+            "right": 1
+          },
+          "trend_vs_personal": {
+            "left": 1
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "각자 집중해서 감상한 뒤\n깊게 이야기할 수 있는 밀도",
+        "value": "B",
+        "type_scores": {
+          "KNOWLEDGE": 1,
+          "MONGLE": 1
+        },
+        "axis_scores": {
+          "emotion_vs_knowledge": {
+            "left": 1,
+            "right": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 10,
+    "order_no": 10,
+    "question_text": "콘텐츠를 보고 \"잘 봤다\"라고 느끼는 순간은 언제인가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "몰랐던 분야를 이해하거나\n새로운 관점을 얻었을 때",
+        "value": "A",
+        "type_scores": {
+          "KNOWLEDGE": 2
+        },
+        "axis_scores": {
+          "emotion_vs_knowledge": {
+            "right": 2
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "감정적으로 위로받거나\n오래 곱씹을 장면이 남았을 때",
+        "value": "B",
+        "type_scores": {
+          "MONGLE": 2
+        },
+        "axis_scores": {
+          "emotion_vs_knowledge": {
+            "left": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 11,
+    "order_no": 11,
+    "question_text": "하루를 비워 문화생활을 한다면 어떤 일정에 더 가깝나요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "전시, 공연, 팝업, 산책까지\n묶어서 밖에서 보내기",
+        "value": "A",
+        "type_scores": {
+          "FESTIVAL": 2
+        },
+        "axis_scores": {
+          "field_vs_home": {
+            "left": 2
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "서점이나 카페에서\n책과 영화를 천천히 즐기기",
+        "value": "B",
+        "type_scores": {
+          "TOGETHER": 1,
+          "MONGLE": 1
+        },
+        "axis_scores": {
+          "field_vs_home": {
+            "right": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 12,
+    "order_no": 12,
+    "question_text": "작품을 좋아하게 됐을 때 당신에게 더 가까운 행동은 무엇인가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "원작, 후속작, 설정, 관련 굿즈까지\n이어서 찾아본다.",
+        "value": "A",
+        "type_scores": {
+          "WORLD": 2
+        },
+        "axis_scores": {
+          "world_vs_reality": {
+            "left": 2
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "좋아할 만한 사람을 떠올리고\n함께 나눌 방법을 찾는다.",
+        "value": "B",
+        "type_scores": {
+          "TOGETHER": 2
+        },
+        "axis_scores": {
+          "world_vs_reality": {
+            "right": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "question_id": 13,
+    "order_no": 13,
+    "question_text": "마지막으로 하나를 골라야 한다면,\n오늘 당신에게 더 필요한 콘텐츠는 무엇인가요?",
+    "options": [
+      {
+        "label": "A",
+        "text": "지금 바로 즐겁고 부담 없이\n볼 수 있는 콘텐츠",
+        "value": "A",
+        "type_scores": {
+          "TREND": 1,
+          "FESTIVAL": 1
+        },
+        "axis_scores": {
+          "trend_vs_personal": {
+            "left": 1
+          },
+          "field_vs_home": {
+            "left": 1
+          }
+        }
+      },
+      {
+        "label": "B",
+        "text": "오래 기억에 남고 내 취향을\n더 선명하게 해주는 콘텐츠",
+        "value": "B",
+        "type_scores": {
+          "WORLD": 1,
+          "KNOWLEDGE": 1
+        },
+        "axis_scores": {
+          "trend_vs_personal": {
+            "right": 1
+          },
+          "emotion_vs_knowledge": {
+            "right": 1
+          }
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "source_category_count": 20,
+  "input_row_count": 11694,
+  "valid_row_count_before_deduplication": 8628,
+  "duplicate_row_count": 1491,
+  "saved_book_count": 7137,
+  "removed_row_count": 3066,
+  "removed_reasons": {
+    "category_not_in_reference": 195,
+    "missing_required:author": 4,
+    "missing_required:description": 2867
+  },
+  "category_count": 19,
+  "category_mapped_count": 19,
+  "category_unmapped_count": 0,
+  "book_category_relation_count": 7137,
+  "ebook_available_book_count": 1420,
+  "required_field_conflicts_during_merge": {}
+}

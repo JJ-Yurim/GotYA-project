@@ -1,0 +1,76 @@
+[
+  {
+    "seq": "382435",
+    "baseName": "2026 공예주간 (Korea Craft Week 2026)",
+    "tourContentId": "3113022",
+    "tourName": "2026 공예주간",
+    "score": 105,
+    "matchType": "exact_match",
+    "titleSimilarity": 1.0,
+    "startDateMatch": true,
+    "endDateMatch": true,
+    "areaMatch": true,
+    "placeSimilarity": 0.0,
+    "coordinateDistance": null,
+    "filledFields": [
+      "address",
+      "longitude",
+      "latitude",
+      "gpsX",
+      "gpsY"
+    ],
+    "conflictFields": [
+      "thumbnail"
+    ],
+    "conflicts": [
+      {
+        "field": "thumbnail",
+        "baseValue": "http://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202606/713c8620a34340549cb193b16a814e7e.png",
+        "tourValue": "https://tong.visitkorea.or.kr/cms/resource/10/4071410_image2_1.jpg"
+      }
+    ]
+  },
+  {
+    "seq": "381738",
+    "baseName": "2026 칠곡 꿀맥 페스티벌",
+    "tourContentId": "3487396",
+    "tourName": "칠곡 꿀맥 페스티벌",
+    "score": 100,
+    "matchType": "strong_match",
+    "titleSimilarity": 0.8,
+    "startDateMatch": true,
+    "endDateMatch": true,
+    "areaMatch": true,
+    "placeSimilarity": 0.6667,
+    "coordinateDistance": null,
+    "filledFields": [
+      "address",
+      "longitude",
+      "latitude",
+      "gpsX",
+      "gpsY"
+    ],
+    "conflictFields": [
+      "thumbnail",
+      "phone",
+      "place"
+    ],
+    "conflicts": [
+      {
+        "field": "thumbnail",
+        "baseValue": "http://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202606/7400ae9a2d5d401a98a220859239c732.png",
+        "tourValue": "https://tong.visitkorea.or.kr/cms/resource/06/4061206_image2_1.jpg"
+      },
+      {
+        "field": "phone",
+        "baseValue": "칠곡문화관광재단 축제콘텐츠팀 054-979-3212",
+        "tourValue": "054-979-3212"
+      },
+      {
+        "field": "place",
+        "baseValue": "칠곡평화분수",
+        "tourValue": "1350-29 칠곡평화분수"
+      }
+    ]
+  }
+]

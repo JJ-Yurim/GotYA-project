@@ -1,0 +1,9 @@
+{
+  "taste_type_count": 6,
+  "question_count": 13,
+  "score_rule_count": 26,
+  "recommendation_mapping_count": 6,
+  "source_path": "api_extract\\taste_test_config.json",
+  "backend_fixture_path": "backend\\tastes\\fixtures\\taste_test_config.json",
+  "source_sha256": "6bf7465034972bd6c1f3981d5a2a96e2c154bbd4e93aa06158b4cf20b150ae5d"
+}

@@ -1,0 +1,576 @@
+[
+  {
+    "tourContentId": "2554814",
+    "name": "정조대왕 능행차 공동재현",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2607445",
+    "name": "강릉비치비어페스티벌",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2699287",
+    "name": "음성명작페스티벌",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2391294",
+    "name": "한강·낙동강 발원지 축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1118680",
+    "name": "대한민국와인축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "613316",
+    "name": "청원생명축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "506809",
+    "name": "소래포구축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3495841",
+    "name": "숲으로 오라",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "4070513",
+    "name": "반딧불이 곤충축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3011530",
+    "name": "전주페스타",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "563458",
+    "name": "함양산삼축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "141578",
+    "name": "남해 마늘한우축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2551117",
+    "name": "김해 국가유산 야행",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3114721",
+    "name": "강원한우데이",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1327778",
+    "name": "거제 옥포대첩 축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3300182",
+    "name": "양평밀축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3489648",
+    "name": "횡성호수길축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "4069856",
+    "name": "서초 클래식 테마파크",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2826964",
+    "name": "그루브 인 관악",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3304617",
+    "name": "강진수국길축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2738786",
+    "name": "서울세계도시문화축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3386681",
+    "name": "근대역사문화축전",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "4070865",
+    "name": "밀양 수퍼 페스티벌",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3111722",
+    "name": "한강역사탐방",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "506465",
+    "name": "금산세계인삼축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1810345",
+    "name": "안산 성호문화제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3099365",
+    "name": "Colorful Garden 자라섬 꽃 페스타",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1841539",
+    "name": "마토예술제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "749800",
+    "name": "장항항 수산물 꼴갑축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2387785",
+    "name": "2026 보드게임콘",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "232325",
+    "name": "횡성한우축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1506389",
+    "name": "감악산 해맞이 행사",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3110383",
+    "name": "괴산빨간맛페스티벌",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2870717",
+    "name": "증평장뜰들노래축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2484272",
+    "name": "에덴벚꽃길 벚꽃축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "141251",
+    "name": "금사참외축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3492561",
+    "name": "만석거 새빛축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3480383",
+    "name": "김포 벚꽃축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3017799",
+    "name": "구미푸드페스티벌",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1241762",
+    "name": "서천 자연산 광어 도미 축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1998564",
+    "name": "궁중문화축전",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3116057",
+    "name": "중앙아시아 봄맞이축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2816651",
+    "name": "성주참외&생명문화축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3114696",
+    "name": "강북구 어린이날 대축제",
+    "reason": "missing_required:thumbnail,url",
+    "missingThumbnail": true,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "506647",
+    "name": "아산 성웅 이순신축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "727285",
+    "name": "청춘양구 곰취축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1634216",
+    "name": "두위봉 철쭉축제&산맥페스티벌",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2974166",
+    "name": "차전장군 노국공주축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1270240",
+    "name": "유성온천문화축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "629718",
+    "name": "광주왕실도자페스티벌",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2597638",
+    "name": "홍천 산나물축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2704473",
+    "name": "K-일러스트레이션페어 부산 2026",
+    "reason": "missing_required:thumbnail",
+    "missingThumbnail": true,
+    "missingUrl": false
+  },
+  {
+    "tourContentId": "3108284",
+    "name": "우도 소라축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3113469",
+    "name": "보배섬 유채꽃 축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "4056606",
+    "name": "청백리의 집, 오늘을 비추다",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2541370",
+    "name": "여주흥천남한강 벚꽃축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2849025",
+    "name": "2026 세계유산 남한산성 활용프로그램",
+    "reason": "missing_required:thumbnail",
+    "missingThumbnail": true,
+    "missingUrl": false
+  },
+  {
+    "tourContentId": "3482354",
+    "name": "골체오름 벚꽃축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3359409",
+    "name": "구룡마을 벚꽃축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "4054203",
+    "name": "이순신 축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "141647",
+    "name": "제천 청풍호 벚꽃축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "141641",
+    "name": "서천 동백꽃 주꾸미 축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1252849",
+    "name": "창녕낙동강유채축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3486674",
+    "name": "강진 전라병영성축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "4020878",
+    "name": "쿠키런 : 킹덤 아트 콜라보 프로젝트 특별전 - 위대한 왕국의 유산",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3512205",
+    "name": "2026 서귀포 원도심 문화페스티벌",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1291408",
+    "name": "창덕궁 달빛기행",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "969709",
+    "name": "옥천묘목축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "4041281",
+    "name": "사상 가로공원 벚꽃야장(野/夜) 페스티벌",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "1078905",
+    "name": "영광불갑산상사화축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "506398",
+    "name": "구례산수유꽃축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2545174",
+    "name": "2026젊은안무자창작공연",
+    "reason": "missing_required:thumbnail",
+    "missingThumbnail": true,
+    "missingUrl": false
+  },
+  {
+    "tourContentId": "3315407",
+    "name": "2026 제물포웨이브 마켓",
+    "reason": "missing_required:thumbnail",
+    "missingThumbnail": true,
+    "missingUrl": false
+  },
+  {
+    "tourContentId": "3483210",
+    "name": "2026 군산 은파벚꽃야시장",
+    "reason": "missing_required:thumbnail",
+    "missingThumbnail": true,
+    "missingUrl": false
+  },
+  {
+    "tourContentId": "650690",
+    "name": "영동곶감축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "4033475",
+    "name": "DMZ세계문학페스타",
+    "reason": "missing_required:thumbnail",
+    "missingThumbnail": true,
+    "missingUrl": false
+  },
+  {
+    "tourContentId": "4013337",
+    "name": "클리퍼 레이스 기항지 행사 포트위크(PORT WEEK)",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "3479057",
+    "name": "완주삼례딸기대축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "4025523",
+    "name": "정선메밀전병축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "386053",
+    "name": "평창송어축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  },
+  {
+    "tourContentId": "2992829",
+    "name": "2026 인터내셔널 키스포츠페스티벌 대구",
+    "reason": "missing_required:thumbnail",
+    "missingThumbnail": true,
+    "missingUrl": false
+  },
+  {
+    "tourContentId": "1892201",
+    "name": "울진대게와 붉은대게 축제",
+    "reason": "missing_required:url",
+    "missingThumbnail": false,
+    "missingUrl": true
+  }
+]
