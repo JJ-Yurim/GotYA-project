@@ -352,7 +352,7 @@ const regionalEventMarkers = computed(() => {
 })
 
 const regionalMarkerSize = computed(() => (
-  Math.max(selectedSvgBounds.value.width, selectedSvgBounds.value.height) / 34
+  Math.max(selectedSvgBounds.value.width, selectedSvgBounds.value.height) / 39
 ))
 
 const hoveredRegionalMarker = computed(() => (
@@ -761,7 +761,15 @@ onBeforeUnmount(() => {
           type="button"
           :class="{ active: selectedCategory === category[0] }"
           @click="selectCategory(category[0])"
-        >{{ category[1] }}</button>
+        >
+          <img
+            v-if="category[0]"
+            :src="MARKER_URLS[category[0]]"
+            alt=""
+            aria-hidden="true"
+          />
+          {{ category[1] }}
+        </button>
       </div>
     </div>
 
@@ -790,7 +798,7 @@ onBeforeUnmount(() => {
                 <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#61766a" flood-opacity=".16" />
               </filter>
             </defs>
-            <rect width="960" height="600" rx="22" fill="#f2ffd9" />
+            <rect width="960" height="600" rx="22" fill="#fafbfc" />
             <g class="culture-svg-provinces" filter="url(#region-shadow)">
               <path
                 v-for="region in svgRegions"
@@ -1037,7 +1045,8 @@ onBeforeUnmount(() => {
 .culture-map-controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; }
 .culture-map-categorybar { display: flex; align-items: center; overflow-x: auto; gap: .45rem; }
 .culture-map-categorybar > span { margin-right: .2rem; color: #68736b; font-size: .72rem; font-weight: 800; }
-.culture-map-categorybar button { flex: 0 0 auto; border: 1px solid #dce5dc; border-radius: 999px; padding: .5rem .8rem; color: #59635b; background: #fff; font-weight: 700; cursor: pointer; }
+.culture-map-categorybar button { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .28rem; border: 1px solid #dce5dc; border-radius: 999px; padding: .5rem .8rem; color: #59635b; background: #fff; font-weight: 700; cursor: pointer; }
+.culture-map-categorybar button img { width: 1rem; height: 1rem; object-fit: contain; }
 .culture-map-categorybar button.active { border-color: #2f6b4f; color: #fff; background: #2f6b4f; }
 .culture-marker-legend { display: flex; flex: 0 0 auto; align-items: center; gap: .7rem; color: #68736b; font-size: .72rem; font-weight: 700; }
 .culture-marker-legend span { display: inline-flex; align-items: center; gap: .25rem; }
@@ -1052,10 +1061,10 @@ onBeforeUnmount(() => {
 .culture-map-toolbar button { border: 0; border-radius: 999px; padding: .55rem .8rem; color: #fff; background: #2f6b4f; font-weight: 800; cursor: pointer; }
 .culture-map-toolbar p { display: flex; align-items: center; gap: .6rem; margin: 0; color: #68736b; font-size: .82rem; }
 .culture-map-toolbar p strong { color: #17221a; }
-.culture-map-frame { position: relative; overflow: hidden; min-height: 520px; border: 1px solid #dde4dd; border-radius: 0 0 1.25rem 1.25rem; background: #f2ffd9; }
-.culture-map-illustration { display: block; width: 100%; height: 520px; background: #f2ffd9; }
-.culture-svg-provinces path { stroke: #63b976; stroke-width: 2.2; fill: #d9f7ae; vector-effect: non-scaling-stroke; cursor: pointer; transform-box: fill-box; transform-origin: center; transition: fill .16s ease, stroke .16s ease, opacity .38s ease, transform .42s cubic-bezier(.2,.75,.25,1); }
-.culture-svg-provinces path:hover, .culture-svg-provinces path:focus { outline: none; stroke: #00ae6f; stroke-width: 3.5; fill: #bff17d; }
+.culture-map-frame { position: relative; overflow: hidden; min-height: 520px; border: 1px solid #dde4dd; border-radius: 0 0 1.25rem 1.25rem; background: #fafbfc; }
+.culture-map-illustration { display: block; width: 100%; height: 520px; background: #fafbfc; }
+.culture-svg-provinces path { stroke: #b8c4c2; stroke-width: 2.2; fill: #f1f3f5; vector-effect: non-scaling-stroke; cursor: pointer; transform-box: fill-box; transform-origin: center; transition: fill .16s ease, stroke .16s ease, opacity .38s ease, transform .42s cubic-bezier(.2,.75,.25,1); }
+.culture-svg-provinces path:hover, .culture-svg-provinces path:focus { outline: none; stroke: #5ccfc3; stroke-width: 3.5; fill: #e2f5f2; }
 .culture-svg-callout { color: #00a66b; cursor: pointer; transition: opacity .3s ease, transform .4s ease; }
 .culture-svg-callout .culture-svg-connector { stroke: #2fc18b; stroke-width: 1.6; stroke-dasharray: 4 4; fill: none; vector-effect: non-scaling-stroke; }
 .culture-svg-callout circle { stroke: #00a66b; stroke-width: 2; fill: #fff; }
@@ -1074,12 +1083,12 @@ onBeforeUnmount(() => {
 .has-selected-region .culture-svg-callout.is-background { opacity: .08; transform: translateY(16px); pointer-events: none; }
 .has-selected-region .culture-svg-caption { opacity: 0; }
 .culture-svg-transition-layer { filter: drop-shadow(0 14px 9px rgba(30,80,53,.24)); pointer-events: none; }
-.culture-svg-transition-region { stroke: #00a66b; stroke-width: 3.5; fill: #d8f8a8; vector-effect: non-scaling-stroke; pointer-events: none; }
+.culture-svg-transition-region { stroke: #5ccfc3; stroke-width: 3.5; fill: #e2f5f2; vector-effect: non-scaling-stroke; pointer-events: none; }
 .culture-svg-focused-region { filter: drop-shadow(0 14px 9px rgba(30,80,53,.24)); transform-origin: 0 0; transition: transform .48s cubic-bezier(.16,.82,.24,1); }
 .culture-panel-slide-enter-active, .culture-panel-slide-leave-active { transition: opacity .28s ease, transform .4s cubic-bezier(.16,.82,.24,1); }
 .culture-panel-slide-enter-from, .culture-panel-slide-leave-to { opacity: 0; transform: translateX(36px); }
-.culture-region-detail { background: #f2ffd9; }
-.culture-region-detail-shape { stroke: #00a66b; stroke-width: 3; fill: #dff7b7; vector-effect: non-scaling-stroke; }
+.culture-region-detail { background: #fafbfc; }
+.culture-region-detail-shape { stroke: #5ccfc3; stroke-width: 3; fill: #f1f3f5; vector-effect: non-scaling-stroke; }
 .culture-region-detail-decor { pointer-events: none; opacity: .72; }
 .culture-region-road { fill: none; stroke: rgba(255,255,255,.9); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .culture-region-mini-icon { filter: drop-shadow(0 1px 0 rgba(255,255,255,.55)); }
@@ -1095,9 +1104,8 @@ onBeforeUnmount(() => {
 .culture-svg-islands circle { stroke: #008f61; stroke-width: 1.5; fill: #e9fbdc; vector-effect: non-scaling-stroke; }
 .culture-svg-islands text { fill: #087a53; font-weight: 900; paint-order: stroke; stroke: #fff9dc; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
 .culture-svg-event-marker { cursor: pointer; outline: none; }
-.culture-svg-event-marker image { transition: filter .15s ease, opacity .15s ease; }
-.culture-svg-event-marker:hover image, .culture-svg-event-marker:focus image, .culture-svg-event-marker.active image { filter: drop-shadow(0 2px 2px rgba(20, 52, 36, .4)); }
-.culture-svg-event-marker.active image { outline: 2px solid #14271c; }
+.culture-svg-event-marker image { transform-box: fill-box; transform-origin: center; transition: filter .15s ease, opacity .15s ease, transform .15s ease; }
+.culture-svg-event-marker:hover image, .culture-svg-event-marker:focus image, .culture-svg-event-marker.active image { filter: drop-shadow(0 3px 3px rgba(20, 52, 36, .38)); transform: scale(1.18); }
 .culture-svg-cluster-count circle { stroke: #fff; stroke-width: 1.5; fill: #17271e; vector-effect: non-scaling-stroke; }
 .culture-svg-cluster-count text { fill: #fff; font-weight: 900; pointer-events: none; }
 .culture-svg-tooltip-object { overflow: visible; }

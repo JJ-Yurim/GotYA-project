@@ -919,7 +919,7 @@ onBeforeUnmount(() => {
         <div class="culture-map-preview-heading">
           <div>
             <p class="section-kicker">EXPLORE NEARBY</p>
-            <h2>지도 위 문화지리</h2>
+            <h2>지역별 문화행사</h2>
           </div>
         </div>
 
