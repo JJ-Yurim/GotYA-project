@@ -38,3 +38,11 @@ test('결과 액션은 단일 버튼 중앙 정렬 구조를 사용한다', asyn
   assert.doesNotMatch(source, /\.taste-question-page \.question-actions \{[^}]*grid-template-columns/)
   assert.doesNotMatch(source, /\.taste-question-page \.question-actions \.taste-secondary-button/)
 })
+
+test('disabled answer cards do not receive hover feedback', async () => {
+  const source = await readFile(stylePath, 'utf8')
+
+  assert.match(source, /\.taste-question-page \.answer-card:hover:not\(:disabled\)\s*\{/)
+  assert.match(source, /\.taste-question-page \.answer-card:disabled\s*\{\s*cursor:\s*default;/)
+  assert.doesNotMatch(source, /\.taste-question-page \.answer-card:hover\s*\{/)
+})

@@ -1337,10 +1337,14 @@
   box-shadow: 0 12px 26px rgba(26, 31, 46, 0.05);
 }
 
-.taste-question-page .answer-card:hover {
+.taste-question-page .answer-card:hover:not(:disabled) {
   border-color: rgba(92, 207, 195, 0.72);
   transform: translateY(-4px);
   box-shadow: 0 18px 38px rgba(92, 207, 195, 0.14);
+}
+
+.taste-question-page .answer-card:disabled {
+  cursor: default;
 }
 
 .taste-question-page .answer-card.selected {

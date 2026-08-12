@@ -38,6 +38,7 @@ test('300ms 후 한 번만 다음 질문으로 이동한다', () => {
   assert.equal(controller.queue(() => { advances += 1 }), true)
   assert.equal(controller.queue(() => { advances += 1 }), false)
   assert.equal(controller.isPending(), true)
+  assert.equal(AUTO_ADVANCE_DELAY_MS, 300)
   assert.equal(timer.scheduledDelay, AUTO_ADVANCE_DELAY_MS)
 
   timer.run()
