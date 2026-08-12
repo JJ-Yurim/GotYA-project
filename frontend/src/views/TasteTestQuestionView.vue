@@ -168,7 +168,7 @@ function getProgressCapsuleSrc(step) {
 }
 
 function chooseAnswer(value) {
-  if (transitioning.value) return
+  if (transitioning.value || tasteTestStore.submitting) return
 
   tasteTestStore.setAnswer(currentQuestion.value.question_id, value)
   if (isLastQuestion.value) return
@@ -181,7 +181,7 @@ function chooseAnswer(value) {
 }
 
 async function goBack() {
-  if (transitioning.value) return
+  if (transitioning.value || tasteTestStore.submitting) return
   if (currentIndex.value === 0) {
     await router.push({ name: 'taste-test-start' })
     return
@@ -269,7 +269,7 @@ onMounted(async () => {
             type="button"
             class="question-back-button"
             aria-label="이전 질문"
-            :disabled="transitioning"
+            :disabled="transitioning || tasteTestStore.submitting"
             @click="goBack"
           >
             <span aria-hidden="true">←</span>
@@ -292,7 +292,7 @@ onMounted(async () => {
               type="button"
               class="answer-card"
               :class="{ selected: selectedAnswer === option.value }"
-              :disabled="transitioning"
+              :disabled="transitioning || tasteTestStore.submitting"
               @click="chooseAnswer(option.value)"
             >
               <span class="answer-check" aria-hidden="true">✓</span>
@@ -316,7 +316,7 @@ onMounted(async () => {
           </div>
         </article>
 
-        <footer v-if="isLastQuestion" class="question-actions question-result-action">
+        <footer v-if="isLastQuestion" class="question-actions">
           <button
             type="button"
             class="taste-primary-button"

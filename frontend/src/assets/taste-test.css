@@ -1413,35 +1413,17 @@
 }
 
 .taste-question-page .question-actions {
-  display: grid;
-  grid-template-columns: minmax(180px, 260px) minmax(180px, 260px);
-  justify-content: center;
-  gap: clamp(1rem, 4vw, 4rem);
-  margin-top: 1.8rem;
-}
-
-.taste-question-page .question-result-action {
   display: flex;
   justify-content: center;
   margin-top: 1.8rem;
 }
 
-.taste-question-page .question-result-action .taste-primary-button {
-  width: min(100%, 260px);
-}
-
-.taste-question-page .question-actions .taste-secondary-button,
 .taste-question-page .question-actions .taste-primary-button {
+  width: min(100%, 260px);
   min-height: 58px;
   border-radius: 0.8rem;
   font-size: 1.15rem;
   font-weight: 900;
-}
-
-.taste-question-page .question-actions .taste-secondary-button {
-  border-color: #dce4ee;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 10px 22px rgba(26, 31, 46, 0.04);
 }
 
 .taste-question-page .question-actions .taste-primary-button {
@@ -1538,10 +1520,6 @@
     width: 132px;
   }
 
-  .taste-question-page .question-actions {
-    grid-template-columns: 1fr;
-    gap: 0.8rem;
-  }
 }
 
 @media (min-width: 901px) {
