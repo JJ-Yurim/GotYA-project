@@ -482,6 +482,9 @@ $RECYCLE.BIN/
 
 # End of https://www.toptal.com/developers/gitignore/api/node,vue,cypressio,python,django,windows,visualstudiocode,react
 
+# Codex isolated worktrees
+/.worktrees/
+
 # Project local assets
 /UI 가이드 사진/
 /가챠 화면 ui 예시/
