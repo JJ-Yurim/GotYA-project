@@ -4,7 +4,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
-from django.test import override_settings
+from django.test import TestCase, override_settings
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
@@ -16,12 +16,30 @@ from tastes.models import (
     Bookmark,
     ContentFeedback,
     ContentItem,
+    TasteQuestion,
     TasteResult,
+    TasteScoreRule,
+    TasteTestConfig,
+    TasteTypeDefinition,
     UserKeyword,
 )
 
 
 User = get_user_model()
+
+
+class TasteConfigSyncCommandTests(TestCase):
+    def test_sync_uses_the_tracked_fixture_without_external_scripts(self):
+        call_command("sync_taste_config", verbosity=0)
+
+        self.assertEqual(TasteTypeDefinition.objects.count(), 6)
+        self.assertEqual(TasteQuestion.objects.count(), 13)
+        self.assertEqual(TasteScoreRule.objects.count(), 26)
+        self.assertTrue(TasteTestConfig.objects.filter(config_key="default").exists())
+        self.assertEqual(
+            set(TasteTypeDefinition.objects.values_list("code", flat=True)),
+            {"TREND", "MONGLE", "WORLD", "KNOWLEDGE", "FESTIVAL", "TOGETHER"},
+        )
 
 
 class TasteTestApiTests(APITestCase):

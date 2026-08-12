@@ -1,5 +1,4 @@
 import json
-import runpy
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -14,30 +13,42 @@ from tastes.models import (
 )
 
 
-OUTPUT_DIR = settings.BASE_DIR.parent / "api_extract" / "taste_data" / "output"
-CLEAN_SCRIPT_PATH = (
-    settings.BASE_DIR.parent
-    / "api_extract"
-    / "taste_data"
-    / "clean_taste_test_config.py"
-)
+CONFIG_PATH = settings.BASE_DIR / "tastes" / "fixtures" / "taste_test_config.json"
+REQUIRED_CONFIG_KEYS = {
+    "test_meta",
+    "result_types",
+    "questions",
+    "result_keyword_map",
+    "calculation_policy",
+    "score_rules",
+    "recommendation_db_mapping",
+}
 
 
-def refresh_cleaned_files():
-    if not CLEAN_SCRIPT_PATH.exists():
-        raise CommandError(f"취향 정제 스크립트가 없습니다: {CLEAN_SCRIPT_PATH}")
-    runpy.run_path(str(CLEAN_SCRIPT_PATH), run_name="__main__")
+def load_config():
+    if not CONFIG_PATH.exists():
+        raise CommandError(f"취향 설정 fixture가 없습니다: {CONFIG_PATH}")
 
+    try:
+        with CONFIG_PATH.open("r", encoding="utf-8") as file:
+            config = json.load(file)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise CommandError(f"취향 설정 fixture를 읽을 수 없습니다: {CONFIG_PATH}") from exc
 
-def load_json(name):
-    path = OUTPUT_DIR / name
-    if not path.exists():
+    missing_keys = REQUIRED_CONFIG_KEYS - set(config)
+    if missing_keys:
+        missing = ", ".join(sorted(missing_keys))
+        raise CommandError(f"취향 설정 fixture 필수 키가 없습니다: {missing}")
+
+    result_codes = {row.get("code") for row in config["result_types"]}
+    mapping_codes = set(config["recommendation_db_mapping"])
+    keyword_codes = set(config["result_keyword_map"])
+    if not result_codes or result_codes != mapping_codes or result_codes != keyword_codes:
         raise CommandError(
-            f"취향 정제 파일이 없습니다: {path}. "
-            "먼저 clean_taste_test_config.py를 실행하세요."
+            "취향 유형, 결과 키워드, 추천 DB 매핑의 유형 코드가 일치하지 않습니다."
         )
-    with path.open("r", encoding="utf-8") as file:
-        return json.load(file)
+
+    return config
 
 
 class Command(BaseCommand):
@@ -45,12 +56,12 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        refresh_cleaned_files()
-        type_rows = load_json("taste_types.json")
-        question_rows = load_json("taste_questions.json")
-        rule_rows = load_json("taste_score_rules.json")
-        policy = load_json("taste_test_policy.json")
-        recommendation_mapping = load_json("recommendation_db_mapping.json")
+        config = load_config()
+        type_rows = config["result_types"]
+        question_rows = config["questions"]
+        rule_rows = config["score_rules"]
+        result_keyword_map = config["result_keyword_map"]
+        recommendation_mapping = config["recommendation_db_mapping"]
         active_type_codes = {row["code"] for row in type_rows}
         active_question_ids = {row["question_id"] for row in question_rows}
         active_rule_keys = {
@@ -70,14 +81,14 @@ class Command(BaseCommand):
                     "summary": row["summary"],
                     "description": row["description"],
                     "keywords": row["keywords"],
-                    "recommendation_guide": row["recommendation_guide"],
+                    "recommendation_guide": row["recommendation"],
                     "recommendation_db_mapping": recommendation_mapping[code],
-                    "result_keywords": row["result_keywords"],
+                    "result_keywords": result_keyword_map[code],
                     "character_concept": row.get("character_concept"),
                 },
             )
             type_by_code[code] = taste_type
-            for keyword_name in row["result_keywords"]:
+            for keyword_name in result_keyword_map[code]:
                 Keyword.objects.get_or_create(
                     name=keyword_name,
                     keyword_type=Keyword.KeywordType.COMMON,
@@ -126,10 +137,10 @@ class Command(BaseCommand):
             TasteScoreRule.objects.filter(id__in=stale_rules).delete()
 
         TasteTestConfig.objects.update_or_create(
-            config_key=policy["config_key"],
+            config_key="default",
             defaults={
-                "test_meta": policy["test_meta"],
-                "calculation_policy": policy["calculation_policy"],
+                "test_meta": config["test_meta"],
+                "calculation_policy": config["calculation_policy"],
             },
         )
 
