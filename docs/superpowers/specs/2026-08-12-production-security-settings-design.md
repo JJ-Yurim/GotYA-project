@@ -1,35 +1,34 @@
-# Production Security Settings Design
+# 운영 환경 보안 설정 설계
 
-## Goal
+## 목표
 
-Remove committed secrets and make Django refuse unsafe production configuration while keeping local configuration explicit and reproducible.
+Git에 커밋된 비밀값을 제거하고, Django가 안전하지 않은 운영 설정으로 실행되지 않도록 한다. 로컬 환경 설정도 명시적이고 재현 가능한 형태로 유지한다.
 
-## Configuration
+## 환경 설정
 
-- Load one untracked `.env` file from the repository root.
-- Publish `.env.example` containing variable names and non-secret examples only.
-- Require `DJANGO_SECRET_KEY`; do not provide an insecure fallback.
-- Default `DJANGO_DEBUG` to `false` and accept only explicit boolean values.
-- Parse `DJANGO_ALLOWED_HOSTS` as a comma-separated list. Require at least one host when debug mode is disabled.
-- Continue reading GMS configuration from environment variables, without legacy committed environment files.
-- Validate numeric GMS settings during startup and report configuration errors clearly.
+- 저장소 루트에 있는 Git 미추적 `.env` 파일 하나만 읽는다.
+- 변수명과 비밀값이 아닌 예시만 포함한 `.env.example`을 제공한다.
+- `DJANGO_SECRET_KEY`를 필수값으로 지정하며 안전하지 않은 기본값은 제공하지 않는다.
+- `DJANGO_DEBUG`의 기본값은 `false`로 설정하고 명시적인 불리언 값만 허용한다.
+- `DJANGO_ALLOWED_HOSTS`를 쉼표로 구분된 목록으로 해석한다. 디버그 모드가 꺼져 있을 때는 호스트를 하나 이상 입력하도록 강제한다.
+- 기존에 커밋된 환경 파일을 사용하지 않고 GMS 설정을 환경변수에서 읽는다.
+- 서버 시작 시 숫자형 GMS 설정을 검증하고, 잘못된 설정은 명확한 오류로 알린다.
 
-## Repository Changes
+## 저장소 변경 사항
 
-- Stop tracking `backend/tastes/env` and ensure environment files remain ignored.
-- Update `backend/config/settings.py` to use strict environment parsing.
-- Add focused settings tests for required values, boolean parsing, allowed-host parsing, and invalid configuration.
-- Document local and production environment setup in the README.
+- `backend/tastes/env`의 Git 추적을 중단하고 환경 파일이 계속 무시되도록 설정한다.
+- `backend/config/settings.py`가 환경변수를 엄격하게 해석하도록 수정한다.
+- 필수값, 불리언 해석, 허용 호스트 해석, 잘못된 설정을 검증하는 설정 테스트를 추가한다.
+- README에 로컬 및 운영 환경 설정 방법을 문서화한다.
 
-## Security Boundary
+## 보안 작업 범위
 
-Removing the file from the current tree does not invalidate a credential already exposed in Git history. The existing GMS key must be revoked and replaced outside the repository. History rewriting is intentionally excluded because it is disruptive to collaborators.
+현재 작업 트리에서 파일을 제거해도 Git 이력에 이미 노출된 인증정보는 무효화되지 않는다. 기존 GMS 키는 저장소 외부에서 폐기하고 새로 발급해야 한다. Git 이력 재작성은 공동 작업자에게 영향을 주는 파괴적인 작업이므로 이번 범위에서는 제외한다.
 
-## Verification
+## 검증
 
-- Run the focused settings tests.
-- Run the complete Django test suite.
-- Run `python manage.py check --deploy` with production-like environment variables.
-- Search tracked files for the removed credential and common secret assignments.
-- Confirm `.env` is ignored and `.env.example` is tracked.
-
+- 설정 관련 테스트를 실행한다.
+- Django 전체 테스트를 실행한다.
+- 운영 환경과 같은 환경변수를 지정해 `python manage.py check --deploy`를 실행한다.
+- Git 추적 파일에서 제거 대상 인증정보와 일반적인 비밀값 할당 패턴을 검색한다.
+- `.env`가 무시되고 `.env.example`이 추적되는지 확인한다.
