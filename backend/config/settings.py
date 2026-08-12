@@ -15,10 +15,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .env import allowed_hosts, env_bool, env_float, env_int, env_list, required_env
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR.parent / '.env')
-load_dotenv(BASE_DIR / 'tastes' / '.env')
 
 FIXTURE_DIRS = [
     BASE_DIR / "fixtures",
@@ -26,13 +27,10 @@ FIXTURE_DIRS = [
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-*z(i%#su2ecd(7dnoy2pchax%2=hkhn*+_t^mu&1)=%_hm8_0n'
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+SECRET_KEY = required_env('DJANGO_SECRET_KEY')
+DEBUG = env_bool('DJANGO_DEBUG', False)
+ALLOWED_HOSTS = allowed_hosts(DEBUG)
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 
 # Application definition
@@ -132,6 +130,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -142,10 +141,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'accounts.User'
 
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-]
+CORS_ALLOWED_ORIGINS = env_list(
+    'DJANGO_CORS_ALLOWED_ORIGINS',
+    'http://localhost:5173,http://127.0.0.1:5173' if DEBUG else '',
+)
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -157,13 +156,21 @@ REST_FRAMEWORK = {
     ],
 }
 
-GMS_BASE_URL = os.getenv('GMS_API_URL') or os.getenv('GMS_URL', '')
+GMS_BASE_URL = os.getenv('GMS_API_URL', '').strip()
 GMS_API_URL = (
     GMS_BASE_URL
     if not GMS_BASE_URL or GMS_BASE_URL.rstrip('/').endswith('/chat/completions')
     else f"{GMS_BASE_URL.rstrip('/')}/chat/completions"
 )
-GMS_API_KEY = os.getenv('GMS_API_KEY') or os.getenv('GMS_KEY', '')
-GMS_MODEL = os.getenv('GMS_MODEL', 'gpt-5-nano')
-GMS_TIMEOUT_SECONDS = float(os.getenv('GMS_TIMEOUT_SECONDS', '20'))
-GMS_CANDIDATES_PER_TYPE = int(os.getenv('GMS_CANDIDATES_PER_TYPE', '30'))
+GMS_API_KEY = os.getenv('GMS_API_KEY', '').strip()
+GMS_MODEL = os.getenv('GMS_MODEL', 'gpt-5-nano').strip() or 'gpt-5-nano'
+GMS_TIMEOUT_SECONDS = env_float('GMS_TIMEOUT_SECONDS', 20.0, minimum=0.1)
+GMS_CANDIDATES_PER_TYPE = env_int('GMS_CANDIDATES_PER_TYPE', 30, minimum=1)
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31_536_000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
