@@ -456,6 +456,31 @@ erDiagram
 
 현재 배포 URL은 없습니다.
 
+### 백엔드 환경변수 설정
+
+저장소 루트에서 예시 파일을 복사해 실제 환경 파일을 만듭니다.
+
+```bash
+cp .env.example .env
+```
+
+Windows PowerShell에서는 다음 명령을 사용할 수 있습니다.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+`.env`에서 다음 값을 실행 환경에 맞게 변경합니다.
+
+- `DJANGO_SECRET_KEY`: 충분히 긴 무작위 문자열을 사용합니다. 저장소에 커밋하지 않습니다.
+- `DJANGO_DEBUG`: 로컬 개발 환경은 `true`, 운영 환경은 `false`로 설정합니다.
+- `DJANGO_ALLOWED_HOSTS`: 운영 도메인을 쉼표로 구분해 입력합니다.
+- `DJANGO_CSRF_TRUSTED_ORIGINS`: `https://`를 포함한 운영 출처를 입력합니다.
+- `DJANGO_CORS_ALLOWED_ORIGINS`: 프론트엔드와 백엔드의 출처가 다를 때 프론트엔드 출처를 입력합니다.
+- `GMS_API_URL`, `GMS_API_KEY`: GMS 추천 기능을 사용할 때만 실제 값을 입력합니다.
+
+운영 환경에서는 `.env` 파일을 서버에 배포하기보다 배포 플랫폼의 Secret 또는 환경변수 기능을 사용하는 것을 권장합니다. 이전에 Git에 포함됐던 GMS 키는 파일 삭제만으로 안전해지지 않으므로 반드시 폐기하고 새 키를 발급해야 합니다.
+
 로컬 실행:
 
 ```bash
