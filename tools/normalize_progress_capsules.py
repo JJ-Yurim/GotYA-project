@@ -1,10 +1,12 @@
 import argparse
 from pathlib import Path
+from shutil import copyfile
 
 from PIL import Image
 
 
 CANVAS_SIZE = 1254
+TARGET_WIDTH = 1000
 TARGET_HEIGHT = 1080
 TARGET_BOTTOM = 1170
 ALPHA_THRESHOLD = 16
@@ -17,6 +19,7 @@ def alpha_bbox(image: Image.Image, threshold: int = ALPHA_THRESHOLD):
 
 def normalize_image(
     image: Image.Image,
+    target_width: int = TARGET_WIDTH,
     target_height: int = TARGET_HEIGHT,
     canvas_size: int = CANVAS_SIZE,
     bottom: int = TARGET_BOTTOM,
@@ -27,7 +30,6 @@ def normalize_image(
         raise ValueError("알파 채널에서 캡슐 영역을 찾을 수 없습니다.")
 
     cropped = source.crop(bbox)
-    target_width = round(cropped.width * target_height / cropped.height)
     if target_width > canvas_size:
         raise ValueError("정규화한 캡슐 너비가 캔버스보다 큽니다.")
 
@@ -57,7 +59,11 @@ def normalize_directory(folder: Path) -> None:
         destination = folder / f"closed-{index}.png"
         temporary = destination.with_suffix(".tmp.png")
         result.save(temporary, format="PNG", optimize=True)
-        temporary.replace(destination)
+        try:
+            temporary.replace(destination)
+        except PermissionError:
+            copyfile(temporary, destination)
+            temporary.unlink()
 
 
 def main():
