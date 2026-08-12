@@ -1,3 +1,6 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
@@ -218,13 +221,16 @@ class AuthenticationAPITests(APITestCase):
             content_type="image/gif",
         )
 
-        response = self.client.patch(
-            reverse("accounts:profile-image-upload"),
-            {"profile_image": image},
-            format="multipart",
-        )
+        with TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
+            response = self.client.patch(
+                reverse("accounts:profile-image-upload"),
+                {"profile_image": image},
+                format="multipart",
+            )
+            saved_files = list((Path(media_root) / "profiles").iterdir())
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("/media/profiles/", response.data["profile_image"])
+        self.assertEqual(len(saved_files), 1)
         user.refresh_from_db()
         self.assertEqual(user.profile_image, response.data["profile_image"])
