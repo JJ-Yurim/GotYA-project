@@ -1,8 +1,9 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useTasteTestStore } from '../stores/tasteTest'
+import { createAutoAdvanceController } from '../utils/autoAdvance'
 import questionBackground from '../assets/images/taste-test-background.png'
 import '../assets/taste-test.css'
 
@@ -10,6 +11,8 @@ import '../assets/taste-test.css'
 const router = useRouter()
 const tasteTestStore = useTasteTestStore()
 const currentIndex = ref(0)
+const transitioning = ref(false)
+const autoAdvance = createAutoAdvanceController()
 const emojiModules = import.meta.glob(
   '../assets/images/taste-question-emojis/*.png',
   { eager: true, import: 'default' },
@@ -165,10 +168,20 @@ function getProgressCapsuleSrc(step) {
 }
 
 function chooseAnswer(value) {
+  if (transitioning.value) return
+
   tasteTestStore.setAnswer(currentQuestion.value.question_id, value)
+  if (isLastQuestion.value) return
+
+  transitioning.value = true
+  autoAdvance.queue(() => {
+    currentIndex.value += 1
+    transitioning.value = false
+  })
 }
 
 async function goBack() {
+  if (transitioning.value) return
   if (currentIndex.value === 0) {
     await router.push({ name: 'taste-test-start' })
     return
@@ -176,12 +189,8 @@ async function goBack() {
   currentIndex.value -= 1
 }
 
-async function goNext() {
-  if (selectedAnswer.value === null) return
-  if (!isLastQuestion.value) {
-    currentIndex.value += 1
-    return
-  }
+async function submitResult() {
+  if (selectedAnswer.value === null || tasteTestStore.submitting) return
 
   try {
     await tasteTestStore.submitTest()
@@ -190,6 +199,8 @@ async function goNext() {
     // Submit errors are shown from the store state.
   }
 }
+
+onBeforeUnmount(() => autoAdvance.clear())
 
 onMounted(async () => {
   try {
@@ -254,6 +265,15 @@ onMounted(async () => {
         </header>
 
         <article class="question-card">
+          <button
+            type="button"
+            class="question-back-button"
+            aria-label="이전 질문"
+            :disabled="transitioning"
+            @click="goBack"
+          >
+            <span aria-hidden="true">←</span>
+          </button>
           <span class="question-number">CAPSULE {{ padNumber(currentQuestionNumber) }}</span>
           <h1>
             <span
@@ -272,6 +292,7 @@ onMounted(async () => {
               type="button"
               class="answer-card"
               :class="{ selected: selectedAnswer === option.value }"
+              :disabled="transitioning"
               @click="chooseAnswer(option.value)"
             >
               <span class="answer-check" aria-hidden="true">✓</span>
@@ -295,19 +316,15 @@ onMounted(async () => {
           </div>
         </article>
 
-        <footer class="question-actions">
-          <button type="button" class="taste-secondary-button" @click="goBack">
-            이전 질문
-          </button>
+        <footer v-if="isLastQuestion" class="question-actions question-result-action">
           <button
             type="button"
             class="taste-primary-button"
             :disabled="selectedAnswer === null || tasteTestStore.submitting"
-            @click="goNext"
+            @click="submitResult"
           >
             <template v-if="tasteTestStore.submitting">결과 캡슐 여는 중</template>
-            <template v-else-if="isLastQuestion">결과 확인하기</template>
-            <template v-else>다음 질문</template>
+            <template v-else>결과 확인하기</template>
           </button>
         </footer>
 
