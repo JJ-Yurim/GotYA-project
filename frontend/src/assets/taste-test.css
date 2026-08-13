@@ -1250,12 +1250,12 @@
   .taste-floating-capsule--1 {
     top: 20%;
     bottom: auto;
-    left: -8%;
+    left: -16%;
   }
 
   .taste-floating-capsule--2 {
     top: 25%;
-    right: -8%;
+    right: -16%;
     bottom: auto;
   }
 

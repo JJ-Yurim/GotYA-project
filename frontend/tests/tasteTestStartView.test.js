@@ -49,6 +49,8 @@ test('mobile layout keeps four capsule layers', async () => {
     source,
     /@media \(max-width:\s*520px\)[\s\S]*\.taste-floating-capsule--5,[\s\S]*\.taste-floating-capsule--8\s*\{[^}]*display:\s*none;/,
   )
+  assert.match(source, /\.taste-floating-capsule--1\s*\{[^}]*left:\s*-16%;/s)
+  assert.match(source, /\.taste-floating-capsule--2\s*\{[^}]*right:\s*-16%;/s)
 })
 
 test('reduced-motion mode stops capsule animation', async () => {
