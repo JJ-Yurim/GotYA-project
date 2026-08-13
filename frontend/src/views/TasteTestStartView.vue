@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useTasteTestStore } from '../stores/tasteTest'
-import tasteBackground from '../assets/images/taste-test-background.png'
+import tasteBackground from '../assets/images/taste-test-background-clean.png'
 import tasteMachine from '../assets/images/taste-gotya-machine.png'
 import floatingCapsule from '../assets/images/taste-floating-capsule-orb.png'
 import lastResultBackground from '../assets/images/taste-result/last-result-background.png'
@@ -112,6 +112,11 @@ onMounted(() => {
           <img class="taste-floating-capsule taste-floating-capsule--1" :src="floatingCapsule" alt="">
           <img class="taste-floating-capsule taste-floating-capsule--2" :src="floatingCapsule" alt="">
           <img class="taste-floating-capsule taste-floating-capsule--3" :src="floatingCapsule" alt="">
+          <img class="taste-floating-capsule taste-floating-capsule--4" :src="floatingCapsule" alt="">
+          <img class="taste-floating-capsule taste-floating-capsule--5" :src="floatingCapsule" alt="">
+          <img class="taste-floating-capsule taste-floating-capsule--6" :src="floatingCapsule" alt="">
+          <img class="taste-floating-capsule taste-floating-capsule--7" :src="floatingCapsule" alt="">
+          <img class="taste-floating-capsule taste-floating-capsule--8" :src="floatingCapsule" alt="">
         </div>
 
         <h1>GotYA World</h1>
