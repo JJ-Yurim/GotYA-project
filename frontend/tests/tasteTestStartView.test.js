@@ -23,6 +23,15 @@ test('background and decorative capsules use synchronized low-motion animation',
   assert.match(source, /\.taste-floating-capsules\s*\{[^}]*pointer-events:\s*none;/s)
 })
 
+test('animated background resets the generic hero decoration box', async () => {
+  const source = await readFile(stylePath, 'utf8')
+
+  assert.match(
+    source,
+    /\.taste-main-page \.taste-start-hero::before\s*\{[^}]*width:\s*auto;[^}]*height:\s*auto;[^}]*border:\s*0;[^}]*border-radius:\s*0;[^}]*opacity:\s*1;[^}]*box-shadow:\s*none;/s,
+  )
+})
+
 test('mobile layout hides the third animated capsule', async () => {
   const source = await readFile(stylePath, 'utf8')
 

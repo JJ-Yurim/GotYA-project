@@ -46,9 +46,16 @@
   z-index: 0;
   inset: -1.5%;
   display: block;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
   background: var(--taste-bg-image) center / cover no-repeat;
+  opacity: 1;
+  box-shadow: none;
   content: '';
   animation: gotya-background-drift 22s ease-in-out infinite alternate;
+  transform: none;
   transform-origin: center;
   will-change: transform;
 }
