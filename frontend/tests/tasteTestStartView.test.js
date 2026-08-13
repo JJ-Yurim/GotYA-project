@@ -14,11 +14,11 @@ test('start screen uses a clean background with eight inaccessible capsule layer
   assert.match(source, /taste-floating-capsule-orb\.png/)
 })
 
-test('capsule layers float independently while the clean background stays fixed', async () => {
+test('capsule layers bounce independently while the clean background stays fixed', async () => {
   const source = await readFile(stylePath, 'utf8')
 
   assert.doesNotMatch(source, /gotya-background-drift/)
-  assert.match(source, /@keyframes gotya-capsule-float/)
+  assert.match(source, /@keyframes gotya-capsule-bounce/)
   assert.match(source, /var\(--capsule-shift-x\)/)
   assert.match(source, /var\(--capsule-shift-y\)/)
   assert.match(source, /\.taste-floating-capsules\s*\{[^}]*pointer-events:\s*none;/s)
@@ -27,10 +27,45 @@ test('capsule layers float independently while the clean background stays fixed'
 test('capsule layers have varied visible motion on large screens', async () => {
   const source = await readFile(stylePath, 'utf8')
 
-  assert.match(source, /--capsule-duration:\s*5\.5s;/)
-  assert.match(source, /--capsule-duration:\s*8s;/)
+  assert.match(source, /--capsule-duration:\s*2\.6s;/)
+  assert.match(source, /--capsule-duration:\s*4\.1s;/)
   assert.match(source, /--capsule-shift-y:\s*-42px;/)
   assert.match(source, /--capsule-rotate:/)
+})
+
+test('start background uses a bright white correction layer', async () => {
+  const source = await readFile(stylePath, 'utf8')
+
+  assert.match(
+    source,
+    /\.taste-main-page \.taste-start-hero::after\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*\.18\);/s,
+  )
+  assert.match(
+    source,
+    /\.taste-main-page \.taste-start-hero::after\s*\{[^}]*pointer-events:\s*none;/s,
+  )
+})
+
+test('capsules use a multi-stage gravity bounce', async () => {
+  const source = await readFile(stylePath, 'utf8')
+
+  assert.match(source, /animation:\s*gotya-capsule-bounce/)
+  assert.match(
+    source,
+    /@keyframes gotya-capsule-bounce\s*\{[\s\S]*0%,\s*100%[\s\S]*38%[\s\S]*58%[\s\S]*72%/,
+  )
+  assert.doesNotMatch(source, /animation:\s*gotya-capsule-float/)
+})
+
+test('bouncy capsules are sharper and retain varied timing', async () => {
+  const source = await readFile(stylePath, 'utf8')
+
+  assert.match(source, /saturate\(var\(--capsule-saturation,\s*1\.08\)\)/)
+  assert.doesNotMatch(source, /blur\(0\.6px\)/)
+
+  const durations = [...source.matchAll(/--capsule-duration:\s*([\d.]+)s/g)]
+    .map((match) => match[1])
+  assert.ok(new Set(durations).size >= 4)
 })
 
 test('clean background resets the generic hero decoration box', async () => {

@@ -38,7 +38,20 @@
 }
 
 .taste-main-page .taste-start-hero::after {
-  display: none;
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: rgba(255, 255, 255, .18);
+  box-shadow: none;
+  pointer-events: none;
+  content: '';
+  opacity: 1;
+  transform: none;
 }
 
 .taste-main-page .taste-start-hero::before {
@@ -75,23 +88,23 @@
   height: auto;
   opacity: var(--capsule-opacity);
   filter:
-    blur(0.6px)
+    drop-shadow(0 12px 16px rgba(72, 92, 145, .12))
     hue-rotate(var(--capsule-hue, 0deg))
-    saturate(var(--capsule-saturation, 0.8));
-  animation: gotya-capsule-float var(--capsule-duration) ease-in-out infinite alternate;
+    saturate(var(--capsule-saturation, 1.08));
+  animation: gotya-capsule-bounce var(--capsule-duration) cubic-bezier(.22, .72, .28, 1) infinite;
   animation-delay: var(--capsule-delay);
   will-change: transform;
 }
 
 .taste-floating-capsule--1 {
   --capsule-size: clamp(150px, 13vw, 250px);
-  --capsule-opacity: 0.72;
-  --capsule-duration: 5.5s;
+  --capsule-opacity: 0.84;
+  --capsule-duration: 2.6s;
   --capsule-delay: -1.8s;
   --capsule-shift-x: 12px;
   --capsule-shift-y: -42px;
   --capsule-hue: 0deg;
-  --capsule-saturation: 0.82;
+  --capsule-saturation: 1.12;
   --capsule-tilt: -4deg;
   --capsule-rotate: 3deg;
   top: 27%;
@@ -100,13 +113,13 @@
 
 .taste-floating-capsule--2 {
   --capsule-size: clamp(145px, 12vw, 230px);
-  --capsule-opacity: 0.68;
-  --capsule-duration: 6.2s;
+  --capsule-opacity: 0.82;
+  --capsule-duration: 3.1s;
   --capsule-delay: -4.4s;
   --capsule-shift-x: -14px;
   --capsule-shift-y: -36px;
   --capsule-hue: 225deg;
-  --capsule-saturation: 0.72;
+  --capsule-saturation: 1.06;
   --capsule-tilt: 4deg;
   --capsule-rotate: -3deg;
   top: 25%;
@@ -115,13 +128,13 @@
 
 .taste-floating-capsule--3 {
   --capsule-size: clamp(120px, 10vw, 190px);
-  --capsule-opacity: 0.64;
-  --capsule-duration: 6.8s;
+  --capsule-opacity: 0.78;
+  --capsule-duration: 3.4s;
   --capsule-delay: -3.1s;
   --capsule-shift-x: 9px;
   --capsule-shift-y: -32px;
   --capsule-hue: 55deg;
-  --capsule-saturation: 0.78;
+  --capsule-saturation: 1.1;
   --capsule-tilt: -3deg;
   --capsule-rotate: 2deg;
   bottom: 8%;
@@ -130,13 +143,13 @@
 
 .taste-floating-capsule--4 {
   --capsule-size: clamp(125px, 10.5vw, 200px);
-  --capsule-opacity: 0.66;
-  --capsule-duration: 7.4s;
+  --capsule-opacity: 0.8;
+  --capsule-duration: 3.8s;
   --capsule-delay: -5.7s;
   --capsule-shift-x: -11px;
   --capsule-shift-y: -38px;
   --capsule-hue: 185deg;
-  --capsule-saturation: 0.8;
+  --capsule-saturation: 1.12;
   --capsule-tilt: 5deg;
   --capsule-rotate: -3deg;
   right: 10%;
@@ -145,13 +158,13 @@
 
 .taste-floating-capsule--5 {
   --capsule-size: clamp(82px, 7vw, 132px);
-  --capsule-opacity: 0.58;
-  --capsule-duration: 5.9s;
+  --capsule-opacity: 0.72;
+  --capsule-duration: 2.9s;
   --capsule-delay: -2.6s;
   --capsule-shift-x: 8px;
   --capsule-shift-y: -26px;
   --capsule-hue: 280deg;
-  --capsule-saturation: 0.75;
+  --capsule-saturation: 1.04;
   --capsule-tilt: -6deg;
   --capsule-rotate: 3deg;
   top: 14%;
@@ -160,13 +173,13 @@
 
 .taste-floating-capsule--6 {
   --capsule-size: clamp(78px, 6.5vw, 124px);
-  --capsule-opacity: 0.55;
-  --capsule-duration: 6.6s;
+  --capsule-opacity: 0.7;
+  --capsule-duration: 3.3s;
   --capsule-delay: -4.9s;
   --capsule-shift-x: -9px;
   --capsule-shift-y: -30px;
   --capsule-hue: 115deg;
-  --capsule-saturation: 0.72;
+  --capsule-saturation: 1.02;
   --capsule-tilt: 6deg;
   --capsule-rotate: -3deg;
   top: 15%;
@@ -175,13 +188,13 @@
 
 .taste-floating-capsule--7 {
   --capsule-size: clamp(72px, 6vw, 114px);
-  --capsule-opacity: 0.5;
-  --capsule-duration: 7.1s;
+  --capsule-opacity: 0.68;
+  --capsule-duration: 3.6s;
   --capsule-delay: -6.2s;
   --capsule-shift-x: 7px;
   --capsule-shift-y: -24px;
   --capsule-hue: 330deg;
-  --capsule-saturation: 0.7;
+  --capsule-saturation: 1;
   --capsule-tilt: -4deg;
   --capsule-rotate: 2deg;
   bottom: 31%;
@@ -190,26 +203,34 @@
 
 .taste-floating-capsule--8 {
   --capsule-size: clamp(76px, 6.3vw, 120px);
-  --capsule-opacity: 0.52;
-  --capsule-duration: 8s;
+  --capsule-opacity: 0.69;
+  --capsule-duration: 4.1s;
   --capsule-delay: -7.3s;
   --capsule-shift-x: -8px;
   --capsule-shift-y: -28px;
   --capsule-hue: 38deg;
-  --capsule-saturation: 0.78;
+  --capsule-saturation: 1.06;
   --capsule-tilt: 3deg;
   --capsule-rotate: -2deg;
   right: 2%;
   bottom: 30%;
 }
 
-@keyframes gotya-capsule-float {
-  from {
-    transform: translate3d(0, 0, 0) rotate(var(--capsule-tilt));
+@keyframes gotya-capsule-bounce {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--capsule-tilt)) scaleY(.97);
   }
 
-  to {
-    transform: translate3d(var(--capsule-shift-x), var(--capsule-shift-y), 0) rotate(calc(var(--capsule-tilt) + var(--capsule-rotate)));
+  38% {
+    transform: translate3d(var(--capsule-shift-x), var(--capsule-shift-y), 0) rotate(calc(var(--capsule-tilt) + var(--capsule-rotate))) scaleY(1.03);
+  }
+
+  58% {
+    transform: translate3d(2px, 4px, 0) rotate(var(--capsule-tilt)) scaleX(1.035) scaleY(.94);
+  }
+
+  72% {
+    transform: translate3d(0, -14px, 0) rotate(calc(var(--capsule-tilt) + 1deg)) scale(1);
   }
 }
 
