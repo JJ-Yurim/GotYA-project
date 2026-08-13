@@ -23,6 +23,20 @@ test('background and decorative capsules use synchronized low-motion animation',
   assert.match(source, /\.taste-floating-capsules\s*\{[^}]*pointer-events:\s*none;/s)
 })
 
+test('decorative capsules move far enough to remain visible on large screens', async () => {
+  const source = await readFile(stylePath, 'utf8')
+
+  assert.match(source, /--capsule-duration:\s*6\.5s;/)
+  assert.match(source, /--capsule-duration:\s*7\.2s;/)
+  assert.match(source, /--capsule-duration:\s*8s;/)
+  assert.match(source, /--capsule-shift-x:\s*26px;/)
+  assert.match(source, /--capsule-shift-y:\s*-34px;/)
+  assert.match(
+    source,
+    /translate3d\(var\(--capsule-shift-x\),\s*var\(--capsule-shift-y\),\s*0\)/,
+  )
+})
+
 test('animated background resets the generic hero decoration box', async () => {
   const source = await readFile(stylePath, 'utf8')
 
