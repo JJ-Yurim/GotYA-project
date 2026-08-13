@@ -5,12 +5,13 @@ import test from 'node:test'
 const viewPath = new URL('../src/views/TasteTestStartView.vue', import.meta.url)
 const stylePath = new URL('../src/assets/taste-test.css', import.meta.url)
 
-test('start screen uses a clean background with eight inaccessible capsule layers', async () => {
+test('start screen uses the full capsule background with six airborne layers', async () => {
   const source = await readFile(viewPath, 'utf8')
 
   assert.match(source, /class="taste-floating-capsules"\s+aria-hidden="true"/)
-  assert.equal((source.match(/taste-floating-capsule--\d/g) || []).length, 8)
-  assert.match(source, /taste-test-background-clean\.png/)
+  assert.equal((source.match(/taste-floating-capsule--\d/g) || []).length, 6)
+  assert.match(source, /taste-test-background-full\.png/)
+  assert.doesNotMatch(source, /taste-test-background-clean\.png/)
   assert.match(source, /taste-floating-capsule-orb\.png/)
 })
 
@@ -33,17 +34,14 @@ test('capsule layers have varied visible motion on large screens', async () => {
   assert.match(source, /--capsule-rotate:/)
 })
 
-test('start background uses a bright white correction layer', async () => {
+test('full background keeps its original color without a white wash', async () => {
   const source = await readFile(stylePath, 'utf8')
 
   assert.match(
     source,
-    /\.taste-main-page \.taste-start-hero::after\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*\.18\);/s,
+    /\.taste-main-page \.taste-start-hero::after\s*\{[^}]*display:\s*none;/s,
   )
-  assert.match(
-    source,
-    /\.taste-main-page \.taste-start-hero::after\s*\{[^}]*pointer-events:\s*none;/s,
-  )
+  assert.doesNotMatch(source, /background:\s*rgba\(255,\s*255,\s*255,\s*\.18\)/)
 })
 
 test('capsules use a multi-stage gravity bounce', async () => {
@@ -82,10 +80,21 @@ test('mobile layout keeps four capsule layers', async () => {
 
   assert.match(
     source,
-    /@media \(max-width:\s*520px\)[\s\S]*\.taste-floating-capsule--5,[\s\S]*\.taste-floating-capsule--8\s*\{[^}]*display:\s*none;/,
+    /@media \(max-width:\s*520px\)[\s\S]*\.taste-floating-capsule--5,[\s\S]*\.taste-floating-capsule--6\s*\{[^}]*display:\s*none;/,
   )
   assert.match(source, /\.taste-floating-capsule--1\s*\{[^}]*left:\s*-16%;/s)
   assert.match(source, /\.taste-floating-capsule--2\s*\{[^}]*right:\s*-16%;/s)
+})
+
+test('desktop keeps six airborne capsules and mobile keeps four', async () => {
+  const source = await readFile(stylePath, 'utf8')
+
+  assert.match(source, /\.taste-floating-capsule--6\s*\{/)
+  assert.doesNotMatch(source, /\.taste-floating-capsule--7\s*\{/)
+  assert.match(
+    source,
+    /@media \(max-width:\s*520px\)[\s\S]*\.taste-floating-capsule--5,[\s\S]*\.taste-floating-capsule--6\s*\{[^}]*display:\s*none;/,
+  )
 })
 
 test('reduced-motion mode stops capsule animation', async () => {
