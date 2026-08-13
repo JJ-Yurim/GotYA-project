@@ -27,7 +27,7 @@
 - Modify: `frontend/src/assets/taste-test.css:27-117,1034-1075`
 
 **Interfaces:**
-- Consumes: existing files `frontend/src/assets/images/taste-progress-capsules/closed-{2,6,9,11,13}.png`
+- Consumes: existing file `frontend/src/assets/images/taste-progress-capsules/closed-13.png`, reused with per-layer color filters to avoid four additional image downloads
 - Produces: `.taste-floating-capsules` decorative container and `.taste-floating-capsule--1` through `.taste-floating-capsule--5` elements
 - Produces: `gotya-capsule-bounce` keyframes and responsive/reduced-motion rules
 
@@ -71,15 +71,15 @@ Expected: FAIL because `.taste-floating-capsules` and its animation rules do not
 
 - [ ] **Step 3: Add the capsule artwork imports and decorative markup**
 
-Add five imports to `TasteTestStartView.vue` using closed capsule images `2`, `6`, `9`, `11`, and `13`. Inside the `v-else` `.taste-start-hero`, before the heading, add:
+Import `closed-13.png` once as `floatingCapsule` in `TasteTestStartView.vue`. Reuse it for all five layers and vary their colors in CSS. Inside the `v-else` `.taste-start-hero`, before the heading, add:
 
 ```vue
 <div class="taste-floating-capsules" aria-hidden="true">
-  <img class="taste-floating-capsule taste-floating-capsule--1" :src="floatingCapsule2" alt="">
-  <img class="taste-floating-capsule taste-floating-capsule--2" :src="floatingCapsule6" alt="">
-  <img class="taste-floating-capsule taste-floating-capsule--3" :src="floatingCapsule9" alt="">
-  <img class="taste-floating-capsule taste-floating-capsule--4" :src="floatingCapsule11" alt="">
-  <img class="taste-floating-capsule taste-floating-capsule--5" :src="floatingCapsule13" alt="">
+  <img class="taste-floating-capsule taste-floating-capsule--1" :src="floatingCapsule" alt="">
+  <img class="taste-floating-capsule taste-floating-capsule--2" :src="floatingCapsule" alt="">
+  <img class="taste-floating-capsule taste-floating-capsule--3" :src="floatingCapsule" alt="">
+  <img class="taste-floating-capsule taste-floating-capsule--4" :src="floatingCapsule" alt="">
+  <img class="taste-floating-capsule taste-floating-capsule--5" :src="floatingCapsule" alt="">
 </div>
 ```
 

@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useTasteTestStore } from '../stores/tasteTest'
 import tasteBackground from '../assets/images/taste-test-background.png'
 import tasteMachine from '../assets/images/taste-gotya-machine.png'
+import floatingCapsule from '../assets/images/taste-progress-capsules/closed-13.png'
 import lastResultBackground from '../assets/images/taste-result/last-result-background.png'
 import lastResultMachine from '../assets/images/taste-result/result-machine.png'
 import '../assets/taste-test.css'
@@ -107,6 +108,14 @@ onMounted(() => {
         class="taste-start-hero"
         :style="{ '--taste-bg-image': `url(${tasteBackground})` }"
       >
+        <div class="taste-floating-capsules" aria-hidden="true">
+          <img class="taste-floating-capsule taste-floating-capsule--1" :src="floatingCapsule" alt="">
+          <img class="taste-floating-capsule taste-floating-capsule--2" :src="floatingCapsule" alt="">
+          <img class="taste-floating-capsule taste-floating-capsule--3" :src="floatingCapsule" alt="">
+          <img class="taste-floating-capsule taste-floating-capsule--4" :src="floatingCapsule" alt="">
+          <img class="taste-floating-capsule taste-floating-capsule--5" :src="floatingCapsule" alt="">
+        </div>
+
         <h1>GotYA World</h1>
 
         <img
