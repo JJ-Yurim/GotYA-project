@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useTasteTestStore } from '../stores/tasteTest'
 import tasteBackground from '../assets/images/taste-test-background-static.png'
 import tasteMachine from '../assets/images/taste-gotya-machine.png'
+import tasteBackgroundVideo from '../assets/videos/taste-test-capsules-loop.mp4'
 import lastResultBackground from '../assets/images/taste-result/last-result-background.png'
 import lastResultMachine from '../assets/images/taste-result/result-machine.png'
 import '../assets/taste-test.css'
@@ -106,6 +107,18 @@ onMounted(() => {
         class="taste-start-hero"
         :style="{ '--taste-bg-image': `url(${tasteBackground})` }"
       >
+        <video
+          class="taste-background-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+          :poster="tasteBackground"
+          :src="tasteBackgroundVideo"
+        ></video>
+
         <h1>GotYA World</h1>
 
         <img

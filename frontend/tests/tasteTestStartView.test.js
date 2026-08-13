@@ -8,6 +8,32 @@ const staticBackgroundPath = new URL(
   '../src/assets/images/taste-test-background-static.png',
   import.meta.url,
 )
+const backgroundVideoPath = new URL(
+  '../src/assets/videos/taste-test-capsules-loop.mp4',
+  import.meta.url,
+)
+
+test('start screen renders the supplied video as an accessible looping background', async () => {
+  const source = await readFile(viewPath, 'utf8')
+
+  await access(backgroundVideoPath)
+  assert.match(source, /taste-test-capsules-loop\.mp4/)
+  assert.match(
+    source,
+    /<video[\s\S]*class="taste-background-video"[\s\S]*autoplay[\s\S]*muted[\s\S]*loop[\s\S]*playsinline[\s\S]*aria-hidden="true"[\s\S]*>/,
+  )
+  assert.match(source, /:poster="tasteBackground"/)
+  assert.match(source, /:src="tasteBackgroundVideo"/)
+})
+
+test('background video covers the hero without intercepting controls', async () => {
+  const css = await readFile(stylePath, 'utf8')
+
+  assert.match(
+    css,
+    /\.taste-main-page \.taste-background-video\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*object-fit:\s*cover;[^}]*pointer-events:\s*none;/s,
+  )
+})
 
 test('start screen uses the supplied static capsule background', async () => {
   const source = await readFile(viewPath, 'utf8')
