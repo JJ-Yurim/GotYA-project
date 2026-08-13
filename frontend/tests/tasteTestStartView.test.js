@@ -5,12 +5,12 @@ import test from 'node:test'
 const viewPath = new URL('../src/views/TasteTestStartView.vue', import.meta.url)
 const stylePath = new URL('../src/assets/taste-test.css', import.meta.url)
 
-test('start screen renders twenty data-driven capsule layers', async () => {
+test('start screen keeps eight focused data-driven capsule layers', async () => {
   const source = await readFile(viewPath, 'utf8')
 
   assert.match(source, /class="taste-floating-capsules"\s+aria-hidden="true"/)
   assert.match(source, /const capsuleLayers = \[/)
-  assert.equal((source.match(/id:\s*\d+,/g) || []).length, 20)
+  assert.equal((source.match(/id:\s*\d+,/g) || []).length, 8)
   assert.match(source, /v-for="capsule in capsuleLayers"/)
   assert.match(source, /taste-test-background-empty\.png/)
   assert.match(source, /taste-floating-capsule-orb\.png/)
@@ -77,21 +77,21 @@ test('clean background resets the generic hero decoration box', async () => {
   )
 })
 
-test('capsule layers expose floor mid and air depth groups', async () => {
+test('focused capsule layers keep front floor and air depth groups only', async () => {
   const source = await readFile(viewPath, 'utf8')
 
   assert.match(source, /depth:\s*'floor'/)
-  assert.match(source, /depth:\s*'mid'/)
   assert.match(source, /depth:\s*'air'/)
+  assert.doesNotMatch(source, /depth:\s*'mid'/)
   assert.match(source, /`taste-floating-capsule--\$\{capsule\.depth\}`/)
 })
 
-test('mobile keeps no more than eight capsule layers', async () => {
+test('mobile keeps four focused capsule layers', async () => {
   const source = await readFile(viewPath, 'utf8')
   const css = await readFile(stylePath, 'utf8')
   const mobileCount = (source.match(/mobile:\s*true/g) || []).length
 
-  assert.ok(mobileCount <= 8)
+  assert.equal(mobileCount, 4)
   assert.match(source, /'taste-floating-capsule--mobile': capsule\.mobile/)
   assert.match(
     css,
