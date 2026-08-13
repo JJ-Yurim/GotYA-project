@@ -3,12 +3,51 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useTasteTestStore } from '../stores/tasteTest'
-import tasteBackground from '../assets/images/taste-test-background-full.png'
+import tasteBackground from '../assets/images/taste-test-background-empty.png'
 import tasteMachine from '../assets/images/taste-gotya-machine.png'
 import floatingCapsule from '../assets/images/taste-floating-capsule-orb.png'
 import lastResultBackground from '../assets/images/taste-result/last-result-background.png'
 import lastResultMachine from '../assets/images/taste-result/result-machine.png'
 import '../assets/taste-test.css'
+
+function capsuleStyle(left, top, size, hue, opacity, duration, delay, shiftX, shiftY, tilt, rotate) {
+  return {
+    '--capsule-left': left,
+    '--capsule-top': top,
+    '--capsule-size': size,
+    '--capsule-hue': hue,
+    '--capsule-opacity': opacity,
+    '--capsule-duration': duration,
+    '--capsule-delay': delay,
+    '--capsule-shift-x': shiftX,
+    '--capsule-shift-y': shiftY,
+    '--capsule-tilt': tilt,
+    '--capsule-rotate': rotate,
+  }
+}
+
+const capsuleLayers = [
+  { id: 1, depth: 'floor', mobile: true, style: capsuleStyle('-5%', '72%', 'clamp(170px, 16vw, 300px)', '315deg', '.9', '3.2s', '-1.1s', '5px', '-14px', '-3deg', '2deg') },
+  { id: 2, depth: 'floor', mobile: false, style: capsuleStyle('4%', '64%', 'clamp(135px, 13vw, 245px)', '185deg', '.88', '3.6s', '-2.4s', '-4px', '-12px', '4deg', '-2deg') },
+  { id: 3, depth: 'floor', mobile: true, style: capsuleStyle('14%', '70%', 'clamp(150px, 14vw, 265px)', '350deg', '.9', '3.9s', '-3.2s', '6px', '-16px', '-4deg', '3deg') },
+  { id: 4, depth: 'floor', mobile: false, style: capsuleStyle('25%', '76%', 'clamp(105px, 10vw, 185px)', '80deg', '.78', '3.1s', '-.8s', '-3px', '-10px', '3deg', '-2deg') },
+  { id: 5, depth: 'floor', mobile: false, style: capsuleStyle('67%', '75%', 'clamp(110px, 10vw, 190px)', '245deg', '.8', '3.5s', '-2.8s', '4px', '-11px', '-2deg', '2deg') },
+  { id: 6, depth: 'floor', mobile: true, style: capsuleStyle('73%', '68%', 'clamp(150px, 14vw, 265px)', '0deg', '.9', '4.1s', '-3.7s', '-5px', '-17px', '3deg', '-3deg') },
+  { id: 7, depth: 'floor', mobile: false, style: capsuleStyle('84%', '73%', 'clamp(165px, 15vw, 285px)', '220deg', '.88', '3.3s', '-1.9s', '5px', '-13px', '-4deg', '2deg') },
+  { id: 8, depth: 'floor', mobile: true, style: capsuleStyle('93%', '67%', 'clamp(150px, 14vw, 260px)', '110deg', '.86', '3.8s', '-3s', '-4px', '-15px', '4deg', '-2deg') },
+  { id: 9, depth: 'mid', mobile: false, style: capsuleStyle('-2%', '48%', 'clamp(105px, 9vw, 165px)', '190deg', '.76', '3s', '-2.1s', '9px', '-26px', '-4deg', '3deg') },
+  { id: 10, depth: 'mid', mobile: true, style: capsuleStyle('8%', '52%', 'clamp(92px, 8vw, 145px)', '255deg', '.72', '3.7s', '-3.4s', '-7px', '-22px', '5deg', '-3deg') },
+  { id: 11, depth: 'mid', mobile: false, style: capsuleStyle('20%', '57%', 'clamp(78px, 7vw, 125px)', '25deg', '.7', '2.9s', '-1.5s', '8px', '-28px', '-3deg', '2deg') },
+  { id: 12, depth: 'mid', mobile: false, style: capsuleStyle('27%', '48%', 'clamp(68px, 6vw, 108px)', '120deg', '.62', '3.4s', '-2.6s', '-6px', '-20px', '4deg', '-2deg') },
+  { id: 13, depth: 'mid', mobile: false, style: capsuleStyle('68%', '51%', 'clamp(72px, 6.2vw, 112px)', '330deg', '.65', '3.1s', '-.9s', '7px', '-24px', '-4deg', '3deg') },
+  { id: 14, depth: 'mid', mobile: false, style: capsuleStyle('76%', '47%', 'clamp(88px, 7.5vw, 138px)', '275deg', '.72', '3.8s', '-3.1s', '-8px', '-30px', '5deg', '-3deg') },
+  { id: 15, depth: 'mid', mobile: true, style: capsuleStyle('86%', '54%', 'clamp(100px, 8.5vw, 155px)', '15deg', '.76', '3.3s', '-2.2s', '9px', '-25px', '-3deg', '2deg') },
+  { id: 16, depth: 'mid', mobile: false, style: capsuleStyle('96%', '45%', 'clamp(82px, 7vw, 130px)', '185deg', '.7', '3.6s', '-2.9s', '-7px', '-21px', '4deg', '-2deg') },
+  { id: 17, depth: 'air', mobile: true, style: capsuleStyle('6%', '18%', 'clamp(100px, 8.5vw, 160px)', '210deg', '.82', '2.6s', '-1.8s', '12px', '-52px', '-5deg', '4deg') },
+  { id: 18, depth: 'air', mobile: false, style: capsuleStyle('20%', '28%', 'clamp(72px, 6vw, 110px)', '65deg', '.68', '3.2s', '-2.7s', '-10px', '-38px', '4deg', '-3deg') },
+  { id: 19, depth: 'air', mobile: false, style: capsuleStyle('75%', '26%', 'clamp(76px, 6.4vw, 118px)', '300deg', '.7', '3.5s', '-3.3s', '11px', '-44px', '-4deg', '3deg') },
+  { id: 20, depth: 'air', mobile: true, style: capsuleStyle('88%', '17%', 'clamp(105px, 9vw, 165px)', '340deg', '.84', '2.8s', '-2.3s', '-12px', '-48px', '5deg', '-4deg') },
+]
 
 
 const router = useRouter()
@@ -109,12 +148,18 @@ onMounted(() => {
         :style="{ '--taste-bg-image': `url(${tasteBackground})` }"
       >
         <div class="taste-floating-capsules" aria-hidden="true">
-          <img class="taste-floating-capsule taste-floating-capsule--1" :src="floatingCapsule" alt="">
-          <img class="taste-floating-capsule taste-floating-capsule--2" :src="floatingCapsule" alt="">
-          <img class="taste-floating-capsule taste-floating-capsule--3" :src="floatingCapsule" alt="">
-          <img class="taste-floating-capsule taste-floating-capsule--4" :src="floatingCapsule" alt="">
-          <img class="taste-floating-capsule taste-floating-capsule--5" :src="floatingCapsule" alt="">
-          <img class="taste-floating-capsule taste-floating-capsule--6" :src="floatingCapsule" alt="">
+          <img
+            v-for="capsule in capsuleLayers"
+            :key="capsule.id"
+            class="taste-floating-capsule"
+            :class="[
+              `taste-floating-capsule--${capsule.depth}`,
+              { 'taste-floating-capsule--mobile': capsule.mobile },
+            ]"
+            :style="capsule.style"
+            :src="floatingCapsule"
+            alt=""
+          >
         </div>
 
         <h1>GotYA World</h1>
