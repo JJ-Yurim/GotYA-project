@@ -57,72 +57,6 @@
   transform: none;
 }
 
-.taste-floating-capsules {
-  pointer-events: none;
-}
-
-.taste-main-page .taste-floating-capsules {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  overflow: hidden;
-}
-
-.taste-main-page .taste-floating-capsule {
-  position: absolute;
-  z-index: 1;
-  top: var(--capsule-top);
-  left: var(--capsule-left);
-  width: var(--capsule-size);
-  height: auto;
-  opacity: var(--capsule-opacity);
-  filter:
-    drop-shadow(0 12px 16px rgba(72, 92, 145, .12))
-    hue-rotate(var(--capsule-hue, 0deg))
-    saturate(var(--capsule-saturation, 1.08));
-  animation: gotya-capsule-bounce var(--capsule-duration) cubic-bezier(.22, .72, .28, 1) infinite;
-  animation-delay: var(--capsule-delay);
-  will-change: transform;
-}
-
-.taste-floating-capsule--floor {
-  z-index: 2;
-  filter:
-    drop-shadow(0 15px 16px rgba(72, 92, 145, .16))
-    hue-rotate(var(--capsule-hue, 0deg))
-    saturate(1.08);
-}
-
-.taste-floating-capsule--mid {
-  z-index: 1;
-}
-
-.taste-floating-capsule--air {
-  z-index: 1;
-  filter:
-    drop-shadow(0 10px 14px rgba(72, 92, 145, .1))
-    hue-rotate(var(--capsule-hue, 0deg))
-    saturate(1.12);
-}
-
-@keyframes gotya-capsule-bounce {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(var(--capsule-tilt)) scaleY(.97);
-  }
-
-  38% {
-    transform: translate3d(var(--capsule-shift-x), var(--capsule-shift-y), 0) rotate(calc(var(--capsule-tilt) + var(--capsule-rotate))) scaleY(1.03);
-  }
-
-  58% {
-    transform: translate3d(2px, 4px, 0) rotate(var(--capsule-tilt)) scaleX(1.035) scaleY(.94);
-  }
-
-  72% {
-    transform: translate3d(0, -14px, 0) rotate(calc(var(--capsule-tilt) + 1deg)) scale(1);
-  }
-}
-
 .taste-main-page .taste-start-hero h1 {
   position: absolute;
   z-index: 2;
@@ -1145,26 +1079,11 @@
     width: clamp(210px, 72vw, 285px);
   }
 
-  .taste-floating-capsule:not(.taste-floating-capsule--mobile) {
-    display: none;
-  }
-
-  .taste-main-page .taste-floating-capsule {
-    width: min(var(--capsule-size), 105px);
-    opacity: min(var(--capsule-opacity), .72);
-  }
-
   .taste-main-page .taste-gacha-start-button {
     bottom: 1.5rem;
     min-width: 172px;
     min-height: 52px;
     font-size: 1.32rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .taste-floating-capsule {
-    animation: none;
   }
 }
 
