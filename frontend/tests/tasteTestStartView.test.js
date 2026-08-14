@@ -93,7 +93,7 @@ test('start screen layers the crank and discharged capsule over the machine', as
 
   assert.match(source, /class="taste-machine-stage"/)
   assert.match(source, /'taste-machine-stage--running': isStarting/)
-  assert.match(source, /class="taste-machine-crank"/)
+  assert.match(source, /class="taste-machine-crank"[\s\S]*:src="tasteMachine"/)
   assert.match(source, /class="taste-machine-glow"/)
   assert.match(source, /class="taste-dispensed-capsule"/)
 })
@@ -113,10 +113,10 @@ test('machine overlays use the source image coordinate system', async () => {
 
   assert.match(
     css,
-    /\.taste-main-page \.taste-machine-stage\s*\{[^}]*aspect-ratio:\s*1122\s*\/\s*1402;/s,
+    /\.taste-main-page \.taste-machine-stage\s*\{[^}]*width:\s*min\([^;]*calc\(\(100vh - 190px\) \* 1122 \/ 1402\)\);[^}]*aspect-ratio:\s*1122\s*\/\s*1402;/s,
   )
   assert.match(
     css,
-    /\.taste-machine-crank\s*\{[^}]*top:\s*58\.8%;[^}]*left:\s*41\.35%;[^}]*width:\s*17\.3%;/s,
+    /\.taste-machine-crank\s*\{[^}]*inset:\s*0;[^}]*width:\s*100%;[^}]*clip-path:\s*circle\(10\.8% at 50% 66\.4%\);[^}]*transform-origin:\s*50% 66\.4%;/s,
   )
 })

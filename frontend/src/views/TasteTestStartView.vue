@@ -147,7 +147,12 @@ onBeforeUnmount(() => {
             alt=""
           >
           <span class="taste-machine-glow"></span>
-          <span class="taste-machine-crank"><i></i></span>
+          <img
+            class="taste-machine-crank"
+            :src="tasteMachine"
+            alt=""
+            aria-hidden="true"
+          >
           <span class="taste-dispensed-capsule"></span>
         </div>
 

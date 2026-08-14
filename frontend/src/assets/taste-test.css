@@ -87,7 +87,7 @@
   z-index: 1;
   top: clamp(5.9rem, 9vw, 7.8rem);
   left: 50%;
-  width: clamp(390px, 31vw, 560px);
+  width: min(clamp(390px, 31vw, 560px), calc((100vh - 190px) * 1122 / 1402));
   aspect-ratio: 1122 / 1402;
   transform: translateX(-50%);
   pointer-events: none;
@@ -104,27 +104,13 @@
 .taste-machine-crank {
   position: absolute;
   z-index: 3;
-  top: 58.8%;
-  left: 41.35%;
-  width: 17.3%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #83e2d7, #5dcabb);
-  box-shadow:
-    inset 0 4px 7px rgb(255 255 255 / 32%),
-    0 2px 5px rgb(49 62 141 / 10%);
-}
-
-.taste-machine-crank i {
-  position: absolute;
-  top: 44%;
-  left: 12%;
-  width: 76%;
-  height: 15%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ff9ca9, #f47383);
-  box-shadow: inset 0 2px 2px rgb(255 255 255 / 45%);
-  transform: rotate(32deg);
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  clip-path: circle(10.8% at 50% 66.4%);
+  transform-origin: 50% 66.4%;
 }
 
 .taste-machine-glow {
@@ -1173,7 +1159,7 @@
 
   .taste-main-page .taste-machine-stage {
     top: clamp(5rem, 24vw, 8rem);
-    width: clamp(220px, 58vw, 330px);
+    width: min(clamp(220px, 58vw, 330px), calc((100vh - 230px) * 1122 / 1402));
   }
 }
 
@@ -1187,7 +1173,7 @@
   }
 
   .taste-main-page .taste-machine-stage {
-    width: clamp(210px, 72vw, 285px);
+    width: min(clamp(210px, 72vw, 285px), calc((100vh - 230px) * 1122 / 1402));
   }
 
   .taste-main-page .taste-gacha-start-button {
@@ -1663,7 +1649,7 @@
 
   .taste-main-page .taste-machine-stage {
     top: 7rem;
-    width: 520px;
+    width: min(520px, calc(560px * 1122 / 1402));
   }
 
   .taste-main-page .taste-gacha-start-button {
