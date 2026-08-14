@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useTasteTestStore } from '../stores/tasteTest'
@@ -10,10 +10,14 @@ import lastResultBackground from '../assets/images/taste-result/last-result-back
 import lastResultMachine from '../assets/images/taste-result/result-machine.png'
 import '../assets/taste-test.css'
 
+const START_ANIMATION_MS = 2000
+
 const router = useRouter()
 const route = useRoute()
 const tasteTestStore = useTasteTestStore()
 const showFreshStart = ref(route.query.restart === '1')
+const isStarting = ref(false)
+let startTimer = null
 const previousResult = computed(() => (
   showFreshStart.value ? null : tasteTestStore.latestResult
 ))
@@ -24,13 +28,20 @@ function showStartPage() {
   showFreshStart.value = true
 }
 
-async function beginTest() {
-  try {
-    tasteTestStore.startNewTest()
-    await router.push({ name: 'taste-test-questions' })
-  } catch {
-    // Route failures are surfaced by the current page state.
-  }
+function beginTest() {
+  if (isStarting.value) return
+
+  tasteTestStore.startNewTest()
+  isStarting.value = true
+  startTimer = window.setTimeout(async () => {
+    try {
+      await router.push({ name: 'taste-test-questions' })
+    } catch {
+      isStarting.value = false
+    } finally {
+      startTimer = null
+    }
+  }, START_ANIMATION_MS)
 }
 
 onMounted(() => {
@@ -38,6 +49,10 @@ onMounted(() => {
     tasteTestStore.fetchConfig(),
     tasteTestStore.fetchLatestResult(),
   ]).catch(() => {})
+})
+
+onBeforeUnmount(() => {
+  if (startTimer !== null) window.clearTimeout(startTimer)
 })
 </script>
 
@@ -121,12 +136,20 @@ onMounted(() => {
 
         <h1>GotYA World</h1>
 
-        <img
-          class="taste-machine-image"
-          :src="tasteMachine"
-          alt=""
+        <div
+          class="taste-machine-stage"
+          :class="{ 'taste-machine-stage--running': isStarting }"
           aria-hidden="true"
         >
+          <img
+            class="taste-machine-image"
+            :src="tasteMachine"
+            alt=""
+          >
+          <span class="taste-machine-glow"></span>
+          <span class="taste-machine-crank"><i></i></span>
+          <span class="taste-dispensed-capsule"></span>
+        </div>
 
         <div v-if="tasteTestStore.loading" class="taste-loading-card">
           취향 캡슐을 준비하고 있어요
@@ -138,7 +161,7 @@ onMounted(() => {
         <button
           type="button"
           class="taste-primary-button taste-gacha-start-button"
-          :disabled="tasteTestStore.loading"
+          :disabled="tasteTestStore.loading || isStarting"
           @click="beginTest"
         >
           Start! <span aria-hidden="true"></span>

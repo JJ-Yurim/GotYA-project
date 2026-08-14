@@ -67,3 +67,43 @@ test('static background fills the hero without an overlay wash or animation', as
   )
   assert.doesNotMatch(source, /gotya-background-drift/)
 })
+
+test('start click runs one machine sequence before routing to questions', async () => {
+  const source = await readFile(viewPath, 'utf8')
+
+  assert.match(source, /const START_ANIMATION_MS = 2000/)
+  assert.match(source, /const isStarting = ref\(false\)/)
+  assert.match(source, /if \(isStarting\.value\) return/)
+  assert.match(source, /isStarting\.value = true/)
+  assert.match(source, /startTimer = window\.setTimeout\(async \(\) =>/)
+  assert.match(source, /name: 'taste-test-questions'/)
+  assert.match(source, /}, START_ANIMATION_MS\)/)
+  assert.match(source, /:disabled="tasteTestStore\.loading \|\| isStarting"/)
+})
+
+test('machine sequence timer is cleared when the page unmounts', async () => {
+  const source = await readFile(viewPath, 'utf8')
+
+  assert.match(source, /onBeforeUnmount/)
+  assert.match(source, /window\.clearTimeout\(startTimer\)/)
+})
+
+test('start screen layers the crank and discharged capsule over the machine', async () => {
+  const source = await readFile(viewPath, 'utf8')
+
+  assert.match(source, /class="taste-machine-stage"/)
+  assert.match(source, /'taste-machine-stage--running': isStarting/)
+  assert.match(source, /class="taste-machine-crank"/)
+  assert.match(source, /class="taste-machine-glow"/)
+  assert.match(source, /class="taste-dispensed-capsule"/)
+})
+
+test('machine animation shakes, rotates the crank, and dispenses a capsule', async () => {
+  const css = await readFile(stylePath, 'utf8')
+
+  assert.match(css, /@keyframes taste-machine-shake/)
+  assert.match(css, /@keyframes taste-crank-turn/)
+  assert.match(css, /rotate\(360deg\)/)
+  assert.match(css, /@keyframes taste-capsule-dispense/)
+  assert.match(css, /\.taste-machine-stage--running \.taste-dispensed-capsule/)
+})
