@@ -107,3 +107,16 @@ test('machine animation shakes, rotates the crank, and dispenses a capsule', asy
   assert.match(css, /@keyframes taste-capsule-dispense/)
   assert.match(css, /\.taste-machine-stage--running \.taste-dispensed-capsule/)
 })
+
+test('machine overlays use the source image coordinate system', async () => {
+  const css = await readFile(stylePath, 'utf8')
+
+  assert.match(
+    css,
+    /\.taste-main-page \.taste-machine-stage\s*\{[^}]*aspect-ratio:\s*1122\s*\/\s*1402;/s,
+  )
+  assert.match(
+    css,
+    /\.taste-machine-crank\s*\{[^}]*top:\s*58\.8%;[^}]*left:\s*41\.35%;[^}]*width:\s*17\.3%;/s,
+  )
+})

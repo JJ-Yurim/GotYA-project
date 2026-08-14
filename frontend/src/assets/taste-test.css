@@ -88,7 +88,7 @@
   top: clamp(5.9rem, 9vw, 7.8rem);
   left: 50%;
   width: clamp(390px, 31vw, 560px);
-  max-height: calc(100vh - 190px);
+  aspect-ratio: 1122 / 1402;
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -104,16 +104,15 @@
 .taste-machine-crank {
   position: absolute;
   z-index: 3;
-  top: 58.2%;
-  left: 38.1%;
-  width: 23.8%;
+  top: 58.8%;
+  left: 41.35%;
+  width: 17.3%;
   aspect-ratio: 1;
-  border: clamp(5px, .5vw, 9px) solid #527ee5;
   border-radius: 50%;
-  background: #69d8ca;
+  background: linear-gradient(145deg, #83e2d7, #5dcabb);
   box-shadow:
-    inset 0 5px 8px rgb(255 255 255 / 38%),
-    0 5px 10px rgb(49 62 141 / 22%);
+    inset 0 4px 7px rgb(255 255 255 / 32%),
+    0 2px 5px rgb(49 62 141 / 10%);
 }
 
 .taste-machine-crank i {
@@ -1175,7 +1174,6 @@
   .taste-main-page .taste-machine-stage {
     top: clamp(5rem, 24vw, 8rem);
     width: clamp(220px, 58vw, 330px);
-    max-height: calc(100vh - 230px);
   }
 }
 
@@ -1666,7 +1664,6 @@
   .taste-main-page .taste-machine-stage {
     top: 7rem;
     width: 520px;
-    max-height: 560px;
   }
 
   .taste-main-page .taste-gacha-start-button {
