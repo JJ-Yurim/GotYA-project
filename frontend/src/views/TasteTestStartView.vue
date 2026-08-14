@@ -1,23 +1,18 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useTasteTestStore } from '../stores/tasteTest'
-import tasteBackground from '../assets/images/taste-test-background-static.png'
-import tasteMachine from '../assets/images/taste-gotya-machine.png'
-import tasteBackgroundVideo from '../assets/videos/taste-test-capsules-loop.mp4'
+import tasteStartPoster from '../assets/images/taste-start-loop-reference.png'
+import tasteStartVideo from '../assets/videos/taste-start-integrated-loop.mp4'
 import lastResultBackground from '../assets/images/taste-result/last-result-background.png'
 import lastResultMachine from '../assets/images/taste-result/result-machine.png'
 import '../assets/taste-test.css'
-
-const START_ANIMATION_MS = 2000
 
 const router = useRouter()
 const route = useRoute()
 const tasteTestStore = useTasteTestStore()
 const showFreshStart = ref(route.query.restart === '1')
-const isStarting = ref(false)
-let startTimer = null
 const previousResult = computed(() => (
   showFreshStart.value ? null : tasteTestStore.latestResult
 ))
@@ -28,20 +23,9 @@ function showStartPage() {
   showFreshStart.value = true
 }
 
-function beginTest() {
-  if (isStarting.value) return
-
+async function beginTest() {
   tasteTestStore.startNewTest()
-  isStarting.value = true
-  startTimer = window.setTimeout(async () => {
-    try {
-      await router.push({ name: 'taste-test-questions' })
-    } catch {
-      isStarting.value = false
-    } finally {
-      startTimer = null
-    }
-  }, START_ANIMATION_MS)
+  await router.push({ name: 'taste-test-questions' })
 }
 
 onMounted(() => {
@@ -49,10 +33,6 @@ onMounted(() => {
     tasteTestStore.fetchConfig(),
     tasteTestStore.fetchLatestResult(),
   ]).catch(() => {})
-})
-
-onBeforeUnmount(() => {
-  if (startTimer !== null) window.clearTimeout(startTimer)
 })
 </script>
 
@@ -120,7 +100,7 @@ onBeforeUnmount(() => {
       <div
         v-else
         class="taste-start-hero"
-        :style="{ '--taste-bg-image': `url(${tasteBackground})` }"
+        :style="{ '--taste-bg-image': `url(${tasteStartPoster})` }"
       >
         <video
           class="taste-background-video"
@@ -130,31 +110,11 @@ onBeforeUnmount(() => {
           playsinline
           preload="auto"
           aria-hidden="true"
-          :poster="tasteBackground"
-          :src="tasteBackgroundVideo"
+          :poster="tasteStartPoster"
+          :src="tasteStartVideo"
         ></video>
 
         <h1>GotYA World</h1>
-
-        <div
-          class="taste-machine-stage"
-          :class="{ 'taste-machine-stage--running': isStarting }"
-          aria-hidden="true"
-        >
-          <img
-            class="taste-machine-image"
-            :src="tasteMachine"
-            alt=""
-          >
-          <span class="taste-machine-glow"></span>
-          <img
-            class="taste-machine-crank"
-            :src="tasteMachine"
-            alt=""
-            aria-hidden="true"
-          >
-          <span class="taste-dispensed-capsule"></span>
-        </div>
 
         <div v-if="tasteTestStore.loading" class="taste-loading-card">
           취향 캡슐을 준비하고 있어요
@@ -166,7 +126,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="taste-primary-button taste-gacha-start-button"
-          :disabled="tasteTestStore.loading || isStarting"
+          :disabled="tasteTestStore.loading"
           @click="beginTest"
         >
           Start! <span aria-hidden="true"></span>
