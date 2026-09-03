@@ -62,7 +62,7 @@ GotYA는 이 문제를 **‘취향’이라는 하나의 축**으로 묶어 해�
 | --- | --- | --- |
 | 프레임워크 | Django | 5.2.4 |
 | API | Django REST Framework | 3.16 |
-| 인증 | dj-rest-auth 7.0 · django-allauth 64.0 · PyJWT 2.10 | — |
+| 인증 | DRF Token Authentication (`rest_framework.authtoken`) | — |
 | CORS | django-cors-headers | 4.7 |
 | 외부 HTTP 호출 | httpx | 0.28 |
 | 환경변수 | python-dotenv | 1.2 |
@@ -74,7 +74,7 @@ Django 앱은 도메인 단위로 나뉩니다 — `accounts`, `movies`, `books`
 
 | 구분 | 사용처 | 연동 위치 |
 | --- | --- | --- |
-| GMS / Gemini | 추천 순위 보정 | `tastes/services/gms_client.py` (httpx 직접 호출) |
+| GMS (OpenAI Chat Completions 호환 LLM 게이트웨이, 기본 모델 `gpt-5-nano`) | 추천 순위 보정 | `tastes/services/gms_client.py` (httpx 직접 호출) |
 | TMDB | 영화 데이터 수집 | `movies/management/commands/sync_movies.py` |
 | 알라딘 API | 도서 데이터 수집 | `books/management/commands/sync_books.py` |
 | 문화행사 · 관광공사 API | 문화생활 데이터 수집 | `cultures/management/commands/sync_cultures.py` |
@@ -180,7 +180,7 @@ erDiagram
   → 대표 취향 유형 결정
   → 사용자 키워드 생성
   → DB 후보 콘텐츠 추출
-  → GMS/Gemini 기반 순위 보정
+  → GMS(OpenAI 호환 LLM) 기반 순위 보정
   → 영화·도서·문화생활 추천 결과 표시
   → 좋아요/싫어요/찜 피드백 반영
 ```
@@ -188,7 +188,7 @@ erDiagram
 ### 1. 취향 테스트 계산
 
 - `TasteTestQuestionView.vue`가 질문을 순서대로 표시한다.
-- 선택지는 A/B 구조이며 내부 값은 boolean으로 API에 전달된다.
+- 선택지는 A/B 구조이며, API는 `"A"`/`"B"` 문자열과 boolean(`true`=A, `false`=B)을 모두 허용한다.
 - 응답은 Pinia `tasteTest` store와 `sessionStorage`에 임시 저장되어 새로고침에도 유지된다.
 - 제출 시 `POST /api/tastes/test/results/`로 전체 답변을 전송한다.
 - 백엔드는 `TasteScoreRule`을 기준으로 유형별 점수를 누적한다.
@@ -210,8 +210,8 @@ erDiagram
 ### 3. AI 추천 보정
 
 ```
-①  GET /api/tastes/recommendations/preview/    → DB 기반 추천 즉시 표시
-②  GET /api/tastes/recommendations/generate/   → GMS/Gemini 순위 보정 후 갱신
+①  GET  /api/tastes/recommendations/preview/    → DB 기반 추천 즉시 표시
+②  POST /api/tastes/recommendations/generate/   → GMS(LLM) 순위 보정 후 갱신
 ```
 
 - AI 호출이 실패해도 **①의 DB 추천 결과가 유지**되어 화면 흐름이 끊기지 않는다.
@@ -352,7 +352,7 @@ API 에러 처리는 각 화면에 흩어두기보다 store에서 공통 메시�
 
 ### 서비스 기능에서의 AI
 
-- GMS/Gemini로 추천 후보의 **순위를 보정**한다.
+- GMS(OpenAI Chat Completions 호환 LLM 엔드포인트)로 추천 후보의 **순위를 보정**한다.
 - AI가 임의 콘텐츠를 생성하지 않도록, 백엔드가 먼저 DB 후보를 만들고 AI는 **후보 ID 안에서만** 선택한다.
 - AI 실패 시 DB 기반 추천을 fallback으로 유지한다.
 
@@ -540,7 +540,7 @@ frontend/src
 ├─ assets/
 │  ├─ gotya-theme.css · auth.css · contents.css · culture-map.css
 │  ├─ community.css · mypage.css · recommendations.css · taste-test.css
-│  ├─ fonts/ · images/ · map-markers/
+│  ├─ fonts/ · images/ · map-markers/ · videos/
 ├─ components/
 │  ├─ AppHeader.vue
 │  └─ CultureMap.vue
@@ -557,7 +557,12 @@ frontend/src
    ├─ TasteTestStartView.vue · TasteTestQuestionView.vue · RecommendationView.vue
    ├─ CommunityListView.vue · CommunityDetailView.vue · CommunityFormView.vue
    └─ MyPageView.vue · ProfileEditView.vue
+
+frontend/tests
+└─ autoAdvance.test.js · tasteTestStartView.test.js · tasteTestQuestionView.test.js
 ```
+
+테스트는 `npm test`(프론트엔드, `node --test`)와 `python manage.py test`(백엔드)로 실행합니다.
 
 ### 가장 크게 배운 것
 
@@ -627,7 +632,7 @@ frontend/src
 - 커뮤니티와 콘텐츠 상세의 접근성 라벨을 보강할 수 있다.
 - 추천 결과 카드와 라운지 카드에 skeleton loading을 추가하면 체감 품질이 좋아진다.
 - 마이페이지 store의 `bookmarks` 변수명을 `items`처럼 일반적인 이름으로 정리하면 좋다.
-- `openai` 패키지가 `requirements.txt`에 있으나 실제 호출은 `httpx` 기반이므로, 미사용 의존성을 정리하면 좋다.
+- `openai`, `dj-rest-auth`, `django-allauth`, `PyJWT`가 `requirements.txt`에 있으나 실제로는 사용하지 않는다(LLM 호출은 `httpx`, 인증은 DRF Token). 미사용 의존성을 정리하면 좋다.
 - 프로젝트 초기 이름(`today-what-frontend`, `todayWhatAuthToken`)이 남아 있어 `gotya` 기준으로 통일하면 좋다.
 - 배포를 진행하고 운영 환경 설정(`DEBUG=false`, 도메인, HTTPS)을 검증하면 좋다.
 
