@@ -109,6 +109,8 @@ Django 앱은 도메인 단위로 나뉩니다 — `accounts`, `movies`, `books`
 
 ## A. 문서 범위
 
+이 공개본은 SSAFY GitLab 기준 코드에서 운영 설정과 원본 데이터 파일을 정리해 구성했습니다. 이후 별도 작업본에서 수정한 취향 테스트 영상과 손잡이 연출, 패키지 업데이트는 이 버전에 반영되어 있지 않습니다.
+
 이 문서는 **프론트엔드 최종 통합 관점**에서 작성되었습니다.
 백엔드 API와 데이터 수집 파이프라인은 서비스 동작을 이해하는 데 필요한 범위까지만 다룹니다.
 
@@ -559,7 +561,7 @@ frontend/src
 ├─ assets/
 │  ├─ gotya-theme.css · auth.css · contents.css · culture-map.css
 │  ├─ community.css · mypage.css · recommendations.css · taste-test.css
-│  ├─ fonts/ · images/ · map-markers/ · videos/
+│  ├─ fonts/ · images/ · map-markers/
 ├─ components/
 │  ├─ AppHeader.vue
 │  └─ CultureMap.vue
@@ -568,7 +570,6 @@ frontend/src
 │  ├─ auth.js · community.js · contents.js
 │  └─ mypage.js · recommendations.js · tasteTest.js
 ├─ utils/
-│  ├─ autoAdvance.js
 │  └─ loadKakaoMap.js
 └─ views/
    ├─ HomeView.vue · LoginView.vue · SignupView.vue
@@ -577,11 +578,9 @@ frontend/src
    ├─ CommunityListView.vue · CommunityDetailView.vue · CommunityFormView.vue
    └─ MyPageView.vue · ProfileEditView.vue
 
-frontend/tests
-└─ autoAdvance.test.js · tasteTestStartView.test.js · tasteTestQuestionView.test.js
 ```
 
-테스트는 `npm test`(프론트엔드, `node --test`)와 `python manage.py test`(백엔드)로 실행합니다.
+프론트엔드는 `npm run build`로 빌드를 확인합니다. 백엔드 테스트는 `backend/`에서 `python manage.py test`로 실행합니다.
 
 ### 가장 크게 배운 것
 
